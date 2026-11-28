@@ -20,32 +20,38 @@
         "runtime": {
           "lib/netcoreapp3.0/Microsoft.Web.WebView2.Core.dll": {
             "assemblyVersion": "1.0.1370.28",
-            "fileVersion": "1.0.1370.28"
+            "fileVersion": "1.0.1370.28",
+            "localPath": "Microsoft.Web.WebView2.Core.dll"
           },
           "lib/netcoreapp3.0/Microsoft.Web.WebView2.WinForms.dll": {
             "assemblyVersion": "1.0.1370.28",
-            "fileVersion": "1.0.1370.28"
+            "fileVersion": "1.0.1370.28",
+            "localPath": "Microsoft.Web.WebView2.WinForms.dll"
           },
           "lib/netcoreapp3.0/Microsoft.Web.WebView2.Wpf.dll": {
             "assemblyVersion": "1.0.1370.28",
-            "fileVersion": "1.0.1370.28"
+            "fileVersion": "1.0.1370.28",
+            "localPath": "Microsoft.Web.WebView2.Wpf.dll"
           }
         },
         "runtimeTargets": {
           "runtimes/win-arm64/native/WebView2Loader.dll": {
             "rid": "win-arm64",
             "assetType": "native",
-            "fileVersion": "1.0.1370.28"
+            "fileVersion": "1.0.1370.28",
+            "localPath": "runtimes/win-arm64/native/WebView2Loader.dll"
           },
           "runtimes/win-x64/native/WebView2Loader.dll": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "1.0.1370.28"
+            "fileVersion": "1.0.1370.28",
+            "localPath": "runtimes/win-x64/native/WebView2Loader.dll"
           },
           "runtimes/win-x86/native/WebView2Loader.dll": {
             "rid": "win-x86",
             "assetType": "native",
-            "fileVersion": "1.0.1370.28"
+            "fileVersion": "1.0.1370.28",
+            "localPath": "runtimes/win-x86/native/WebView2Loader.dll"
           }
         }
       },
