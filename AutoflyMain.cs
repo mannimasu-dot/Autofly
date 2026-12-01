@@ -96,7 +96,7 @@ namespace AutoFly
             public static readonly DataItem DESIGN_TAKEOFF_SPEED = new(1007, 107, "knots", SIMCONNECT_DATATYPE.FLOAT64, "DESIGN TAKEOFF SPEED", null);
             public static readonly DataItem ELEVATOR_TRIM_DOWN_LIMIT = new(1008, 108, "radians", SIMCONNECT_DATATYPE.FLOAT64, "ELEVATOR TRIM DOWN LIMIT", null);
             public static readonly DataItem ELEVATOR_TRIM_UP_LIMIT = new(1009, 109, "radians", SIMCONNECT_DATATYPE.FLOAT64, "ELEVATOR TRIM UP LIMIT", null);
-            public static readonly DataItem ENGINE_TYPE = new(1010, 110, "", SIMCONNECT_DATATYPE.STRING256, "ENGINE TYPE", null);
+            public static readonly DataItem ENGINE_TYPE = new(1010, 110, "enum", SIMCONNECT_DATATYPE.INT32, "ENGINE TYPE", null);
             public static readonly DataItem INCIDENCE_ALPHA = new(1011, 111, "degrees", SIMCONNECT_DATATYPE.FLOAT64, "INCIDENCE ALPHA", null);
             public static readonly DataItem IS_GEAR_FLOATS = new(1012, 112, "bool", SIMCONNECT_DATATYPE.INT32, "IS GEAR FLOATS", null);
             public static readonly DataItem IS_GEAR_RETRACTABLE = new(1013, 113, "bool", SIMCONNECT_DATATYPE.INT32, "IS GEAR RETRACTABLE", null);
@@ -159,6 +159,7 @@ namespace AutoFly
             public static readonly DataItem GENERAL_ENG_THROTTLE_LEVER_POSITION_3 = new(2041, 241, "percent", SIMCONNECT_DATATYPE.FLOAT64, "GENERAL ENG THROTTLE LEVER POSITION:3", null);
             public static readonly DataItem GENERAL_ENG_THROTTLE_LEVER_POSITION_4 = new(2042, 242, "percent", SIMCONNECT_DATATYPE.FLOAT64, "GENERAL ENG THROTTLE LEVER POSITION:4", null);
             public static readonly DataItem GPS_GROUND_TRUE_TRACK = new(2043, 243, "degrees", SIMCONNECT_DATATYPE.FLOAT64, "GPS GROUND TRUE TRACK", null);
+            public static readonly DataItem GENERAL_ENG_RPM_1 = new(2044, 244, "rpm", SIMCONNECT_DATATYPE.FLOAT64, "GENERAL ENG RPM:1", null);
 
         }
 
@@ -166,6 +167,7 @@ namespace AutoFly
         {
             LoadLanguagePreference();
             InitializeComponent();
+            LoadWindowPlacement();
             tsbGerman.Click += TsbGerman_Click;
             tsbEnglish.Click += TsbEnglish_Click;
             tsbInfo.Click += TsbInfo_Click;
@@ -175,6 +177,7 @@ namespace AutoFly
             Disposed += TerrainFollow_DisposedAsync;
             InitializeWaypointControls();
             InitializeAutoLandControls();
+            InitializeFlightChart();
             ApplyLanguage();
             components ??= new System.ComponentModel.Container();
             autopilotTimer = new System.Windows.Forms.Timer(components)
@@ -547,6 +550,27 @@ namespace AutoFly
             }
         }
 
+        // Zielhöhe und Zielkurs zeigen immer den Sollwert, den die Regler tatsächlich verwenden (auch bei internen Vorgaben).
+        private void ShowActiveAutopilotTargets()
+        {
+            if (autopilot == null || autoLandDirectActive)
+                return;
+            if (autopilot.ActiveTargetHeadingDegrees is int heading && !tstbHeading.Focused)
+            {
+                _targetHeading = heading;
+                string text = heading.ToString(CultureInfo.InvariantCulture);
+                if (tstbHeading.Text != text)
+                    tstbHeading.Text = text;
+            }
+            if (autopilot.ActiveTargetAltitudeFeet is double altitude && !tstbAltitude.Focused)
+            {
+                _targetAltitude = (int)Math.Round(altitude);
+                string text = _targetAltitude.ToString(CultureInfo.InvariantCulture);
+                if (tstbAltitude.Text != text)
+                    tstbAltitude.Text = text;
+            }
+        }
+
         private async void AutopilotTimer_Tick(object? sender, EventArgs e)
         {
             //***************************************************************
@@ -564,6 +588,7 @@ namespace AutoFly
                 }
                 ApplyWaypointNavigation();
                 ApplyAutoLandAlignment();
+                ShowActiveAutopilotTargets();
                 autopilot.ProcessCurrentValues(
                     Flight_Data.INDICATED_ALTITUDE,                 //FlyLevel:Höhe (feet)
                     Flight_Data.PLANE_HEADING_DEGREES_MAGNETIC,     //FlyLevel:Kurs (Grad)
@@ -664,6 +689,17 @@ namespace AutoFly
                         }
                 }
                 ObserveAutostartDataItem(Item);
+                if (ReferenceEquals(Item, Flight_Data.GENERAL_ENG_THROTTLE_LEVER_POSITION_1) && Item.Value is double leverPercent)
+                    ThrottleOutput.ReportMeasuredLever(leverPercent);
+                if (ReferenceEquals(Item, Flight_Model.TITLE))
+                {
+                    AircraftProfile.SetActiveTitle(Item.Value as string);
+                    string? knownCheckEvent = AircraftProfile.Active.FlapSelectorInputEvent ?? AircraftProfile.Active.GearLeverInputEvent;
+                    if (simconnect != null && knownCheckEvent != null &&
+                        !InputEventOutput.IsKnown(simconnect, knownCheckEvent))
+                        InputEventOutput.Refresh(simconnect);
+                    UpdateAircraftLabel(Item.Value as string);
+                }
                 ObserveTerrainTelemetry(Item);
                 if (ReferenceEquals(Item, Flight_Data.GROUND_ALTITUDE))
                     ApplyTerrainFollow();
@@ -800,6 +836,8 @@ namespace AutoFly
         protected override async void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
+            if (!e.Cancel)
+                SaveWindowPlacement();
             if (e.Cancel || terrainFollowCloseReady)
                 return;
 
@@ -880,6 +918,15 @@ namespace AutoFly
             }
             Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Application.Exit...");
             Application.Exit();
+        }
+
+        // Zeigt den von MSFS gemeldeten Flugzeugnamen (SimVar TITLE) unverändert an.
+        private void UpdateAircraftLabel(string? title)
+        {
+            string name = title?.Trim() ?? string.Empty;
+            if (aircraftLabel.Text != name)
+                aircraftLabel.Text = name;
+            aircraftLabel.ToolTipText = name;
         }
 
         public void ShowStatus(string message)
@@ -1035,12 +1082,15 @@ namespace AutoFly
         private void GetCurrHDG_Click(object sender, EventArgs e)
         {
             if (IsAutostartActive) return;
-            double currentTarget = Convert.ToDouble(Flight_Data.AUTOPILOT_HEADING_LOCK_DIR.Value);
-            if (!double.IsFinite(currentTarget)) return;
+            // Der Heading-Bug des Simulator-Autopiloten bleibt bei ausgeschaltetem Simulator-AP stehen;
+            // übernommen wird der tatsächliche magnetische Kurs.
+            if (!TryGetWaypointTelemetry(Flight_Data.PLANE_HEADING_DEGREES_MAGNETIC.Value, out double currentTarget) ||
+                !double.IsFinite(currentTarget)) return;
             _targetHeading = RoundTargetHeading(currentTarget);
             autopilot?.LocalTargetHdgDeg = _targetHeading;
             tstbHeading.Text = _targetHeading.ToString(CultureInfo.InvariantCulture);
         }
+
 
         private void GetCurrALT_Click(object sender, EventArgs e)
         {

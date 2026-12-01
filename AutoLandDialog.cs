@@ -22,7 +22,7 @@ public partial class AutoflyMain
         public double Latitude, Longitude, HeadingTrue, HeadingMagnetic, GroundTrack, IndicatedAirspeed,
             IndicatedAltitude, AltitudeAboveGroundFeet, AltitudeMsl, BankDegrees, GroundSpeed, OnGround, RudderPosition,
             VerticalSpeedFeetPerSecond, ElevatorPosition, EngineCount, Throttle1, Throttle2, Throttle3, Throttle4,
-            PitchDegrees, SimulationSeconds, TrueAirspeedKnots, WeightPounds;
+            PitchDegrees, SimulationSeconds, TrueAirspeedKnots, WeightPounds, GearHeightFeet;
     }
 
     private sealed class AutoLandFacility(string icao, string region)
@@ -47,6 +47,8 @@ public partial class AutoflyMain
     private readonly Dictionary<uint, uint> autoLandSentPackets = [];
     private AutoLandState autoLandState = new();
     private AutoLandEntryPlan? autoLandEntry;
+    // Mindestens 30 Grad Querlage beim Einschwenken auf die Einflugkurve.
+    private const double AutoLandAlignmentBankDegrees = 30.0;
     private AutoLandAlignmentState autoLandAlignment = new();
     private AutoLandDirectState autoLandDirect = new();
     private bool autoLandDirectActive;
@@ -152,6 +154,7 @@ public partial class AutoflyMain
                 return;
             }
             autopilot?.DisablePlaneAutopilot();
+            AircraftLights.TakeoffOrLanding(connection);
             AttachAutoLandFacilities(connection);
             RegisterAutoLandDefinition(connection);
             StartAutoLandFlightTelemetry(connection);
@@ -236,6 +239,32 @@ public partial class AutoflyMain
     private static void LogAutoLandStatus(string message) =>
         Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [AutoLand] {message.Replace("[AutoLand] ", string.Empty, StringComparison.Ordinal)}");
 
+    // Prüft die Landegeschwindigkeiten gegen die V-Speeds-Tabelle; nur Hinweise, die Regelung bleibt unverändert.
+    private void LogAutoLandSpeedTable()
+    {
+        AircraftProfile profile = AircraftProfile.Active;
+        if (profile.Speeds is not { } speeds)
+        {
+            LogAutoLandStatus("V-Speeds: Flugzeugtyp nicht in der Tabelle, keine Geschwindigkeitsgrenzen.");
+            return;
+        }
+        double gate = autoLandClimbSpeedKnots + 20;
+        string gearOut = speeds.GearExtendMaxKnots > 0 && autoLandClimbSpeedKnots + 20 > speeds.GearExtendLimitKnots
+            ? "; Fahrwerk über VLO" : string.Empty;
+        string flaps = string.Join(", ", Enumerable.Range(1, 3).Select(stage =>
+            FormattableString.Invariant($"Stufe {stage}: VFE-10% {profile.LandingFlapLimitKnots(stage):F0} kt")));
+        LogAutoLandStatus(FormattableString.Invariant(
+            $"V-Speeds: Endanflug {autoLandClimbSpeedKnots:F0} kt, Klappenfreigabe {gate:F0} kt, {flaps}, Grenze Sollgeschwindigkeit {speeds.CruiseCeilingKnots:F0} kt, Klappengrenzen {(profile.EnforceFlapSpeedLimits ? "aktiv" : "nur Hinweis")}{gearOut}"));
+        for (int stage = 1; stage <= 3; stage++)
+        {
+            double limit = profile.LandingFlapLimitKnots(stage);
+            double targetSpeed = stage == 3 ? autoLandClimbSpeedKnots : gate;
+            if (limit > 0 && targetSpeed > limit && !profile.EnforceFlapSpeedLimits)
+                LogAutoLandStatus(FormattableString.Invariant(
+                    $"V-Speeds Hinweis: Klappenstufe {stage} bei Sollgeschwindigkeit {targetSpeed:F0} kt über VFE {limit:F0} kt."));
+        }
+    }
+
     private bool TryReadAutoLandAlignment(out AutoLandAlignmentInput input)
     {
         input = null!;
@@ -277,14 +306,25 @@ public partial class AutoflyMain
         }
         autoLandAlignmentStartedUtc = DateTime.UtcNow;
         autoLandTelemetryMissing = false;
-        autoLandApproachSpeedKnots = sample.CruiseSpeedKnots;
-        TryGetWaypointTelemetry(Flight_Model.DESIGN_SPEED_CLIMB.Value, out autoLandClimbSpeedKnots);
+        if (simconnect is SimConnect inputEventConnection)
+            InputEventOutput.Refresh(inputEventConnection);
+        autoLandApproachSpeedKnots = AircraftProfile.Active.LimitSpeedTarget(
+            AircraftProfile.Active.LandingAlignmentSpeedKnots > 0
+                ? AircraftProfile.Active.LandingAlignmentSpeedKnots : sample.CruiseSpeedKnots);
+        if (AircraftProfile.Active.LandingFinalSpeedKnots > 0)
+            autoLandClimbSpeedKnots = AircraftProfile.Active.LandingFinalSpeedKnots;
+        else
+            TryGetWaypointTelemetry(Flight_Model.DESIGN_SPEED_CLIMB.Value, out autoLandClimbSpeedKnots);
+        LogAutoLandSpeedTable();
         _targetAltitude = (int)Math.Round(autoLandFlightSample!.IndicatedAltitudeFeet +
             AutoLandAlignment.TargetAltitudeFeet - sample.AltitudeFeet);
         _targetHeading = RoundTargetHeading(autoLandFlightSample!.HeadingMagneticDegrees);
         autopilot.localTargetAltDeg = _targetAltitude;
         autopilot.LocalTargetHdgDeg = _targetHeading;
         autopilot.AutoThrottleOnOff(true);
+        autopilot.HeadingMaximumBankDegrees = AutoLandAlignmentBankDegrees;
+        if (AircraftProfile.Active.LandingAlignmentSpeedKnots > 0)
+            autopilot.AutoThrottleTargetOverrideKnots = AircraftProfile.Active.LandingAlignmentSpeedKnots;
         autopilot.DisablePlaneAutopilot();
         if (!_isLocalAutopilotActive)
         {
@@ -389,12 +429,15 @@ public partial class AutoflyMain
         {
             return output.Completed;
         }
+        double directDeclination = sample.HeadingTrueDegrees - sample.HeadingMagneticDegrees;
+        ShowAutoLandTargets(null, RoundTargetHeading(((output.TargetHeadingTrueDegrees - directDeclination) % 360.0 + 360.0) % 360.0));
         autoLandAxisConnection = connection;
         autoLandAxisOwned = true;
         try
         {
-            connection.SetDataOnSimObject(AutoLandDefinitionId.AileronPosition,
-                SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, output.AileronPosition);
+            if (!ControlSurfaceOutput.TrySend(connection, ControlSurface.Aileron, output.AileronPosition))
+                connection.SetDataOnSimObject(AutoLandDefinitionId.AileronPosition,
+                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, output.AileronPosition);
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException)
         {
@@ -410,8 +453,10 @@ public partial class AutoflyMain
             return;
         try
         {
-            autoLandAxisConnection?.SetDataOnSimObject(AutoLandDefinitionId.AileronPosition,
-                SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 0.0);
+            if (autoLandAxisConnection != null &&
+                !ControlSurfaceOutput.TrySend(autoLandAxisConnection, ControlSurface.Aileron, 0.0))
+                autoLandAxisConnection.SetDataOnSimObject(AutoLandDefinitionId.AileronPosition,
+                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 0.0);
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException)
         {
@@ -426,6 +471,8 @@ public partial class AutoflyMain
 
     private void DisableAutoLandAutopilot()
     {
+        if (autopilot != null)
+            autopilot.HeadingMaximumBankDegrees = HeadingTurnController.DefaultMaximumBankDegrees;
         autopilot?.AutoThrottleOnOff(false);
         autopilot?.HdgOnOff(false);
         autopilot?.LvlOnOff(false);
@@ -541,7 +588,8 @@ public partial class AutoflyMain
                 frame.VerticalSpeedFeetPerSecond, frame.GroundSpeed, frame.IndicatedAirspeed, frame.ElevatorPosition,
                 Array.AsReadOnly(throttles[..(int)frame.EngineCount]), autoLandApproachSpeedKnots,
                 autoLandClimbSpeedKnots, frame.OnGround == 1, sample.SampleUtc, DateTime.UtcNow,
-                frame.PitchDegrees, frame.SimulationSeconds, frame.TrueAirspeedKnots, frame.WeightPounds));
+                frame.PitchDegrees, frame.SimulationSeconds, frame.TrueAirspeedKnots, frame.WeightPounds,
+                frame.GearHeightFeet));
         autoLandLanding = output.State;
         if (!output.HasCommand || output.ThrottlePositionsPercent is not { } commands)
         {
@@ -554,6 +602,9 @@ public partial class AutoflyMain
             LogAutoLandStatus("Längsführung: Telemetrie wieder gültig; Ableitungen neu gestartet, Stellzustand erhalten.");
         autoLandLandingTelemetryMissing = false;
         LogAutoLandFinalApproach(plan, frame, previous, output);
+        if (output.Curve is { } descentCurve)
+            ShowAutoLandTargets((int)Math.Round(plan.Runway.AltitudeMeters / 0.3048 + descentCurve.HeightAboveRunwayFeet +
+                (frame.IndicatedAltitude - frame.AltitudeMsl)), null);
         if (previous.ElevatorCommand is null)
             LogAutoLandStatus(GetAutoLandLongitudinalDebug());
         if (output.State.ThrottleCut && !previous.ThrottleCut)
@@ -570,31 +621,52 @@ public partial class AutoflyMain
         }
         // Auch nach dem Cut schreibt nur AutoLand: kein konkurrierender Reisegeschwindigkeitsregler.
         for (int engine = 0; engine < commands.Count; engine++)
-            connection.SetDataOnSimObject((AutoLandDefinitionId)((uint)AutoLandDefinitionId.Throttle1 + engine),
-                SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, commands[engine]);
+        {
+            if (ThrottleOutput.UsesEvents)
+                ThrottleOutput.SendEvent(connection, engine, commands[engine]);
+            else
+                connection.SetDataOnSimObject((AutoLandDefinitionId)((uint)AutoLandDefinitionId.Throttle1 + engine),
+                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, commands[engine]);
+        }
         autoLandElevatorConnection = connection;
-        connection.SetDataOnSimObject(AutoLandDefinitionId.ElevatorPosition,
-            SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, output.ElevatorPosition);
+        if (!ControlSurfaceOutput.TrySend(connection, ControlSurface.Elevator, output.ElevatorPosition))
+            connection.SetDataOnSimObject(AutoLandDefinitionId.ElevatorPosition,
+                SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, output.ElevatorPosition);
         SendAutoLandBrakes(connection, output.FullBrakes);
         if (output.FlapsIndex is int flapsIndex)
         {
-            AutoLandEventId eventId = flapsIndex switch
+            AircraftProfile profile = AircraftProfile.Active;
+            if (profile.FlapSelectorInputEvent is { } selectorEvent && profile.LandingFlapSelector(flapsIndex) is int selector)
             {
-                0 => AutoLandEventId.FlapsRetract,
-                1 => AutoLandEventId.FlapsStageOne,
-                2 => AutoLandEventId.FlapsStageTwo,
-                3 => AutoLandEventId.FlapsFull,
-                _ => throw new InvalidOperationException($"Ungültige AutoLand-Klappenstufe: {flapsIndex}.")
-            };
-            connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER,
-                eventId,
-                0, (AutoLandRequestId)0, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+                if (!InputEventOutput.TrySet(connection, selectorEvent, selector))
+                    InputEventOutput.Refresh(connection);
+            }
+            else
+            {
+                AutoLandEventId eventId = flapsIndex switch
+                {
+                    0 => AutoLandEventId.FlapsRetract,
+                    1 => AutoLandEventId.FlapsStageOne,
+                    2 => AutoLandEventId.FlapsStageTwo,
+                    3 => AutoLandEventId.FlapsFull,
+                    _ => throw new InvalidOperationException($"Ungültige AutoLand-Klappenstufe: {flapsIndex}.")
+                };
+                connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER,
+                    eventId,
+                    0, (AutoLandRequestId)0, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+            }
         }
         if (output.RequestGearDown)
         {
-            connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, AutoLandEventId.GearDown,
-                0, (AutoLandRequestId)0, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
-            LogAutoLandStatus("Fahrwerk bei P3 ausgefahren");
+            if (AircraftProfile.Active.GearLeverInputEvent is { } gearEvent)
+            {
+                if (!InputEventOutput.TrySet(connection, gearEvent, 1))
+                    InputEventOutput.Refresh(connection);
+            }
+            else
+                connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, AutoLandEventId.GearDown,
+                    0, (AutoLandRequestId)0, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+            LogAutoLandStatus(output.State.PassedP3 ? "Fahrwerk bei P3 ausgefahren" : "Fahrwerk als Bremse ausgefahren (IAS über Klappenfreigabe)");
         }
         if (output.State.TouchdownConfirmed)
         {
@@ -606,8 +678,9 @@ public partial class AutoflyMain
             if (rollout.HasCommand)
             {
                 autoLandRudderConnection = connection;
-                connection.SetDataOnSimObject(AutoLandDefinitionId.RudderPosition,
-                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, rollout.RudderPosition);
+                if (!ControlSurfaceOutput.TrySend(connection, ControlSurface.Rudder, rollout.RudderPosition))
+                    connection.SetDataOnSimObject(AutoLandDefinitionId.RudderPosition,
+                        SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, rollout.RudderPosition);
             }
         }
         else
@@ -619,7 +692,8 @@ public partial class AutoflyMain
         {
             double along = AutoLandDirectController.GetOffsetsMeters(plan.Points[4].Position,
                 plan.CourseTrueDegrees, new(frame.Latitude, frame.Longitude)).Along;
-            LogAutoLandStatus(FormattableString.Invariant($"Landung beendet: Stillstand bei {along:F1}m ({100 * along / plan.Runway.LengthMeters:F1}% Bahnlänge); Klappen eingefahren, Regler AUS"));
+            LogAutoLandStatus(FormattableString.Invariant($"Landung beendet: Stillstand bei {along:F1}m hinter P4 ({100 * (along + AutoLandDescentCurve.P4DistanceBehindThresholdMeters) / plan.Runway.LengthMeters:F1}% Bahnlänge); Klappen eingefahren, Regler AUS"));
+            AircraftLights.Landed(connection);
             StopAutoLand();
         }
     }
@@ -677,12 +751,33 @@ public partial class AutoflyMain
     {
         try
         {
-            autoLandElevatorConnection?.SetDataOnSimObject(AutoLandDefinitionId.ElevatorPosition,
-                SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 0.0);
+            if (autoLandElevatorConnection != null &&
+                !ControlSurfaceOutput.TrySend(autoLandElevatorConnection, ControlSurface.Elevator, 0.0))
+                autoLandElevatorConnection.SetDataOnSimObject(AutoLandDefinitionId.ElevatorPosition,
+                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 0.0);
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException)
         { LogAutoLandStatus($"Höhenruderfreigabe: {ex.Message}"); }
         finally { autoLandElevatorConnection = null; }
+    }
+
+    // Reine Anzeige: ALT/HDG sind in der direkten Führung aus, die Sollwerte stammen aus dem Querruder- und Landekurvenregler.
+    private void ShowAutoLandTargets(int? altitudeFeet, int? headingDegrees)
+    {
+        if (altitudeFeet is int altitude)
+        {
+            _targetAltitude = altitude;
+            string text = altitude.ToString(CultureInfo.InvariantCulture);
+            if (tstbAltitude.Text != text)
+                tstbAltitude.Text = text;
+        }
+        if (headingDegrees is int heading)
+        {
+            _targetHeading = heading;
+            string text = heading.ToString(CultureInfo.InvariantCulture);
+            if (tstbHeading.Text != text)
+                tstbHeading.Text = text;
+        }
     }
 
     private void SetAutoLandAltitudeTarget(int altitudeFeet)
@@ -808,7 +903,7 @@ public partial class AutoflyMain
             ("GENERAL ENG THROTTLE LEVER POSITION:3", "percent"),
             ("GENERAL ENG THROTTLE LEVER POSITION:4", "percent"),
             ("PLANE PITCH DEGREES", "degrees"), ("ABSOLUTE TIME", "seconds"), ("AIRSPEED TRUE", "knots"),
-            ("TOTAL WEIGHT", "pounds")
+            ("TOTAL WEIGHT", "pounds"), ("PLANE ALT ABOVE GROUND MINUS CG", "feet")
         ];
         foreach (var field in flightFields)
             connection.AddToDataDefinition(AutoLandDefinitionId.FlightSample, field.Name, field.Unit,
@@ -1328,8 +1423,10 @@ public partial class AutoflyMain
     {
         try
         {
-            autoLandRudderConnection?.SetDataOnSimObject(AutoLandDefinitionId.RudderPosition,
-                SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 0.0);
+            if (autoLandRudderConnection != null &&
+                !ControlSurfaceOutput.TrySend(autoLandRudderConnection, ControlSurface.Rudder, 0.0))
+                autoLandRudderConnection.SetDataOnSimObject(AutoLandDefinitionId.RudderPosition,
+                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 0.0);
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException)
         { LogAutoLandStatus($"Seitenruderfreigabe: {ex.Message}"); }

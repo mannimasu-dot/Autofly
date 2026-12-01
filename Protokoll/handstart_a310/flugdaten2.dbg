@@ -1,0 +1,22 @@
+13:35:43.680 [38096] Memory Leak Tracking is disabled for this process name
+13:35:44.543 [38096] Memory Leak Tracking is disabled for this process name
+13:36:00.559 [18464] [13-36-00][streamline][warn][tid:18468][19543s:782ms:711us]dlfgPresent.cpp:1323[presentCommon] Frame rate over 100.00ms, reseting frame timer
+13:36:33.514 [18464] [13-36-33][streamline][info][tid:18468][19576s:737ms:015us]dlfgPresent.cpp:2549[shouldInterpolate] DLSS-G disabled: window not focused
+13:36:33.514 [18464] [13-36-33][streamline][info][tid:18468][19576s:737ms:084us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from enabled to disabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+13:36:33.515 [18464] [13-36-33][streamline][info][tid:18468][19576s:737ms:578us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 2 to 1.
+13:36:33.538 [18464] [13-36-33][streamline][info][tid:18468][19576s:761ms:181us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+13:36:33.934 [18464] [13-36-33][streamline][info][tid:18468][19577s:157ms:706us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+13:36:33.934 [18464] [13-36-33][streamline][warn][tid:18468][19577s:157ms:890us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+13:36:33.952 [40072] Memory Leak Tracking is disabled for this process name
+13:36:33.961 [18464] [13-36-33][streamline][info][tid:18468][19577s:184ms:885us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+13:36:34.926 [18464] [13-36-34][streamline][info][tid:18468][19578s:149ms:709us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from disabled to enabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+13:36:34.933 [18464] [13-36-34][streamline][info][tid:19684][19578s:153ms:104us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 1 to 2.
+13:36:35.006 [18464] [13-36-35][streamline][info][tid:18468][19578s:229ms:649us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 0, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+13:36:35.685 [18464] [13-36-35][streamline][info][tid:18468][19578s:909ms:016us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+13:39:02.221 [18464] [13-39-02][streamline][info][tid:18468][19725s:444ms:522us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from disabled to enabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+13:39:02.221 [18464] [13-39-02][streamline][info][tid:19616][19725s:445ms:100us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 1 to 2.
+13:39:02.241 [18464] [13-39-02][streamline][info][tid:18468][19725s:464ms:873us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 0, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+13:39:04.699 [18464] [13-39-04][streamline][info][tid:18468][19727s:922ms:227us]vsyncState.cpp:108[setAutoModeActive] RSYNC: Auto/Dynamic modes inactive - VSync/RSync allowed
+13:39:04.699 [18464] [13-39-04][streamline][info][tid:18468][19727s:922ms:308us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from enabled to disabled (mode=sl::DLSSGMode::eOff, numFramesToGenerate=0, SyncInterval=0)
+13:39:04.699 [18464] [13-39-04][streamline][info][tid:18468][19727s:922ms:637us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 2 to 1.
+13:39:10.068 [18464] [13-39-10][streamline][info][tid:18468][19733s:291ms:678us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1

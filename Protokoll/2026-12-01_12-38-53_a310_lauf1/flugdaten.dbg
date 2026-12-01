@@ -1,0 +1,13 @@
+12:39:41.026 [16528] [1201/123941.025:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+12:39:43.510 [34376] [Debug] 2026-12-01 12:39:43 - [Autostart] Auto-Start Click
+12:39:43.541 [34376] [Debug] 2026-12-01 12:39:43 - [Autopilot] ALT H�hen-Regelung:False
+12:39:43.542 [34376] [Debug] 2026-12-01 12:39:43 - [Autopilot] HDG Kurs Regelung:False
+12:39:43.542 [34376] [Debug] 2026-12-01 12:39:43 - [Autopilot] Lokal Autopilot:False
+12:39:43.543 [34376] [Debug] 2026-12-01 12:39:43 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+12:39:43.654 [34376] [Debug] 2026-12-01 11:39:43 - [Autostart] Sperren aufgehoben
+12:39:43.722 [34376] [Debug] 2026-12-01 12:39:43 - [AirportFacilities] Complete: ETNT, runways=1
+12:39:43.769 [34376] [Debug] 2026-12-01 11:39:43 - [Autostart] Aktuelle Telemetrie: nicht erf�llt; GROUND VELOCITY:InvalidValue
+12:39:43.769 [34376] [Debug] 2026-12-01 11:39:43 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+12:39:43.770 [34376] [Debug] 2026-12-01 11:39:43 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+12:39:43.867 [18464] [12-39-43][streamline][info][tid:18468][16167s:090ms:437us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+12:39:43.888 [18464] [12-39-43][streamline][info][tid:18468][16167s:111ms:623us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1

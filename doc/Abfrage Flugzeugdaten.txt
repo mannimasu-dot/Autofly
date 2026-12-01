@@ -1,0 +1,13 @@
+Kannst du mir die Flugzeugdaten für
+
+Textron Aviation Cessna Citation Longitude
+
+nennen.
+Ich benötige:
+# VNO           Max. Reisegeschwindigkeit: Obergrenze der Sollgeschwindigkeit (ohne VNO: VNE_VMO minus 15 kt).
+# VNE_VMO       HÃ¶chstzulÃ¤ssige Geschwindigkeit: ab VNE_VMO minus 5 kt wird der Schub auf Leerlauf genommen.
+# VFE_1         Max. Geschwindigkeit mit der ersten Klappenstellung.
+# VFE_weitere   Max. Geschwindigkeit mit den weiteren Klappenstellungen (leer = wie VFE_1).
+# VLO_ein       Max. Geschwindigkeit Fahrwerk einfahren (Festfahrwerk: leer).
+# VLO_aus       Max. Geschwindigkeit Fahrwerk ausfahren (Festfahrwerk: leer).
+

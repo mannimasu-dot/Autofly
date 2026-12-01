@@ -1,0 +1,42 @@
+8228	[Debug] 2026-12-01 13:59:35 - AutoFly startet �
+8228	[Debug] 2026-12-01 13:59:35 - MSFS-Verbindung wird hergestellt �
+8228	[Debug] 2026-12-01 13:59:35 - MSFS-Verbindung: Warte auf Verbindung �
+8228	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+13540	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+8228	[Debug] 2026-12-01 13:59:35 - Verbunden mit MSFS 2024
+8228	[Debug] 2026-12-01 13:59:35 - Alle SimVar-Variablen angemeldet
+8228	[Debug] 2026-12-01 13:59:35 - [Autopilot] alle Events angemeldet
+8228	[Debug] 2026-12-01 13:59:35 - Autopilot initialisiert
+8228	[Debug] 2026-12-01 13:59:35 - [Profil] A310: Airbus A310, Schub per Event=True
+8228	[Debug] 2026-12-01 13:59:35 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+8228	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+40384	[13-59-36][streamline][info][tid:20000][1037s:587ms:135us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+40384	[13-59-36][streamline][warn][tid:20000][1037s:587ms:299us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+40384	[13-59-36][streamline][info][tid:20000][1037s:608ms:384us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+40384	[13-59-36][streamline][info][tid:20000][1037s:608ms:476us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+40384	[13-59-36][streamline][info][tid:20000][1038s:213ms:427us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+35576	[1201/135948.551:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+37064	[1201/135956.467:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+34852	[1201/140005.833:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+8228	[Debug] 2026-12-01 14:00:10 - [Autostart] Auto-Start Click
+8228	[Debug] 2026-12-01 14:00:10 - [Autopilot] ALT H�hen-Regelung:False
+8228	[Debug] 2026-12-01 14:00:10 - [Autopilot] HDG Kurs Regelung:False
+8228	[Debug] 2026-12-01 14:00:10 - [Autopilot] Lokal Autopilot:False
+8228	[Debug] 2026-12-01 14:00:10 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+8228	[Debug] 2026-12-01 13:00:10 - [Autostart] Sperren aufgehoben
+8228	[Debug] 2026-12-01 14:00:10 - [AirportFacilities] Complete: ETNT, runways=1
+8228	[Debug] 2026-12-01 13:00:10 - [Autostart] Aktuelle Telemetrie: erf�llt;
+8228	[Debug] 2026-12-01 13:00:10 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+8228	[Debug] 2026-12-01 13:00:10 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+8228	[Debug] 2026-12-01 13:00:10 - [Autostart] FLAPS_1 angefordert
+8228	[Debug] 2026-12-01 14:00:10 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+40384	[14-00-17][streamline][info][tid:20000][1079s:108ms:025us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+40384	[14-00-17][streamline][info][tid:20000][1079s:129ms:489us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+8228	[Debug] 2026-12-01 13:00:51 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+8228	[Debug] 2026-12-01 13:01:03 - [Autostart] GEAR_UP angefordert
+8228	[Debug] 2026-12-01 14:01:09 - [Autopilot] HDG Kurs Regelung:True
+8228	[Debug] 2026-12-01 13:01:09 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+8228	[Debug] 2026-12-01 14:01:09 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert
+8228	[Debug] 2026-12-01 13:01:16 - [Autostart] FLAPS_UP angefordert
+8228	[Debug] 2026-12-01 14:01:29 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=False Instrumente=True
+20108	JsonRpc Warning: 14 :

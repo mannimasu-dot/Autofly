@@ -1,0 +1,24 @@
+13:26:19.950 [18464] [13-26-19][streamline][info][tid:18468][18963s:173ms:405us]dlfgPresent.cpp:2549[shouldInterpolate] DLSS-G disabled: window not focused
+13:26:19.957 [17768] [Debug] 2026-12-01 13:26:19 - [Autostart] Auto-Start Click
+13:26:19.974 [18464] [13-26-19][streamline][info][tid:18468][18963s:197ms:507us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+13:26:19.992 [17768] [Debug] 2026-12-01 13:26:19 - [Autopilot] ALT H�hen-Regelung:False
+13:26:19.995 [17768] [Debug] 2026-12-01 13:26:19 - [Autopilot] HDG Kurs Regelung:False
+13:26:19.998 [17768] [Debug] 2026-12-01 13:26:19 - [Autopilot] Lokal Autopilot:False
+13:26:19.998 [17768] [Debug] 2026-12-01 13:26:19 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+13:26:20.105 [17768] [Debug] 2026-12-01 12:26:20 - [Autostart] Sperren aufgehoben
+13:26:20.185 [17768] [Debug] 2026-12-01 13:26:20 - [AirportFacilities] Complete: ETNT, runways=1
+13:26:20.218 [17768] [Debug] 2026-12-01 12:26:20 - [Autostart] Aktuelle Telemetrie: erf�llt;
+13:26:20.219 [17768] [Debug] 2026-12-01 12:26:20 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+13:26:20.219 [17768] [Debug] 2026-12-01 12:26:20 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+13:26:20.223 [17768] [Debug] 2026-12-01 13:26:20 - [Autostart] Startfreigabe liegt vor
+13:26:20.235 [17768] [Debug] 2026-12-01 13:26:20 - [Autostart] Startablauf beginnt
+13:26:20.239 [17768] [Debug] 2026-12-01 12:26:20 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+13:27:11.432 [17768] [Debug] 2026-12-01 13:27:11 - [Autostart] Startabbruch: Vorl�ufige Restbahnreserve erreicht. Leerlauf und Vollbremsen; diese Reserve garantiert keinen sicheren Anhalteweg.
+13:27:11.519 [18464] [13-27-11][streamline][warn][tid:18468][19014s:743ms:113us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+13:27:11.545 [18464] [13-27-11][streamline][info][tid:18468][19014s:768ms:623us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+13:27:13.812 [17768] [Debug] 2026-12-01 12:27:13 - [Autostart] Wahre Richtung derselben Startbahn: nicht erf�llt; RUNWAY_TRUE_HEADING:RunwayHeadingRequiresPosition
+13:27:18.031 [17768] [Debug] 2026-12-01 13:27:18 - [Autopilot] ATT:False
+13:27:18.032 [17768] [Debug] 2026-12-01 13:27:18 - [Autopilot] LVL:False
+13:27:18.044 [17768] [Debug] 2026-12-01 13:27:18 - [Autostart] Phase=Aborted, ManualTakeover, Reason=FlightManualTakeover
+13:27:18.125 [18464] [13-27-18][streamline][warn][tid:18468][19021s:348ms:285us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+13:27:18.151 [18464] [13-27-18][streamline][info][tid:18468][19021s:374ms:894us]rsync.cpp:746[flushLocked] RSYNC: Flush.

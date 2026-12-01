@@ -1,0 +1,4 @@
+11:18:06.634 [19272] [11-18-06][streamline][warn][tid:19276][10717s:600ms:200us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+11:18:06.654 [19272] [11-18-06][streamline][info][tid:19276][10717s:620ms:521us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+11:18:07.229 [19272] [11-18-07][streamline][info][tid:19276][10718s:195ms:888us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+11:18:24.608 [11344] [Debug] 2026-11-30 11:18:24 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert

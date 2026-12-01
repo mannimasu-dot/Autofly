@@ -1,0 +1,37 @@
+9888	[Debug] 2026-12-01 14:26:38 - AutoFly startet �
+9888	[Debug] 2026-12-01 14:26:38 - MSFS-Verbindung wird hergestellt �
+9888	[Debug] 2026-12-01 14:26:38 - MSFS-Verbindung: Warte auf Verbindung �
+9888	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+28124	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+9888	[Debug] 2026-12-01 14:26:38 - Verbunden mit MSFS 2024
+9888	[Debug] 2026-12-01 14:26:38 - Alle SimVar-Variablen angemeldet
+9888	[Debug] 2026-12-01 14:26:38 - [Autopilot] alle Events angemeldet
+9888	[Debug] 2026-12-01 14:26:38 - Autopilot initialisiert
+9888	[Debug] 2026-12-01 14:26:38 - [Profil] A310: Airbus A310, Schub per Event=True
+9888	[Debug] 2026-12-01 14:26:38 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+9888	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+40384	[14-26-39][streamline][info][tid:20000][2660s:568ms:024us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+40384	[14-26-39][streamline][warn][tid:20000][2660s:568ms:174us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+40384	[14-26-39][streamline][info][tid:20000][2660s:591ms:205us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+40384	[14-26-39][streamline][info][tid:20000][2660s:623ms:649us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+40384	[14-26-39][streamline][info][tid:20000][2661s:237ms:931us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+39692	[1201/142708.834:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+9888	[Debug] 2026-12-01 14:27:13 - [Autostart] Pr�fe Bereitschaft
+9888	[Debug] 2026-12-01 14:27:13 - [Autopilot] ATT:False
+9888	[Debug] 2026-12-01 14:27:13 - [Autopilot] LVL:False
+9888	[Debug] 2026-12-01 14:27:13 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+9888	[Debug] 2026-12-01 14:27:13 - [AirportFacilities] Flugh�fen werden abgerufen �
+9888	[Debug] 2026-12-01 14:27:13 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+9888	[Debug] 2026-12-01 13:27:13 - [Autostart] Flugzeug am Boden: erf�llt;
+9888	[Debug] 2026-12-01 13:27:13 - [Autostart] Laufende Triebwerke: erf�llt;
+9888	[Debug] 2026-12-01 13:27:13 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+9888	[Debug] 2026-12-01 14:27:13 - [Autostart] Startfreigabe liegt vor
+9888	[Debug] 2026-12-01 14:27:13 - [Autostart] Startablauf beginnt
+9888	[Debug] 2026-12-01 13:27:13 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+9888	[Debug] 2026-12-01 13:28:06 - [Autostart] GEAR_UP angefordert
+9888	[Debug] 2026-12-01 14:28:12 - [Autopilot] LVL:True
+9888	[Debug] 2026-12-01 14:28:12 - [Autopilot] Lokal Autopilot:True
+9888	[Debug] 2026-12-01 14:28:12 - [Autopilot] ALT H�hen-Regelung:True
+9888	[Debug] 2026-12-01 13:28:19 - [Autostart] FLAPS_UP angefordert
+9888	[Debug] 2026-12-01 14:28:32 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=False Instrumente=True
+37064	[1201/142926.473:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)

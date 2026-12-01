@@ -1,0 +1,50 @@
+﻿{
+    "stamp":  "2026-11-30_16-52-38",
+    "ab":  "Landung",
+    "referenz":  "Protokoll\\2026-11-30_11-47-28_AbGelaende_harz",
+    "status":  "ok",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  20.44,
+                       "t1":  492.75,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  51.805659,
+                                    "lon":  10.990289,
+                                    "alt":  3087.566,
+                                    "agl":  2337.081,
+                                    "hdgTrue":  94.95868,
+                                    "hdgMag":  90.72627,
+                                    "ias":  150.885,
+                                    "thr":  63.86768,
+                                    "trim":  -4.905345,
+                                    "flaps":  2
+                                },
+                       "athr":  true,
+                       "icao":  "EDBC",
+                       "bahn_m":  2498,
+                       "zeile":  [
+                                     "EDBC",
+                                     "EDBC",
+                                     "Cochstedt/Schneidlingen",
+                                     "16,1",
+                                     "2.498"
+                                 ],
+                       "t_aufsetzen":  472.58
+                   }
+               ]
+}

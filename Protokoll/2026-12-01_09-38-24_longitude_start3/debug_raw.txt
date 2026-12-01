@@ -1,0 +1,36 @@
+20500	[Debug] 2026-12-01 09:38:41 - AutoFly startet �
+20500	[Debug] 2026-12-01 09:38:41 - MSFS-Verbindung wird hergestellt �
+20500	[Debug] 2026-12-01 09:38:41 - MSFS-Verbindung: Warte auf Verbindung �
+20500	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+2668	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+20500	[Debug] 2026-12-01 09:38:41 - Verbunden mit MSFS 2024
+20500	[Debug] 2026-12-01 09:38:41 - Alle SimVar-Variablen angemeldet
+20500	[Debug] 2026-12-01 09:38:41 - [Autopilot] alle Events angemeldet
+20500	[Debug] 2026-12-01 09:38:41 - Autopilot initialisiert
+20500	[Debug] 2026-12-01 09:38:41 - [Profil] Asobo Cessna Citation Longitude Passengers: Cessna Citation Longitude, Schub per Event=True
+20500	[Debug] 2026-12-01 09:38:41 - [Profil] V-Speeds: Cessna Citation Longitude: VNO=310 VNE=325 VFE=250/180 VLOein=230 VLOaus=230
+20500	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+18464	[09-38-41][streamline][info][tid:18468][5305s:203ms:574us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[09-38-41][streamline][warn][tid:18468][5305s:203ms:737us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[09-38-41][streamline][info][tid:18468][5305s:222ms:183us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[09-38-41][streamline][info][tid:18468][5305s:222ms:265us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[09-38-42][streamline][info][tid:18468][5305s:783ms:923us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+20500	[Debug] 2026-12-01 09:39:14 - [Autostart] Auto-Start Click
+20500	[Debug] 2026-12-01 09:39:14 - [Autopilot] ALT H�hen-Regelung:False
+20500	[Debug] 2026-12-01 09:39:14 - [Autopilot] HDG Kurs Regelung:False
+20500	[Debug] 2026-12-01 09:39:14 - [Autopilot] Lokal Autopilot:False
+20500	[Debug] 2026-12-01 09:39:14 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+20500	[Debug] 2026-12-01 08:39:14 - [Autostart] Sperren aufgehoben
+20500	[Debug] 2026-12-01 09:39:14 - [AirportFacilities] Complete: ETNT, runways=1
+20500	[Debug] 2026-12-01 08:39:14 - [Autostart] Aktuelle Telemetrie: erf�llt;
+20500	[Debug] 2026-12-01 08:39:14 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+20500	[Debug] 2026-12-01 08:39:14 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+20500	[Debug] 2026-12-01 08:39:14 - [Autostart] FLAPS_1 angefordert
+20500	[Debug] 2026-12-01 08:39:14 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+18464	[09-39-25][streamline][info][tid:18468][5348s:965ms:585us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[09-39-25][streamline][info][tid:18468][5348s:990ms:093us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+20500	[Debug] 2026-12-01 09:40:05 - [Autopilot] LVL:True
+20500	[Debug] 2026-12-01 09:40:05 - [Autopilot] Lokal Autopilot:True
+20500	[Debug] 2026-12-01 09:40:05 - [Autopilot] ALT H�hen-Regelung:True
+20500	[Debug] 2026-12-01 08:40:08 - [Autostart] FLAPS_UP angefordert
+20500	[Debug] 2026-12-01 08:40:25 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.

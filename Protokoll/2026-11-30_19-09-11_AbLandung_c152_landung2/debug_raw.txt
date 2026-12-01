@@ -1,0 +1,41 @@
+9564	[Debug] 2026-11-30 19:09:33 - AutoFly startet �
+9564	[Debug] 2026-11-30 19:09:33 - MSFS-Verbindung wird hergestellt �
+9564	[Debug] 2026-11-30 19:09:33 - MSFS-Verbindung: Warte auf Verbindung �
+9564	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+31148	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+9564	[Debug] 2026-11-30 19:09:33 - Verbunden mit MSFS 2024
+9564	[Debug] 2026-11-30 19:09:33 - Alle SimVar-Variablen angemeldet
+9564	[Debug] 2026-11-30 19:09:33 - [Autopilot] alle Events angemeldet
+9564	[Debug] 2026-11-30 19:09:33 - Autopilot initialisiert
+9564	[Debug] 2026-11-30 19:09:33 - [Profil] Cessna C152 Aerobat: Cessna 152, Schub per Event=False
+9564	[Debug] 2026-11-30 19:09:33 - [Profil] V-Speeds: Cessna 152: VR=50 VX=55 VY=67 VFE=85/0 VS1=40 VS0=35 VBG=60 VA=104 VNO=111 VNE=149 VLOein=0 VLOaus=0 VREF=55-65
+9564	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[19-09-34][streamline][info][tid:19276][39005s:005ms:499us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-09-34][streamline][warn][tid:19276][39005s:005ms:634us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[19-09-34][streamline][info][tid:19276][39005s:024ms:201us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[19-09-34][streamline][info][tid:19276][39005s:024ms:300us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[19-09-34][streamline][info][tid:19276][39005s:572ms:084us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+4820	[1130/191003.571:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+19272	[19-10-05][streamline][info][tid:19276][39035s:977ms:540us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-10-05][streamline][info][tid:19276][39035s:990ms:623us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[19-10-05][streamline][info][tid:19276][39036s:408ms:602us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+9564	[Debug] 2026-11-30 19:10:17 - [AutoLand] AutoLand: Flugh�fen in der Umgebung der aktuellen Flugzeugposition werden gesucht
+9564	[Debug] 2026-11-30 19:10:17 - [AutoLand] Suche Flugh�fen im Umkreis von 50 NM
+19272	[19-10-23][streamline][info][tid:19276][39054s:348ms:638us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-10-23][streamline][info][tid:19276][39054s:360ms:553us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[19-10-23][streamline][info][tid:19276][39054s:754ms:728us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] Dialogpause: vorherigen laufenden Zustand angefordert.
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] Airport=EDVM Hildesheim
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] AirportPosition=52.1798333,9.9456668; Suche=51.8666354,10.3394487
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] gew�hlt=25; Kurs=254.589
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] P1: lat=52.2079075, lon=10.1128954; absolute=1789.75ft
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] P3: lat=52.1879200, lon=9.9939070; absolute=789.75ft
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] P5: lat=52.1783350, lon=9.9371347; absolute=289.75ft
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] V-Speeds: Endanflug 65 kt (VREF 55-65), Klappenfreigabe 85 kt, Stufe 1: VFE-10% 76 kt, Stufe 2: VFE-10% 76 kt, Stufe 3: VFE-10% 76 kt, Grenze Sollgeschwindigkeit 111 kt, Klappengrenzen nur Hinweis
+9564	[Debug] 2026-11-30 19:10:31 - [AutoLand] V-Speeds Hinweis: Klappenstufe 2 bei Sollgeschwindigkeit 85 kt �ber VFE 76 kt.
+9564	[Debug] 2026-11-30 19:10:31 - [Autopilot] Lokal Autopilot:True
+9564	[Debug] 2026-11-30 19:10:31 - [Autopilot] HDG Kurs Regelung:True
+9564	[Debug] 2026-11-30 19:10:31 - [Autopilot] ATT:True
+19272	[19-10-33][streamline][info][tid:19276][39064s:695ms:430us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-10-33][streamline][info][tid:19276][39064s:709ms:344us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[19-10-34][streamline][info][tid:19276][39065s:129ms:317us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state

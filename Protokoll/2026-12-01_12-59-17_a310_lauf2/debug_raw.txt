@@ -1,0 +1,32 @@
+10668	[Debug] 2026-12-01 12:59:36 - AutoFly startet �
+10668	[Debug] 2026-12-01 12:59:36 - MSFS-Verbindung wird hergestellt �
+10668	[Debug] 2026-12-01 12:59:36 - MSFS-Verbindung: Warte auf Verbindung �
+10668	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+31132	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+10668	[Debug] 2026-12-01 12:59:36 - Verbunden mit MSFS 2024
+10668	[Debug] 2026-12-01 12:59:36 - Alle SimVar-Variablen angemeldet
+10668	[Debug] 2026-12-01 12:59:36 - [Autopilot] alle Events angemeldet
+10668	[Debug] 2026-12-01 12:59:36 - Autopilot initialisiert
+10668	[Debug] 2026-12-01 12:59:36 - [Profil] A310: Airbus A310, Schub per Event=True
+10668	[Debug] 2026-12-01 12:59:36 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+10668	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+18464	[12-59-36][streamline][info][tid:18468][17360s:176ms:267us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[12-59-36][streamline][warn][tid:18468][17360s:176ms:445us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[12-59-36][streamline][info][tid:18468][17360s:199ms:490us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[12-59-36][streamline][info][tid:18468][17360s:199ms:573us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[12-59-37][streamline][info][tid:18468][17360s:853ms:147us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+5352	[1201/130006.497:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+10668	[Debug] 2026-12-01 13:00:10 - [Autostart] Auto-Start Click
+10668	[Debug] 2026-12-01 13:00:10 - [Autostart] Pr�fe Bereitschaft
+10668	[Debug] 2026-12-01 13:00:10 - [Autopilot] ATT:False
+10668	[Debug] 2026-12-01 13:00:10 - [Autopilot] LVL:False
+10668	[Debug] 2026-12-01 13:00:10 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+10668	[Debug] 2026-12-01 13:00:11 - [AirportFacilities] Flugh�fen werden abgerufen �
+10668	[Debug] 2026-12-01 13:00:11 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+10668	[Debug] 2026-12-01 12:00:11 - [Autostart] Flugzeug am Boden: erf�llt;
+10668	[Debug] 2026-12-01 12:00:11 - [Autostart] Laufende Triebwerke: erf�llt;
+10668	[Debug] 2026-12-01 12:00:11 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+10668	[Debug] 2026-12-01 13:00:11 - [Autostart] Startfreigabe liegt vor
+10668	[Debug] 2026-12-01 13:00:11 - [Autostart] Startablauf beginnt
+10668	[Debug] 2026-12-01 12:00:11 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+10668	[Debug] 2026-12-01 12:02:11 - [Autostart] Startabbruch: Bodenphase hat 120 Sekunden �berschritten. Leerlauf und Vollbremsen.

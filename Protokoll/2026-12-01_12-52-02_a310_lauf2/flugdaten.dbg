@@ -1,0 +1,18 @@
+12:52:55.265 [40884] [Debug] 2026-12-01 12:52:55 - [Autostart] Pr�fe Bereitschaft
+12:52:55.273 [40884] [Debug] 2026-12-01 12:52:55 - [Autopilot] ATT:False
+12:52:55.273 [40884] [Debug] 2026-12-01 12:52:55 - [Autopilot] LVL:False
+12:52:55.274 [40884] [Debug] 2026-12-01 12:52:55 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+12:52:55.385 [40884] [Debug] 2026-12-01 12:52:55 - [AirportFacilities] Flugh�fen werden abgerufen �
+12:52:55.434 [40884] [Debug] 2026-12-01 12:52:55 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+12:52:55.498 [40884] [Debug] 2026-12-01 11:52:55 - [Autostart] Flugzeug am Boden: erf�llt;
+12:52:55.499 [40884] [Debug] 2026-12-01 11:52:55 - [Autostart] Laufende Triebwerke: erf�llt;
+12:52:55.500 [40884] [Debug] 2026-12-01 11:52:55 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+12:52:55.504 [40884] [Debug] 2026-12-01 12:52:55 - [Autostart] Startfreigabe liegt vor
+12:52:55.518 [40884] [Debug] 2026-12-01 12:52:55 - [Autostart] Startablauf beginnt
+12:52:55.522 [40884] [Debug] 2026-12-01 11:52:55 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+12:53:03.970 [18464] [12-53-03][streamline][warn][tid:18468][16967s:193ms:443us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+12:53:03.993 [18464] [12-53-03][streamline][info][tid:18468][16967s:216ms:652us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+12:54:14.905 [40884] [Debug] 2026-12-01 12:54:14 - [Autostart] Startabbruch: Vorl�ufige Restbahnreserve erreicht. Leerlauf und Vollbremsen; diese Reserve garantiert keinen sicheren Anhalteweg.
+12:54:14.977 [18464] [12-54-14][streamline][warn][tid:18468][17038s:201ms:106us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+12:54:15.000 [18464] [12-54-15][streamline][info][tid:18468][17038s:223ms:741us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+12:54:19.144 [40884] [Debug] 2026-12-01 11:54:19 - [Autostart] Wahre Richtung derselben Startbahn: nicht erf�llt; RUNWAY_TRUE_HEADING:RunwayHeadingRequiresPosition

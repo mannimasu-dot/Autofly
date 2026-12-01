@@ -1,0 +1,86 @@
+﻿{
+    "stamp":  "2026-11-30_17-05-12",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "laeuft",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 1500 ft",
+                       "t0":  3.98,
+                       "t1":  173.79,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  28.27731,
+                                    "agl":  3.920376,
+                                    "hdgTrue":  77.77429,
+                                    "hdgMag":  74.44436,
+                                    "ias":  0,
+                                    "thr":  0,
+                                    "trim":  3,
+                                    "flaps":  1
+                                },
+                       "t_handover":  61.42,
+                       "athr":  true,
+                       "t_settled":  173.79
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 1",
+                       "t0":  173.89,
+                       "t1":  292.15,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.560527,
+                                    "lon":  7.75685,
+                                    "alt":  1542.075,
+                                    "agl":  1534.577,
+                                    "hdgTrue":  78.06899,
+                                    "hdgMag":  74.7075,
+                                    "ias":  113.6471,
+                                    "thr":  100,
+                                    "trim":  0.6619707,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "nr":  1,
+                       "ziel_alt":  1000,
+                       "ziel_hdg":  60,
+                       "hdg_soll":  60,
+                       "t_settled":  271.43
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 2",
+                       "t0":  292.2,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.590629,
+                                    "lon":  7.862734,
+                                    "alt":  1002.773,
+                                    "agl":  918.5029,
+                                    "hdgTrue":  63.31731,
+                                    "hdgMag":  59.92146,
+                                    "ias":  120.2871,
+                                    "thr":  99.6249,
+                                    "trim":  0.2562405,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

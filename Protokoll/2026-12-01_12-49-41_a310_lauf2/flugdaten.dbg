@@ -1,0 +1,12 @@
+12:50:34.793 [2528] [Debug] 2026-12-01 12:50:34 - [Autostart] Pr�fe Bereitschaft
+12:50:34.802 [2528] [Debug] 2026-12-01 12:50:34 - [Autopilot] ATT:False
+12:50:34.802 [2528] [Debug] 2026-12-01 12:50:34 - [Autopilot] LVL:False
+12:50:34.803 [2528] [Debug] 2026-12-01 12:50:34 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+12:50:34.925 [2528] [Debug] 2026-12-01 12:50:34 - [AirportFacilities] Flugh�fen werden abgerufen �
+12:50:34.984 [2528] [Debug] 2026-12-01 12:50:34 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+12:50:35.041 [2528] [Debug] 2026-12-01 11:50:35 - [Autostart] Flugzeug am Boden: erf�llt;
+12:50:35.042 [2528] [Debug] 2026-12-01 11:50:35 - [Autostart] Laufende Triebwerke: erf�llt;
+12:50:35.043 [2528] [Debug] 2026-12-01 11:50:35 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+12:50:35.074 [2528] [Debug] 2026-12-01 12:50:35 - [Autostart] Autostart gesperrt: Nicht alle Voraussetzungen sind erf�llt.
+12:50:35.155 [18464] [12-50-35][streamline][warn][tid:18468][16818s:378ms:852us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+12:50:35.177 [18464] [12-50-35][streamline][info][tid:18468][16818s:400ms:728us]rsync.cpp:746[flushLocked] RSYNC: Flush.

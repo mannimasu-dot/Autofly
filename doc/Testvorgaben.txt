@@ -1,0 +1,28 @@
+
+Wir machen jetzt Tests mit einen Flugzeug. Es steht auf der Statbahn zum Start bereit.
+
+Wenn die Bezeichung des Flugzeuges nicht in der Datei "aircraft-speeds.csv" vorhanden ist, die Daten im Netz finden und die Datei bitte anpassen.
+
+Bedenke, dass die Einstellungen bei diesen Flugzeug, wenn das Flugzeug schon bekannt ist, nicht passen und deshalb möglicherweise entsprechend dem Flugzeug-Typ erprobt und angepasst, oder neu notiert werden müssen.
+
+Alle Test sollen durchlaufen und Änderungen oder Korrekturen festhalten werden.
+
+Test:
+
+1. Ein Flugzeug (siehe Flugzeug-Typ Name) steht auf der Startbahn und kann mit Autostart (start bis 1500ft) gestartet werden (genau startvorgang untersuchen und Verbesserungen herausarbeiten und durchführen). Ziel ist eine sehr stabile Fluglage.
+
+2.Danach mit Autopilot fliegen und alle Verhalten prüfen, insbesondere Höhe verändern / halten, Kurs verändern / halten. Optimieren von Kursregelung und Steig- und Sinkverhalten und besonders die Schubregelung (ist eine Störgröße für die Höhenregelung) prüfen und eventuell verbessern (1000ft/60°, 1500ft, 2000ft/180°, 3000ft, 2000ft/0°, 500ft/180°). 
+
+3. Flugplan (Wegpunkte) kontrollieren und optimieren. Abfliegen der Flugroute prüfen. Das soll möglichst exakt eingehalten werden mit der kleinsten Kurve die zu fliegen geht, 5 Wegpunkte mit verschiedenen Höhen und 10 KM Abstand (Fünfeck), erster Punkt mit 10km Abstand zum aktuellen Standpunkt.
+
+4. Als nächstes Auto-Höhe testen und Reaktion des Flugzeug optimieren (10 Minuten Flug über den Harz, damit auch messbare Höhenunterschiede gefordert werden, aber wirklich nur 10 Minuten). Einhaltung der Höhen optimieren.
+
+5. Als nächstes Auto-Landung prüfen und Unregelmäßigkeiten berichtigen. Dazu am besten das Flugzeug nach Burgdorf (Hannover) versetzen und den Flughafen Hannover auswählen. Genaue folge der Anflugroute einhalten. Stabile Fluglage, ohne große Hüpfer. Saubere weiche Landung möglichst 50m nach P4 am vorderen Teil der Ladebahn sicherstellen. Zielflughafen den nächsten den du findest. Landebahn sollte für den Test größer 1000m sein.
+
+Nach Abschluß aller Tests Protokoll mit allen Daten der Tests erstellen und unter /Protokoll/ mit Datum/Uhrzeit ablegen. Herausarbeiten, was verbessert werden kann und was nicht. Verbesserungen einbauen und gegebenenfalls Tests so lange wiederholen (auch eventuell nur Teile), bis keine Verbesserungen mehr festzustellen sind.
+
+Am Ende der Tests bitte eine klare Aussage: "Es ist noch was zu verbessern" oder "Es ist nichts zu verbessern".
+
+Die Tests sollen alle hintereinander erfolgen, so das nur einmal gestartet werden muss (es sei denn, der Start muss wiederholt werden). Sollte eine einzelner Test wiederholt werden (2-5), ist das Flugzeug in der Luft zu starten, damit Zeit gewonnen wird.
+
+Alle Freigaben und Erlaubnisse erteilt und Test ohne User Eingiff erbeten.

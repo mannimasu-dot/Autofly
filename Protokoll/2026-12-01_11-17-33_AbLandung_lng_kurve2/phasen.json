@@ -1,0 +1,50 @@
+﻿{
+    "stamp":  "2026-12-01_11-17-33",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-01_09-59-22_longitude_komplett2",
+    "status":  "ok",
+    "flugzeug":  "Asobo Cessna Citation Longitude Passengers",
+    "commit":  "456efe7",
+    "geaendert":  30,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  15.44,
+                       "t1":  449.98,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  51.920519,
+                                    "lon":  10.923303,
+                                    "alt":  1924.094,
+                                    "agl":  1309.497,
+                                    "hdgTrue":  112.1711,
+                                    "hdgMag":  107.9517,
+                                    "ias":  215.3583,
+                                    "thr":  40.04808,
+                                    "trim":  0.2596168,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "icao":  "EDBC",
+                       "bahn_m":  2498,
+                       "zeile":  [
+                                     "EDBC",
+                                     "EDBC",
+                                     "Cochstedt/Schneidlingen",
+                                     "18,7",
+                                     "2.498"
+                                 ],
+                       "t_aufsetzen":  424.54
+                   }
+               ]
+}

@@ -1,0 +1,54 @@
+34392	[Debug] 2026-11-30 17:05:29 - AutoFly startet �
+34392	[Debug] 2026-11-30 17:05:29 - MSFS-Verbindung wird hergestellt �
+34392	[Debug] 2026-11-30 17:05:29 - MSFS-Verbindung: Warte auf Verbindung �
+34392	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+12576	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+34392	[Debug] 2026-11-30 17:05:29 - Verbunden mit MSFS 2024
+34392	[Debug] 2026-11-30 17:05:29 - Alle SimVar-Variablen angemeldet
+34392	[Debug] 2026-11-30 17:05:29 - [Autopilot] alle Events angemeldet
+34392	[Debug] 2026-11-30 17:05:29 - Autopilot initialisiert
+34392	[Debug] 2026-11-30 17:05:29 - [Profil] C172SP G1000 Passengers: Standard (Cessna 172), Schub per Event=False
+34392	[Debug] 2026-11-30 17:05:29 - [Profil] V-Speeds: Cessna 172S: VR=55 VX=62 VY=74 VFE=110/85 VS1=48 VS0=40 VBG=68 VA=105 VNO=129 VNE=163 VLOein=0 VLOaus=0 VREF=60-70
+34392	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[17-05-30][streamline][info][tid:19276][31561s:644ms:838us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[17-05-30][streamline][warn][tid:19276][31561s:644ms:996us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[17-05-30][streamline][info][tid:19276][31561s:662ms:828us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[17-05-30][streamline][info][tid:19276][31561s:662ms:914us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[17-05-31][streamline][info][tid:19276][31562s:181ms:916us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+32764	[1130/170559.183:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+34392	[Debug] 2026-11-30 17:06:01 - [Autostart] Auto-Start Click
+34392	[Debug] 2026-11-30 17:06:01 - [Autopilot] ALT H�hen-Regelung:False
+34392	[Debug] 2026-11-30 17:06:01 - [Autopilot] HDG Kurs Regelung:False
+34392	[Debug] 2026-11-30 17:06:01 - [Autopilot] Lokal Autopilot:False
+34392	[Debug] 2026-11-30 17:06:01 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+34392	[Debug] 2026-11-30 16:06:01 - [Autostart] Sperren aufgehoben
+34392	[Debug] 2026-11-30 17:06:01 - [AirportFacilities] Complete: ETNT, runways=1
+34392	[Debug] 2026-11-30 16:06:01 - [Autostart] Aktuelle Telemetrie: erf�llt;
+34392	[Debug] 2026-11-30 16:06:01 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+34392	[Debug] 2026-11-30 16:06:01 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+34392	[Debug] 2026-11-30 16:06:01 - [Autostart] FLAPS_1 angefordert
+34392	[Debug] 2026-11-30 16:06:01 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+19320	[1130/170608.059:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)
+19272	[17-06-12][streamline][info][tid:19276][31603s:066ms:050us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[17-06-12][streamline][info][tid:19276][31603s:085ms:713us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+34392	[Debug] 2026-11-30 16:06:28 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+34392	[Debug] 2026-11-30 17:06:53 - [Autopilot] LVL:True
+34392	[Debug] 2026-11-30 17:06:53 - [Autopilot] Lokal Autopilot:True
+34392	[Debug] 2026-11-30 17:06:53 - [Autopilot] ALT H�hen-Regelung:True
+19272	[17-09-04][streamline][info][tid:19276][31775s:868ms:992us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from disabled to enabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+19272	[17-09-04][streamline][info][tid:19276][31775s:885ms:360us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 0, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[17-09-04][streamline][warn][tid:8976][31775s:938ms:031us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[17-09-05][streamline][info][tid:19276][31775s:974ms:215us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from enabled to disabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+19272	[17-09-06][streamline][warn][tid:19276][31777s:377ms:588us]dlfgPresent.cpp:1323[presentCommon] Frame rate over 100.00ms, reseting frame timer
+19272	[17-09-12][streamline][info][tid:19276][31783s:732ms:811us]dlfgPresent.cpp:2549[shouldInterpolate] DLSS-G disabled: window not focused
+19272	[17-09-12][streamline][info][tid:19276][31783s:733ms:182us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 2 to 1.
+19272	[17-09-12][streamline][info][tid:19276][31783s:886ms:473us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[17-09-12][streamline][info][tid:19276][31783s:905ms:416us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[17-09-13][streamline][info][tid:19276][31784s:559ms:207us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.semanticTokens.range"},"Measurements":{"duration":250},"EventName":"language_server/server_side_request"}
+14500	{"Properties":{"lsVersion":"2026.4.1","DiagnosticsSeen":"Diagnostic.unaccessedSymbol:1"},"Measurements":{"peakRssMB":256.41796875,"rssMB":168.98046875,"heapTotalMB":78.62890625,"heapUsedMB":69.57861328125,"externalMB":2.667165756225586,"elapsedMs":270,"numFilesInProgram":5,"fatalErrorOccurred":0,"isFirstRun":0,"editablePthCount":0,"computedPthCount":0,"indexInitialTotalMs":3688,"indexInitialFileCount":106,"indexFollowUpCount":0,"indexFollowUpTotalMs":0,"indexFollowUpFileCount":0},"EventName":"language_server/analysis_complete"}
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.foldingRange"},"Measurements":{"duration":36},"EventName":"language_server/server_side_request"}
+19272	[17-11-01][streamline][info][tid:19276][31892s:628ms:832us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[17-11-01][streamline][warn][tid:19276][31892s:629ms:009us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[17-11-01][streamline][info][tid:19276][31892s:646ms:639us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[17-11-01][streamline][info][tid:19276][31892s:646ms:702us]rsync.cpp:746[flushLocked] RSYNC: Flush.

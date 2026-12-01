@@ -1,0 +1,35 @@
+12:30:14.307 [31540] [Debug] 2026-12-01 12:30:14 - [Autostart] Pr�fe Bereitschaft
+12:30:14.316 [31540] [Debug] 2026-12-01 12:30:14 - [Autopilot] ATT:False
+12:30:14.316 [31540] [Debug] 2026-12-01 12:30:14 - [Autopilot] LVL:False
+12:30:14.317 [31540] [Debug] 2026-12-01 12:30:14 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+12:30:14.414 [31540] [Debug] 2026-12-01 12:30:14 - [AirportFacilities] Flugh�fen werden abgerufen �
+12:30:14.471 [31540] [Debug] 2026-12-01 12:30:14 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+12:30:14.528 [31540] [Debug] 2026-12-01 11:30:14 - [Autostart] Flugzeug am Boden: erf�llt;
+12:30:14.529 [31540] [Debug] 2026-12-01 11:30:14 - [Autostart] Laufende Triebwerke: erf�llt;
+12:30:14.529 [31540] [Debug] 2026-12-01 11:30:14 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+12:30:14.533 [31540] [Debug] 2026-12-01 12:30:14 - [Autostart] Startfreigabe liegt vor
+12:30:14.545 [31540] [Debug] 2026-12-01 12:30:14 - [Autostart] Startablauf beginnt
+12:30:14.550 [31540] [Debug] 2026-12-01 11:30:14 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+12:30:14.757 [31540] [Debug] 2026-12-01 11:30:14 - [Autostart] Startabbruch: Telemetrie/Modell ung�ltig oder veraltet, Bahn verlassen, seitlich �ber 40 % der Bahnbreite von der Mittellinie entfernt oder Richtungsabweichung �ber 20�. Leerlauf und Vollbremsen.
+12:30:15.838 [31540] [Debug] 2026-12-01 11:30:15 - [Autostart] Abgebrochener Startlauf: Groundspeed-Stillstand best�tigt. Leerlauf und Vollbremsen bleiben bis zur Best�tigung aktiv.
+12:30:39.426 [31540] [Debug] 2026-12-01 12:30:39 - [Autopilot] ALT H�hen-Regelung:False
+12:30:39.426 [31540] [Debug] 2026-12-01 12:30:39 - [Autopilot] HDG Kurs Regelung:False
+12:30:39.426 [31540] [Debug] 2026-12-01 12:30:39 - [Autopilot] Lokal Autopilot:False
+12:30:47.006 [31540] [Debug] 2026-12-01 12:30:47 - [Autostart] Pr�fe Bereitschaft
+12:30:47.010 [31540] [Debug] 2026-12-01 12:30:47 - [Autopilot] ATT:False
+12:30:47.010 [31540] [Debug] 2026-12-01 12:30:47 - [Autopilot] LVL:False
+12:30:47.010 [31540] [Debug] 2026-12-01 12:30:47 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+12:30:47.131 [31540] [Debug] 2026-12-01 12:30:47 - [AirportFacilities] Flugh�fen werden abgerufen �
+12:30:47.182 [31540] [Debug] 2026-12-01 12:30:47 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+12:30:47.225 [31540] [Debug] 2026-12-01 11:30:47 - [Autostart] Flugzeug am Boden: erf�llt;
+12:30:47.225 [31540] [Debug] 2026-12-01 11:30:47 - [Autostart] Laufende Triebwerke: erf�llt;
+12:30:47.225 [31540] [Debug] 2026-12-01 11:30:47 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+12:30:47.233 [31540] [Debug] 2026-12-01 12:30:47 - [Autostart] Autostart gesperrt: Nicht alle Voraussetzungen sind erf�llt.
+12:31:04.564 [31540] [Debug] 2026-12-01 12:31:04 - [Autostart] Auto-Start Click
+12:31:04.564 [31540] [Debug] 2026-12-01 12:31:04 - [Autopilot] ATT:False
+12:31:04.565 [31540] [Debug] 2026-12-01 12:31:04 - [Autopilot] LVL:False
+12:31:04.574 [31540] [Debug] 2026-12-01 11:31:04 - [Autostart] Autostart abgebrochen. Bedienbarkeit wiederhergestellt; alle konkurrierenden Modi bleiben ausgeschaltet.
+12:32:13.876 [35488] Memory Leak Tracking is disabled for this process name
+12:33:10.796 [18464] [12-33-10][streamline][info][tid:19616][15774s:019ms:742us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 1 to 2.
+12:33:11.592 [18464] [12-33-11][streamline][info][tid:18468][15774s:815ms:710us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from enabled to disabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+12:33:11.619 [18464] [12-33-11][streamline][info][tid:18468][15774s:842ms:016us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1

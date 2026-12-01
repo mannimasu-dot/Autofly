@@ -1,0 +1,71 @@
+﻿{
+    "stamp":  "2026-11-30_11-19-07",
+    "ab":  "Fuenfeck",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-11-30_10-44-23_erstlauf",
+    "status":  "abgebrochen: AutoFly beendet (Phase Fuenfeck-Route)",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  180,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "fuenfeck",
+                       "name":  "Fuenfeck-Route",
+                       "t0":  30.93,
+                       "t1":  57.22,
+                       "ergebnis":  "abgebrochen",
+                       "snap":  {
+                                    "lat":  53.583873,
+                                    "lon":  8.679582,
+                                    "alt":  -4.501061,
+                                    "agl":  0.8590147,
+                                    "hdgTrue":  134.8333,
+                                    "hdgMag":  131.1877,
+                                    "ias":  5.24176,
+                                    "thr":  0.002261004,
+                                    "trim":  -5.579336,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "waypoints":  [
+                                         {
+                                             "lat":  53.571206,
+                                             "lon":  8.701188,
+                                             "alt":  1500
+                                         },
+                                         {
+                                             "lat":  53.585517,
+                                             "lon":  8.850342,
+                                             "alt":  2000
+                                         },
+                                         {
+                                             "lat":  53.505596,
+                                             "lon":  8.919323,
+                                             "alt":  1200
+                                         },
+                                         {
+                                             "lat":  53.441891,
+                                             "lon":  8.812803,
+                                             "alt":  2500
+                                         },
+                                         {
+                                             "lat":  53.48244,
+                                             "lon":  8.677987,
+                                             "alt":  1800
+                                         }
+                                     ],
+                       "start_pos":  {
+                                         "lat":  53.583873,
+                                         "lon":  8.679582
+                                     }
+                   }
+               ]
+}

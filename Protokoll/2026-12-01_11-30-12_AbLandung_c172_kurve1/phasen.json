@@ -1,0 +1,50 @@
+﻿{
+    "stamp":  "2026-12-01_11-30-12",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-01_08-37-19_AbLandung_c172_landung_EDDV_p4plus20",
+    "status":  "ok",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "456efe7",
+    "geaendert":  30,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  15.41,
+                       "t1":  438.15,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.443329,
+                                    "lon":  9.982655,
+                                    "alt":  3153.02,
+                                    "agl":  2945.03,
+                                    "hdgTrue":  256.3662,
+                                    "hdgMag":  252.3741,
+                                    "ias":  119.4067,
+                                    "thr":  99.9939,
+                                    "trim":  -0.4207498,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "11,0",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  410.67
+                   }
+               ]
+}

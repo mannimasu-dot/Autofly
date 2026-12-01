@@ -1,0 +1,39 @@
+﻿{
+    "stamp":  "2026-11-30_11-24-41",
+    "ab":  "Fuenfeck",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-11-30_10-44-23_erstlauf",
+    "status":  "laeuft",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  180,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "fuenfeck",
+                       "name":  "Fuenfeck-Route",
+                       "t0":  30.91,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.573704,
+                                    "lon":  8.664524,
+                                    "alt":  2803.565,
+                                    "agl":  2800.97,
+                                    "hdgTrue":  184.3717,
+                                    "hdgMag":  180.7262,
+                                    "ias":  208.6582,
+                                    "thr":  71.46888,
+                                    "trim":  -5.053337,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

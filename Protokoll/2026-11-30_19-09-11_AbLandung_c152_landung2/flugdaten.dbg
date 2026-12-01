@@ -1,0 +1,19 @@
+19:10:05.011 [19272] [19-10-05][streamline][warn][tid:19276][39035s:977ms:728us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19:10:05.024 [19272] [19-10-05][streamline][info][tid:19276][39035s:990ms:721us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19:10:17.601 [9564] [Debug] 2026-11-30 19:10:17 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+19:10:17.683 [9564] [Debug] 2026-11-30 19:10:17 - [AutoLand] Dialogpause: vorher pausiert=False.
+19:10:23.382 [19272] [19-10-23][streamline][warn][tid:19276][39054s:348ms:796us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19:10:23.412 [19272] [19-10-23][streamline][info][tid:19276][39054s:378ms:190us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19:10:31.899 [9564] [Debug] 2026-11-30 19:10:31 - [AutoLand] Runway=25/07
+19:10:31.899 [9564] [Debug] 2026-11-30 19:10:31 - [AutoLand] Bahnmitte=52.1797934,9.9457611; L�nge=1220.3m; Breite=22.3m; H�he=88.32m; Gegenkurs=74.589
+19:10:31.900 [9564] [Debug] 2026-11-30 19:10:31 - [AutoLand] PA: lat=52.2122936, lon=10.1391167; absolute=1789.75ft
+19:10:31.900 [9564] [Debug] 2026-11-30 19:10:31 - [AutoLand] P2: lat=52.2017572, lon=10.0761944; absolute=1481.40ft
+19:10:31.901 [9564] [Debug] 2026-11-30 19:10:31 - [AutoLand] P4: lat=52.1812512, lon=9.9543881; absolute=309.27ft
+19:10:31.916 [9564] [Debug] 2026-11-30 19:10:31 - [AutoLand] EDVM, Bahn 25 markiert
+19:10:31.923 [9564] [Debug] 2026-11-30 19:10:31 - [AutoLand] V-Speeds Hinweis: Klappenstufe 1 bei Sollgeschwindigkeit 85 kt �ber VFE 76 kt.
+19:10:31.923 [9564] [Debug] 2026-11-30 19:10:31 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+19:10:31.923 [9564] [Debug] 2026-11-30 19:10:31 - [Autopilot] ALT H�hen-Regelung:True
+19:10:31.924 [9564] [Debug] 2026-11-30 19:10:31 - [Autopilot] LVL:True
+19:10:31.925 [9564] [Debug] 2026-11-30 19:10:31 - [AutoLand] Ausrichten: IAS=76.29kt; AutoThrottle AN; ALT-Soll=1782ft indicated, 1500ft �ber Bahn; Radius=1852m; Kurve=TurnBack; L�nge=43162.7m
+19:10:33.729 [19272] [19-10-33][streamline][warn][tid:19276][39064s:695ms:553us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19:10:33.743 [19272] [19-10-33][streamline][info][tid:19276][39064s:709ms:451us]rsync.cpp:746[flushLocked] RSYNC: Flush.

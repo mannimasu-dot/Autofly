@@ -1,0 +1,50 @@
+﻿{
+    "stamp":  "2026-12-01_11-59-50",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-01_08-58-23_AbLandung_jet_landung_p4plus20",
+    "status":  "ok",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  31,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  20.46,
+                       "t1":  347.24,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.444632,
+                                    "lon":  9.961207,
+                                    "alt":  1884.881,
+                                    "agl":  1619.416,
+                                    "hdgTrue":  268.6711,
+                                    "hdgMag":  264.6823,
+                                    "ias":  157.6249,
+                                    "thr":  33.94109,
+                                    "trim":  -4.905345,
+                                    "flaps":  1
+                                },
+                       "athr":  true,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "10,2",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  327.06
+                   }
+               ]
+}

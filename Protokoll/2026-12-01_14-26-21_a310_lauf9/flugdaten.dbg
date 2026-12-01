@@ -1,0 +1,17 @@
+14:27:13.095 [9888] [Debug] 2026-12-01 14:27:13 - [Autostart] Auto-Start Click
+14:27:13.132 [9888] [Debug] 2026-12-01 14:27:13 - [Autopilot] ALT H�hen-Regelung:False
+14:27:13.132 [9888] [Debug] 2026-12-01 14:27:13 - [Autopilot] HDG Kurs Regelung:False
+14:27:13.133 [9888] [Debug] 2026-12-01 14:27:13 - [Autopilot] Lokal Autopilot:False
+14:27:13.133 [9888] [Debug] 2026-12-01 14:27:13 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+14:27:13.251 [9888] [Debug] 2026-12-01 13:27:13 - [Autostart] Sperren aufgehoben
+14:27:13.316 [9888] [Debug] 2026-12-01 14:27:13 - [AirportFacilities] Complete: ETNT, runways=1
+14:27:13.359 [9888] [Debug] 2026-12-01 13:27:13 - [Autostart] Aktuelle Telemetrie: erf�llt;
+14:27:13.360 [9888] [Debug] 2026-12-01 13:27:13 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+14:27:13.360 [9888] [Debug] 2026-12-01 13:27:13 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+14:27:13.369 [9888] [Debug] 2026-12-01 13:27:13 - [Autostart] FLAPS_1 angefordert
+14:27:13.377 [9888] [Debug] 2026-12-01 14:27:13 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+14:27:54.270 [9888] [Debug] 2026-12-01 13:27:54 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+14:28:12.132 [9888] [Debug] 2026-12-01 14:28:12 - [Autopilot] HDG Kurs Regelung:True
+14:28:12.140 [9888] [Debug] 2026-12-01 13:28:12 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+14:28:12.370 [9888] [Debug] 2026-12-01 14:28:12 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert
+14:28:32.139 [9888] [Debug] 2026-12-01 13:28:32 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.

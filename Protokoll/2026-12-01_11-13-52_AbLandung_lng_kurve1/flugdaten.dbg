@@ -1,0 +1,27 @@
+11:14:44.289 [18464] [11-14-44][streamline][warn][tid:18468][11067s:511ms:957us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+11:14:44.316 [18464] [11-14-44][streamline][info][tid:18468][11067s:539ms:554us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+11:14:56.684 [12652] [Debug] 2026-12-01 11:14:56 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+11:14:56.690 [12652] [Debug] 2026-12-01 11:14:56 - [AutoLand] Suche Flugh�fen im Umkreis von 50 NM
+11:15:01.834 [18464] [11-15-01][streamline][warn][tid:18468][11085s:057ms:839us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+11:15:01.853 [18464] [11-15-01][streamline][info][tid:18468][11085s:076ms:236us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+11:15:02.380 [18464] [11-15-02][streamline][info][tid:18468][11085s:603ms:163us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+11:15:10.798 [12652] [Debug] 2026-12-01 11:15:10 - [AutoLand] Airport=EDBC Cochstedt/Schneidlingen
+11:15:10.799 [12652] [Debug] 2026-12-01 11:15:10 - [AutoLand] AirportPosition=51.8560002,11.4180082; Suche=51.9219467,10.9237342
+11:15:10.799 [12652] [Debug] 2026-12-01 11:15:10 - [AutoLand] gew�hlt=08; Kurs=77.390
+11:15:10.799 [12652] [Debug] 2026-12-01 11:15:10 - [AutoLand] P1: lat=51.8318240, lon=11.2445061; absolute=2101.00ft
+11:15:10.799 [12652] [Debug] 2026-12-01 11:15:10 - [AutoLand] P3: lat=51.8484482, lon=11.3639051; absolute=1101.00ft
+11:15:10.799 [12652] [Debug] 2026-12-01 11:15:10 - [AutoLand] P5: lat=51.8583891, lon=11.4357634; absolute=601.00ft
+11:15:10.817 [12652] [Debug] 2026-12-01 11:15:10 - [AutoLand] V-Speeds: Endanflug 130 kt, Klappenfreigabe 150 kt, Stufe 1: VFE-10% 225 kt, Stufe 2: VFE-10% 162 kt, Stufe 3: VFE-10% 162 kt, Grenze Sollgeschwindigkeit 310 kt, Klappengrenzen aktiv
+11:15:10.817 [12652] [Debug] 2026-12-01 11:15:10 - [Autopilot] Lokal Autopilot:True
+11:15:10.817 [12652] [Debug] 2026-12-01 11:15:10 - [Autopilot] HDG Kurs Regelung:True
+11:15:10.818 [12652] [Debug] 2026-12-01 11:15:10 - [Autopilot] ATT:True
+11:15:12.551 [18464] [11-15-12][streamline][warn][tid:18468][11095s:774ms:681us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+11:15:12.570 [18464] [11-15-12][streamline][info][tid:18468][11095s:793ms:899us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+11:15:13.136 [18464] [11-15-13][streamline][info][tid:18468][11096s:359ms:439us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+11:15:30.233 [18464] [11-15-30][streamline][info][tid:19616][11113s:456ms:273us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 1 to 2.
+11:15:30.313 [18464] [11-15-30][streamline][info][tid:18468][11113s:536ms:570us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+11:15:30.363 [18464] [11-15-30][streamline][info][tid:18468][11113s:586ms:601us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+11:15:30.367 [18464] [11-15-30][streamline][info][tid:18468][11113s:590ms:835us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 2 to 1.
+11:15:36.433 [18464] [11-15-36][streamline][info][tid:18468][11119s:657ms:117us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from enabled to disabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+11:15:36.496 [18464] [11-15-36][streamline][info][tid:18468][11119s:719ms:743us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+11:15:36.550 [18464] [11-15-36][streamline][warn][tid:18468][11119s:773ms:904us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1

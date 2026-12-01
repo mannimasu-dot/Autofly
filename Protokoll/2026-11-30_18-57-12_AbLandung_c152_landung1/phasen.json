@@ -1,0 +1,50 @@
+﻿{
+    "stamp":  "2026-11-30_18-57-12",
+    "ab":  "Landung",
+    "referenz":  "Protokoll\\2026-11-30_18-12-25_c152_lauf1",
+    "status":  "ok",
+    "flugzeug":  "Cessna C152 Aerobat",
+    "commit":  "456efe7",
+    "geaendert":  30,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  15.44,
+                       "t1":  530.54,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  51.866609,
+                                    "lon":  10.339201,
+                                    "alt":  3233.248,
+                                    "agl":  1310.829,
+                                    "hdgTrue":  81.4918,
+                                    "hdgMag":  77.43418,
+                                    "ias":  74.85423,
+                                    "thr":  99.9939,
+                                    "trim":  1.760431,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "icao":  "EDVM",
+                       "bahn_m":  1220,
+                       "zeile":  [
+                                     "EDVM",
+                                     "EDVM",
+                                     "Hildesheim",
+                                     "23,8",
+                                     "1.220"
+                                 ],
+                       "t_aufsetzen":  504.07
+                   }
+               ]
+}

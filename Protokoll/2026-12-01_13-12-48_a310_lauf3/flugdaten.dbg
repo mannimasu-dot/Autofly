@@ -1,0 +1,25 @@
+13:13:40.539 [8480] [Debug] 2026-12-01 13:13:40 - [Autostart] Auto-Start Click
+13:13:40.561 [8480] [Debug] 2026-12-01 13:13:40 - [Autopilot] ALT H�hen-Regelung:False
+13:13:40.562 [8480] [Debug] 2026-12-01 13:13:40 - [Autopilot] HDG Kurs Regelung:False
+13:13:40.562 [8480] [Debug] 2026-12-01 13:13:40 - [Autopilot] Lokal Autopilot:False
+13:13:40.563 [8480] [Debug] 2026-12-01 13:13:40 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+13:13:40.669 [8480] [Debug] 2026-12-01 12:13:40 - [Autostart] Sperren aufgehoben
+13:13:40.738 [8480] [Debug] 2026-12-01 13:13:40 - [AirportFacilities] Complete: ETNT, runways=1
+13:13:40.783 [8480] [Debug] 2026-12-01 12:13:40 - [Autostart] Aktuelle Telemetrie: erf�llt;
+13:13:40.784 [8480] [Debug] 2026-12-01 12:13:40 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+13:13:40.784 [8480] [Debug] 2026-12-01 12:13:40 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+13:13:40.793 [8480] [Debug] 2026-12-01 12:13:40 - [Autostart] FLAPS_1 angefordert
+13:13:40.800 [8480] [Debug] 2026-12-01 13:13:40 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+13:13:48.669 [18464] [13-13-48][streamline][warn][tid:18468][18211s:892ms:961us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+13:13:48.693 [18464] [13-13-48][streamline][info][tid:18468][18211s:916ms:710us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+13:14:30.164 [8480] [Debug] 2026-12-01 12:14:30 - [Autostart] Startabbruch: Telemetrie/Modell ung�ltig oder veraltet, Bahn verlassen, seitlich �ber 40 % der Bahnbreite von der Mittellinie entfernt oder Richtungsabweichung �ber 20�. Leerlauf und Vollbremsen.
+13:14:30.279 [18464] [13-14-30][streamline][info][tid:18468][18253s:502ms:417us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+13:14:30.304 [18464] [13-14-30][streamline][info][tid:18468][18253s:527ms:630us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+13:14:32.585 [8480] [Debug] 2026-12-01 12:14:32 - [Autostart] Position innerhalb einer erkannten Startbahn: nicht erf�llt; RUNWAY_POSITION:AircraftOutsideRunway
+13:14:39.531 [8480] [Debug] 2026-12-01 13:14:39 - [Autopilot] ATT:False
+13:14:39.531 [8480] [Debug] 2026-12-01 13:14:39 - [Autopilot] LVL:False
+13:14:39.541 [8480] [Debug] 2026-12-01 13:14:39 - [Autostart] Phase=Aborted, ManualTakeover, Reason=FlightManualTakeover
+13:14:39.622 [18464] [13-14-39][streamline][warn][tid:18468][18262s:846ms:122us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+13:14:39.647 [18464] [13-14-39][streamline][info][tid:18468][18262s:870ms:315us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+13:14:53.498 [18464] [13-14-53][streamline][warn][tid:18468][18276s:721ms:298us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+13:14:53.519 [18464] [13-14-53][streamline][info][tid:18468][18276s:742ms:622us]rsync.cpp:746[flushLocked] RSYNC: Flush.

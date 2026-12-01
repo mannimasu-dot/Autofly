@@ -1,0 +1,5 @@
+11:25:29.316 [19272] [11-25-29][streamline][warn][tid:19276][11160s:282ms:401us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+11:25:29.336 [19272] [11-25-29][streamline][info][tid:19276][11160s:302ms:254us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+11:25:29.884 [19272] [11-25-29][streamline][info][tid:19276][11160s:850ms:873us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+11:25:48.844 [27964] [Debug] 2026-11-30 11:25:48 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+11:26:11.334 [27964] [Debug] 2026-11-30 11:26:11 - [Autopilot] HDG Kurs Regelung:True

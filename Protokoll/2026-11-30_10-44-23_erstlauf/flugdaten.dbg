@@ -1,0 +1,33 @@
+10:45:09.055 [4684] [1130/104509.054:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+10:45:11.577 [26348] [Debug] 2026-11-30 10:45:11 - [Autopilot] ALT H�hen-Regelung:False
+10:45:11.578 [26348] [Debug] 2026-11-30 10:45:11 - [Autopilot] HDG Kurs Regelung:False
+10:45:11.578 [26348] [Debug] 2026-11-30 10:45:11 - [Autopilot] Lokal Autopilot:False
+10:45:11.579 [26348] [Debug] 2026-11-30 10:45:11 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+10:45:11.683 [26348] [Debug] 2026-11-30 09:45:11 - [Autostart] Sperren aufgehoben
+10:45:11.745 [26348] [Debug] 2026-11-30 10:45:11 - [AirportFacilities] Complete: ETNT, runways=1
+10:45:11.794 [26348] [Debug] 2026-11-30 09:45:11 - [Autostart] Aktuelle Telemetrie: erf�llt;
+10:45:11.794 [26348] [Debug] 2026-11-30 09:45:11 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+10:45:11.794 [26348] [Debug] 2026-11-30 09:45:11 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+10:45:11.803 [26348] [Debug] 2026-11-30 09:45:11 - [Autostart] FLAPS_1 angefordert
+10:45:11.815 [26348] [Debug] 2026-11-30 09:45:11 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+10:45:23.913 [19272] [10-45-23][streamline][warn][tid:19276][8754s:880ms:061us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+10:45:23.931 [19272] [10-45-23][streamline][info][tid:19276][8754s:898ms:076us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+10:45:24.497 [19272] [10-45-24][streamline][info][tid:19276][8755s:463ms:273us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+10:45:33.514 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+10:45:33.515 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+10:45:33.515 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+10:45:33.515 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+10:45:33.515 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+10:45:33.515 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+10:45:41.737 [26348] [Debug] 2026-11-30 09:45:41 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+10:45:54.019 [26348] [Debug] 2026-11-30 09:45:54 - [Autostart] GEAR_UP angefordert
+10:45:57.827 [26348] [Debug] 2026-11-30 10:45:57 - [Autopilot] HDG Kurs Regelung:True
+10:45:57.835 [26348] [Debug] 2026-11-30 09:45:57 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+10:45:58.099 [26348] [Debug] 2026-11-30 10:45:58 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert
+10:51:47.517 [19272] Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+10:51:47.518 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+10:51:47.518 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+10:51:47.518 [19272] Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+10:51:47.518 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+10:51:47.518 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+11:10:27.213 [26348] [Debug] 2026-11-30 11:10:27 - [Autopilot] HDG Kurs Regelung:True

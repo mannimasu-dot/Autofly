@@ -1,0 +1,93 @@
+﻿{
+    "stamp":  "2026-11-30_16-10-51",
+    "ab":  "Manoever",
+    "referenz":  "Protokoll\\2026-11-30_12-13-59_AbManoever_vs_base2",
+    "status":  "ok",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 1",
+                       "t0":  252.37,
+                       "t1":  353.43,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.657696,
+                                    "lon":  8.5047,
+                                    "alt":  3013.564,
+                                    "agl":  3008.494,
+                                    "hdgTrue":  77.60864,
+                                    "hdgMag":  74.01699,
+                                    "ias":  210.2489,
+                                    "thr":  72.20526,
+                                    "trim":  -5.329638,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "nr":  1,
+                       "ziel_alt":  3700,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  74,
+                       "t_settled":  332.75
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 2",
+                       "t0":  353.49,
+                       "t1":  581.86,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.679033,
+                                    "lon":  8.669911,
+                                    "alt":  3712.61,
+                                    "agl":  3660.116,
+                                    "hdgTrue":  77.63612,
+                                    "hdgMag":  73.99851,
+                                    "ias":  202.4603,
+                                    "thr":  71.15607,
+                                    "trim":  -4.697845,
+                                    "flaps":  0
+                                },
+                       "nr":  2,
+                       "ziel_alt":  2300,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  74,
+                       "t_settled":  561.14
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 3",
+                       "t0":  581.86,
+                       "t1":  687.49,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.72446,
+                                    "lon":  9.024648,
+                                    "alt":  2307.537,
+                                    "agl":  2302.584,
+                                    "hdgTrue":  77.8202,
+                                    "hdgMag":  74.06576,
+                                    "ias":  207.6057,
+                                    "thr":  69.60843,
+                                    "trim":  -5.215638,
+                                    "flaps":  0
+                                },
+                       "nr":  3,
+                       "ziel_alt":  3000,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  74,
+                       "t_settled":  666.83
+                   }
+               ]
+}

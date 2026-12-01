@@ -1,0 +1,39 @@
+﻿{
+    "stamp":  "2026-12-01_11-13-52",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-01_09-59-22_longitude_komplett2",
+    "status":  "laeuft",
+    "flugzeug":  "Asobo Cessna Citation Longitude Passengers",
+    "commit":  "456efe7",
+    "geaendert":  30,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  15.39,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  51.921971,
+                                    "lon":  10.923213,
+                                    "alt":  2250.451,
+                                    "agl":  1684.506,
+                                    "hdgTrue":  94.4539,
+                                    "hdgMag":  90.2345,
+                                    "ias":  193.0125,
+                                    "thr":  39.59803,
+                                    "trim":  0.9813746,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

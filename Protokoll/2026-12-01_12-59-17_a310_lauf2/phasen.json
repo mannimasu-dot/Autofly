@@ -1,0 +1,39 @@
+﻿{
+    "stamp":  "2026-12-01_12-59-17",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "laeuft",
+    "flugzeug":  "A310",
+    "commit":  "456efe7",
+    "geaendert":  33,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 1500 ft",
+                       "t0":  4.07,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649897,
+                                    "alt":  35.75185,
+                                    "agl":  11.39175,
+                                    "hdgTrue":  77.69993,
+                                    "hdgMag":  74.37,
+                                    "ias":  0,
+                                    "thr":  36.17588,
+                                    "trim":  0.078455,
+                                    "flaps":  1
+                                }
+                   }
+               ]
+}

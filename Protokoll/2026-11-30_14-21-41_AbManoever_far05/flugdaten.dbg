@@ -1,0 +1,5 @@
+14:22:27.882 [31428] [1130/142227.881:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+14:22:29.445 [19272] [14-22-29][streamline][info][tid:19276][21780s:411ms:157us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+14:22:29.479 [19272] [14-22-29][streamline][info][tid:19276][21780s:446ms:016us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+14:22:49.213 [24304] [Debug] 2026-11-30 14:22:49 - [Autopilot] Lokal Autopilot:True
+14:22:51.697 [24304] [Debug] 2026-11-30 14:22:51 - [Autopilot] LVL:True

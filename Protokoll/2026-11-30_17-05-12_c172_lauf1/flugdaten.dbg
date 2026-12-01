@@ -1,0 +1,27 @@
+17:06:01.705 [34392] [Debug] 2026-11-30 17:06:01 - [Autostart] Pr�fe Bereitschaft
+17:06:01.714 [34392] [Debug] 2026-11-30 17:06:01 - [Autopilot] ATT:False
+17:06:01.714 [34392] [Debug] 2026-11-30 17:06:01 - [Autopilot] LVL:False
+17:06:01.714 [34392] [Debug] 2026-11-30 17:06:01 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+17:06:01.827 [34392] [Debug] 2026-11-30 17:06:01 - [AirportFacilities] Flugh�fen werden abgerufen �
+17:06:01.880 [34392] [Debug] 2026-11-30 17:06:01 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+17:06:01.940 [34392] [Debug] 2026-11-30 16:06:01 - [Autostart] Flugzeug am Boden: erf�llt;
+17:06:01.944 [34392] [Debug] 2026-11-30 16:06:01 - [Autostart] Laufende Triebwerke: erf�llt;
+17:06:01.944 [34392] [Debug] 2026-11-30 16:06:01 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+17:06:01.948 [34392] [Debug] 2026-11-30 17:06:01 - [Autostart] Startfreigabe liegt vor
+17:06:01.961 [34392] [Debug] 2026-11-30 17:06:01 - [Autostart] Startablauf beginnt
+17:06:12.100 [19272] [17-06-12][streamline][warn][tid:19276][31603s:066ms:231us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+17:06:12.119 [19272] [17-06-12][streamline][info][tid:19276][31603s:085ms:785us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+17:06:12.671 [19272] [17-06-12][streamline][info][tid:19276][31603s:637ms:610us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+17:06:53.621 [34392] [Debug] 2026-11-30 17:06:53 - [Autopilot] HDG Kurs Regelung:True
+17:06:53.629 [34392] [Debug] 2026-11-30 16:06:53 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+17:06:53.686 [34392] [Debug] 2026-11-30 17:06:53 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert
+17:07:03.363 [34392] [Debug] 2026-11-30 16:07:03 - [Autostart] FLAPS_UP angefordert
+17:07:13.630 [34392] [Debug] 2026-11-30 16:07:13 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.
+17:09:04.903 [19272] [17-09-04][streamline][info][tid:8976][31775s:869ms:619us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 1 to 2.
+17:09:04.971 [19272] [17-09-04][streamline][info][tid:19276][31775s:937ms:272us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+17:09:04.987 [19272] [17-09-04][streamline][info][tid:19276][31775s:953ms:399us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+17:09:05.008 [19272] [17-09-05][streamline][info][tid:19276][31775s:974ms:437us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 2 to 1.
+17:09:05.530 [19272] [17-09-05][streamline][info][tid:17504][31776s:491ms:609us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+17:09:12.767 [19272] [17-09-12][streamline][info][tid:19276][31783s:732ms:882us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from enabled to disabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+17:09:12.794 [19272] [17-09-12][streamline][info][tid:19276][31783s:754ms:202us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+17:09:12.921 [19272] [17-09-12][streamline][warn][tid:19276][31783s:886ms:631us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1

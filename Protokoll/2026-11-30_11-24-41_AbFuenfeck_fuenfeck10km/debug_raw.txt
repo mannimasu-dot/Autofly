@@ -1,0 +1,26 @@
+27964	[Debug] 2026-11-30 11:24:57 - AutoFly startet �
+27964	[Debug] 2026-11-30 11:24:57 - MSFS-Verbindung wird hergestellt �
+27964	[Debug] 2026-11-30 11:24:57 - MSFS-Verbindung: Warte auf Verbindung �
+27964	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+2512	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+27964	[Debug] 2026-11-30 11:24:57 - Verbunden mit MSFS 2024
+27964	[Debug] 2026-11-30 11:24:57 - Alle SimVar-Variablen angemeldet
+27964	[Debug] 2026-11-30 11:24:57 - [Autopilot] alle Events angemeldet
+27964	[Debug] 2026-11-30 11:24:57 - Autopilot initialisiert
+27964	[Debug] 2026-11-30 11:24:57 - [Profil] Microsoft Vision Jet Executive Seating: Cirrus Vision Jet, Schub per Event=True
+27964	[Debug] 2026-11-30 11:24:57 - [Profil] V-Speeds: Cirrus SF50 Vision Jet: VR=90 VX=91 VY=160 VFE=190/150 VS1=86 VS0=67 VBG=105 VA=150 VNO=0 VNE=250 VLOein=150 VLOaus=210 VREF=80-85
+27964	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[11-24-58][streamline][info][tid:19276][11129s:323ms:868us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[11-24-58][streamline][warn][tid:19276][11129s:324ms:024us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[11-24-58][streamline][info][tid:19276][11129s:343ms:096us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[11-24-58][streamline][info][tid:19276][11129s:343ms:258us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[11-24-58][streamline][info][tid:19276][11129s:910ms:470us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+24756	[1130/112527.883:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+19272	[11-25-29][streamline][info][tid:19276][11160s:282ms:259us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[11-25-29][streamline][info][tid:19276][11160s:302ms:160us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+27964	[Debug] 2026-11-30 11:25:48 - [Autopilot] Lokal Autopilot:True
+27964	[Debug] 2026-11-30 11:25:49 - [Autopilot] ALT H�hen-Regelung:True
+27964	[Debug] 2026-11-30 11:25:50 - [Autopilot] HDG Kurs Regelung:True
+27964	[Debug] 2026-11-30 11:25:51 - [Autopilot] LVL:True
+27964	[Debug] 2026-11-30 11:26:11 - [Autopilot] LVL:True
+27964	[Debug] 2026-11-30 11:26:11 - [Autopilot] ALT H�hen-Regelung:True

@@ -1,0 +1,50 @@
+﻿{
+    "stamp":  "2026-12-01_08-58-23",
+    "ab":  "Landung",
+    "referenz":  "Protokoll\\2026-11-30_16-52-38_AbLandung_jet_landung4_gearbrake",
+    "status":  "ok",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  28,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  21.29,
+                       "t1":  358.19,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.44493,
+                                    "lon":  9.983563,
+                                    "alt":  2023.199,
+                                    "agl":  1776.808,
+                                    "hdgTrue":  269.0094,
+                                    "hdgMag":  265.0135,
+                                    "ias":  189.0653,
+                                    "thr":  33.71349,
+                                    "trim":  -4.905345,
+                                    "flaps":  1
+                                },
+                       "athr":  true,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "11,0",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  337.83
+                   }
+               ]
+}

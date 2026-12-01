@@ -1,0 +1,63 @@
+﻿{
+    "stamp":  "2026-11-30_13-12-46",
+    "ab":  "Manoever",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-11-30_12-13-59_AbManoever_vs_base2",
+    "status":  "laeuft",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 3",
+                       "t0":  162.68,
+                       "t1":  298.16,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.635329,
+                                    "lon":  8.332267,
+                                    "alt":  2976.005,
+                                    "agl":  2975.181,
+                                    "hdgTrue":  77.42885,
+                                    "hdgMag":  73.89075,
+                                    "ias":  201.4783,
+                                    "thr":  68.00183,
+                                    "trim":  -4.582619,
+                                    "flaps":  0
+                                },
+                       "nr":  3,
+                       "ziel_alt":  2000,
+                       "ziel_hdg":  180,
+                       "hdg_soll":  180,
+                       "t_settled":  277.48
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 4",
+                       "t0":  298.16,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.534123,
+                                    "lon":  8.39709,
+                                    "alt":  2000.669,
+                                    "agl":  1999.394,
+                                    "hdgTrue":  183.9471,
+                                    "hdgMag":  180.3848,
+                                    "ias":  199.7573,
+                                    "thr":  65.36873,
+                                    "trim":  -4.561565,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

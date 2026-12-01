@@ -1,0 +1,39 @@
+40884	[Debug] 2026-12-01 12:52:20 - AutoFly startet �
+40884	[Debug] 2026-12-01 12:52:20 - MSFS-Verbindung wird hergestellt �
+40884	[Debug] 2026-12-01 12:52:20 - MSFS-Verbindung: Warte auf Verbindung �
+40884	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+5420	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+40884	[Debug] 2026-12-01 12:52:20 - Verbunden mit MSFS 2024
+40884	[Debug] 2026-12-01 12:52:20 - Alle SimVar-Variablen angemeldet
+40884	[Debug] 2026-12-01 12:52:20 - [Autopilot] alle Events angemeldet
+40884	[Debug] 2026-12-01 12:52:20 - Autopilot initialisiert
+40884	[Debug] 2026-12-01 12:52:20 - [Profil] A310: Airbus A310, Schub per Event=True
+40884	[Debug] 2026-12-01 12:52:20 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+40884	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+18464	[12-52-21][streamline][info][tid:18468][16924s:654ms:439us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[12-52-21][streamline][warn][tid:18468][16924s:654ms:591us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[12-52-21][streamline][info][tid:18468][16924s:676ms:403us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[12-52-21][streamline][info][tid:18468][16924s:704ms:757us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[12-52-22][streamline][info][tid:18468][16925s:346ms:671us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+24944	[1201/125250.962:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+40884	[Debug] 2026-12-01 12:52:55 - [Autostart] Auto-Start Click
+40884	[Debug] 2026-12-01 12:52:55 - [Autopilot] ALT H�hen-Regelung:False
+40884	[Debug] 2026-12-01 12:52:55 - [Autopilot] HDG Kurs Regelung:False
+40884	[Debug] 2026-12-01 12:52:55 - [Autopilot] Lokal Autopilot:False
+40884	[Debug] 2026-12-01 12:52:55 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+40884	[Debug] 2026-12-01 11:52:55 - [Autostart] Sperren aufgehoben
+40884	[Debug] 2026-12-01 12:52:55 - [AirportFacilities] Complete: ETNT, runways=1
+40884	[Debug] 2026-12-01 11:52:55 - [Autostart] Aktuelle Telemetrie: erf�llt;
+40884	[Debug] 2026-12-01 11:52:55 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+40884	[Debug] 2026-12-01 11:52:55 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+40884	[Debug] 2026-12-01 11:52:55 - [Autostart] FLAPS_1 angefordert
+40884	[Debug] 2026-12-01 12:52:55 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+18464	[12-53-03][streamline][info][tid:18468][16967s:193ms:271us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[12-53-03][streamline][info][tid:18468][16967s:216ms:563us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[12-53-04][streamline][info][tid:18468][16967s:864ms:787us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+40884	[Debug] 2026-12-01 11:54:14 - [Autostart] Startabbruch: Vorl�ufige Restbahnreserve erreicht. Leerlauf und Vollbremsen; diese Reserve garantiert keinen sicheren Anhalteweg.
+18464	[12-54-14][streamline][info][tid:18468][17038s:200ms:889us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[12-54-15][streamline][info][tid:18468][17038s:223ms:657us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[12-54-15][streamline][info][tid:18468][17038s:951ms:773us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+40884	[Debug] 2026-12-01 11:54:19 - [Autostart] Position innerhalb einer erkannten Startbahn: nicht erf�llt; RUNWAY_POSITION:AircraftOutsideRunway
+40884	[Debug] 2026-12-01 11:54:27 - [Autostart] Abgebrochener Startlauf: Groundspeed-Stillstand best�tigt. Leerlauf und Vollbremsen bleiben bis zur Best�tigung aktiv.

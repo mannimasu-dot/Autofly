@@ -1,0 +1,19 @@
+26924	[Debug] 2026-12-01 12:42:08 - AutoFly startet �
+26924	[Debug] 2026-12-01 12:42:08 - MSFS-Verbindung wird hergestellt �
+26924	[Debug] 2026-12-01 12:42:08 - MSFS-Verbindung: Warte auf Verbindung �
+26924	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+33108	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+26924	[Debug] 2026-12-01 12:42:09 - Verbunden mit MSFS 2024
+26924	[Debug] 2026-12-01 12:42:09 - Alle SimVar-Variablen angemeldet
+26924	[Debug] 2026-12-01 12:42:09 - [Autopilot] alle Events angemeldet
+26924	[Debug] 2026-12-01 12:42:09 - Autopilot initialisiert
+26924	[Debug] 2026-12-01 12:42:09 - [Profil] A310: Airbus A310, Schub per Event=True
+26924	[Debug] 2026-12-01 12:42:09 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+26924	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+18464	[12-42-09][streamline][info][tid:18468][16312s:660ms:351us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[12-42-09][streamline][warn][tid:18468][16312s:660ms:511us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[12-42-09][streamline][info][tid:18468][16312s:678ms:721us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[12-42-09][streamline][info][tid:18468][16312s:678ms:793us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[12-42-10][streamline][info][tid:18468][16313s:248ms:934us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+3456	[1201/124239.012:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+26924	[Debug] 2026-12-01 12:42:41 - [Autostart] Auto-Start Click

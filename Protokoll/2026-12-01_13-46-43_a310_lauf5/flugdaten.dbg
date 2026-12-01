@@ -1,0 +1,20 @@
+13:47:36.241 [26944] [Debug] 2026-12-01 13:47:36 - [Autostart] Pr�fe Bereitschaft
+13:47:36.248 [26944] [Debug] 2026-12-01 13:47:36 - [Autopilot] ATT:False
+13:47:36.249 [26944] [Debug] 2026-12-01 13:47:36 - [Autopilot] LVL:False
+13:47:36.249 [26944] [Debug] 2026-12-01 13:47:36 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+13:47:36.361 [26944] [Debug] 2026-12-01 13:47:36 - [AirportFacilities] Flugh�fen werden abgerufen �
+13:47:36.404 [26944] [Debug] 2026-12-01 13:47:36 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+13:47:36.475 [26944] [Debug] 2026-12-01 12:47:36 - [Autostart] Flugzeug am Boden: erf�llt;
+13:47:36.476 [26944] [Debug] 2026-12-01 12:47:36 - [Autostart] Laufende Triebwerke: erf�llt;
+13:47:36.476 [26944] [Debug] 2026-12-01 12:47:36 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+13:47:36.480 [26944] [Debug] 2026-12-01 13:47:36 - [Autostart] Startfreigabe liegt vor
+13:47:36.494 [26944] [Debug] 2026-12-01 13:47:36 - [Autostart] Startablauf beginnt
+13:47:36.497 [26944] [Debug] 2026-12-01 12:47:36 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+13:47:43.698 [40384] [13-47-43][streamline][warn][tid:20000][324s:991ms:879us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+13:47:43.716 [40384] [13-47-43][streamline][info][tid:20000][325s:010ms:473us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+13:47:44.262 [40384] [13-47-44][streamline][info][tid:20000][325s:556ms:193us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+13:48:17.052 [26944] [Debug] 2026-12-01 12:48:17 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+13:48:36.749 [26944] [Debug] 2026-12-01 13:48:36 - [Autopilot] HDG Kurs Regelung:True
+13:48:36.755 [26944] [Debug] 2026-12-01 12:48:36 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+13:48:36.937 [26944] [Debug] 2026-12-01 13:48:36 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert
+13:48:56.766 [26944] [Debug] 2026-12-01 12:48:56 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.

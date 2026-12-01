@@ -1,0 +1,2 @@
+14:38:53.216 [19272] [14-38-53][streamline][info][tid:19276][22764s:182ms:530us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+14:38:53.756 [19272] [14-38-53][streamline][info][tid:19276][22764s:722ms:449us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state

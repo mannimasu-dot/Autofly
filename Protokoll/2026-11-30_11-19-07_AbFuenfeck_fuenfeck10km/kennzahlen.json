@@ -1,0 +1,16 @@
+{
+ "stamp": "2026-11-30_11-19-07",
+ "flugzeug": "Microsoft Vision Jet Executive Seating",
+ "ab": "Fuenfeck",
+ "status": "abgebrochen: AutoFly beendet (Phase Fuenfeck-Route)",
+ "kennzahlen": {
+  "fuenfeck_route.dauer": 26.29,
+  "fuenfeck_route.passiert": 0,
+  "fuenfeck_route.passiert.ok": 0,
+  "fuenfeck_route.bank_max": 7.88,
+  "fuenfeck_route.bank_max.ok": 1,
+  "fuenfeck_route.ias_min": 0.0,
+  "fuenfeck_route.ias_max": 5.24,
+  "fuenfeck_route.vs_max": 29.81
+ }
+}

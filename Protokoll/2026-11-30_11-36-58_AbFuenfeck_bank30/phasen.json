@@ -1,0 +1,117 @@
+﻿{
+    "stamp":  "2026-11-30_11-36-58",
+    "ab":  "Fuenfeck",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-11-30_10-44-23_erstlauf",
+    "status":  "laeuft",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  180,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "fuenfeck",
+                       "name":  "Fuenfeck-Route",
+                       "t0":  30.89,
+                       "t1":  456.19,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.573833,
+                                    "lon":  8.662855,
+                                    "alt":  2793.945,
+                                    "agl":  2789.598,
+                                    "hdgTrue":  188.3752,
+                                    "hdgMag":  184.7297,
+                                    "ias":  208.2904,
+                                    "thr":  71.46674,
+                                    "trim":  -5.027609,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "waypoints":  [
+                                         {
+                                             "lat":  53.48496,
+                                             "lon":  8.640747,
+                                             "alt":  1500
+                                         },
+                                         {
+                                             "lat":  53.422136,
+                                             "lon":  8.748463,
+                                             "alt":  2000
+                                         },
+                                         {
+                                             "lat":  53.341656,
+                                             "lon":  8.681516,
+                                             "alt":  1200
+                                         },
+                                         {
+                                             "lat":  53.35474,
+                                             "lon":  8.532423,
+                                             "alt":  2500
+                                         },
+                                         {
+                                             "lat":  53.443307,
+                                             "lon":  8.507227,
+                                             "alt":  1800
+                                         }
+                                     ],
+                       "start_pos":  {
+                                         "lat":  53.573833,
+                                         "lon":  8.662855
+                                     },
+                       "passiert":  [
+                                        {
+                                            "wp":  1,
+                                            "t":  122.09,
+                                            "min_m":  470
+                                        },
+                                        {
+                                            "wp":  2,
+                                            "t":  205.35,
+                                            "min_m":  779
+                                        },
+                                        {
+                                            "wp":  3,
+                                            "t":  286.59,
+                                            "min_m":  884
+                                        },
+                                        {
+                                            "wp":  4,
+                                            "t":  375.53,
+                                            "min_m":  639
+                                        },
+                                        {
+                                            "wp":  5,
+                                            "t":  456.19,
+                                            "min_m":  340
+                                        }
+                                    ]
+                   },
+                   {
+                       "typ":  "gelaende",
+                       "name":  "Gelaende-Hoehe 10 min",
+                       "t0":  456.19,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.440326,
+                                    "lon":  8.508371,
+                                    "alt":  1841.073,
+                                    "agl":  1836.088,
+                                    "hdgTrue":  349.7211,
+                                    "hdgMag":  346.129,
+                                    "ias":  215.1157,
+                                    "thr":  71.59487,
+                                    "trim":  -6.009905,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

@@ -1,0 +1,42 @@
+﻿{
+    "stamp":  "2026-12-01_09-47-22",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "ok",
+    "flugzeug":  "Asobo Cessna Citation Longitude Passengers",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 1500 ft",
+                       "t0":  4.07,
+                       "t1":  198.68,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  27.65505,
+                                    "agl":  3.299717,
+                                    "hdgTrue":  77.77837,
+                                    "hdgMag":  74.44844,
+                                    "ias":  0,
+                                    "thr":  0,
+                                    "trim":  3,
+                                    "flaps":  0
+                                },
+                       "t_handover":  57.27,
+                       "athr":  true,
+                       "t_settled":  198.68
+                   }
+               ]
+}

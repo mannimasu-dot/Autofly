@@ -1,0 +1,39 @@
+﻿{
+    "stamp":  "2026-12-01_09-25-13",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "abgebrochen: AutoFly beendet (Phase Start bis 1500 ft)",
+    "flugzeug":  "Asobo Cessna Citation Longitude Passengers",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 1500 ft",
+                       "t0":  4.05,
+                       "t1":  135.62,
+                       "ergebnis":  "abgebrochen",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  27.65505,
+                                    "agl":  3.299743,
+                                    "hdgTrue":  77.77842,
+                                    "hdgMag":  74.44849,
+                                    "ias":  0,
+                                    "thr":  0,
+                                    "trim":  3,
+                                    "flaps":  1
+                                }
+                   }
+               ]
+}

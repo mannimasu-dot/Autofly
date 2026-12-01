@@ -1,0 +1,39 @@
+﻿{
+    "stamp":  "2026-11-30_14-21-41",
+    "ab":  "Manoever",
+    "referenz":  "Protokoll\\2026-11-30_12-13-59_AbManoever_vs_base2",
+    "status":  "laeuft",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 3",
+                       "t0":  246.86,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.652346,
+                                    "lon":  8.471361,
+                                    "alt":  3003.342,
+                                    "agl":  3003.602,
+                                    "hdgTrue":  77.63816,
+                                    "hdgMag":  74.05389,
+                                    "ias":  201.6403,
+                                    "thr":  69.10231,
+                                    "trim":  -4.64076,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

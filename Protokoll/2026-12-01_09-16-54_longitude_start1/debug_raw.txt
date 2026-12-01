@@ -1,0 +1,17 @@
+22908	[Debug] 2026-12-01 09:17:16 - AutoFly startet �
+22908	[Debug] 2026-12-01 09:17:16 - MSFS-Verbindung wird hergestellt �
+22908	[Debug] 2026-12-01 09:17:16 - MSFS-Verbindung: Warte auf Verbindung �
+22908	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+5608	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+22908	[Debug] 2026-12-01 09:17:16 - Verbunden mit MSFS 2024
+22908	[Debug] 2026-12-01 09:17:16 - Alle SimVar-Variablen angemeldet
+22908	[Debug] 2026-12-01 09:17:16 - [Autopilot] alle Events angemeldet
+22908	[Debug] 2026-12-01 09:17:16 - Autopilot initialisiert
+22908	[Debug] 2026-12-01 09:17:16 - [Profil] Asobo Cessna Citation Longitude Passengers: Cessna Citation Longitude, Schub per Event=False
+22908	[Debug] 2026-12-01 09:17:16 - [Profil] V-Speeds: nicht in der Tabelle
+22908	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+18464	[09-17-16][streamline][info][tid:18468][4019s:973ms:786us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[09-17-16][streamline][warn][tid:18468][4019s:973ms:973us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[09-17-16][streamline][info][tid:18468][4019s:992ms:490us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[09-17-16][streamline][info][tid:18468][4019s:992ms:578us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[09-17-17][streamline][info][tid:18468][4020s:568ms:549us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state

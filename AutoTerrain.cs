@@ -470,6 +470,9 @@ public partial class AutoflyMain
             TsbHDG_Click(TsbAutoElevation, e);
         if (!_isALTActive)
             TsbALT_Click(TsbAutoElevation, e);
+        // Ohne Schubregelung wächst die Geschwindigkeit bei Absenkungen mit vollem Gas über den Normalbereich.
+        if (!_isAutoThrottleActive)
+            TsbAutoThrottle_Click(TsbAutoElevation, e);
 
         terrainFollow.SetEnabled(true);
         TsbAutoElevation.BackColor = System.Drawing.Color.LightGreen;

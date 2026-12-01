@@ -2,7 +2,7 @@
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
   <PropertyGroup>
-	<AutoFlyTestArchiveItems>**\*.Tests\**\*;**\Tests\**\*;**\*.cs.test;doc\Altitude*;doc\Heading*</AutoFlyTestArchiveItems>
+	<AutoFlyTestArchiveItems>**\*.Tests\**\*;**\Tests\**\*;**\*.cs.test;doc\Altitude*;doc\Heading*;Flugtest\**\*;Protokoll\**\*</AutoFlyTestArchiveItems>
 	<DefaultItemExcludes>$(DefaultItemExcludes);$(AutoFlyTestArchiveItems)</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -25,6 +25,7 @@
   <ApplicationIcon>Plane.ico</ApplicationIcon>
 </PropertyGroup>
 <ItemGroup>
+  <None Include="Flugtest\Probe\probe.csproj" />
   <None Include="Plane.ico" />
 </ItemGroup>	
   <ItemGroup>
@@ -86,6 +87,9 @@
 		<EmbeddedResource Include="map.html" />
 		<EmbeddedResource Include="map_marker.png" />
 		<EmbeddedResource Include="plane.png" />
+		<None Update="aircraft-speeds.csv">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
 		<None Update="SimvarWatcher\**\*.*">
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</None>
@@ -103,5 +107,19 @@
 	<ProjectReference Remove="..\Geo-Importer\GeoTerrain.Storage\GeoTerrain.Storage.csproj" />
 	<ProjectReference Remove="C:\Users\manfr\source\repos\Geo-Importer\GeoTerrain.Storage\GeoTerrain.Storage.csproj" />
 	<Folder Remove="$(AutoFlyTestArchiveItems)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Flugtest\Profile\jet-counter400.json" />
+    <Content Include="Flugtest\Profile\jet-damp05.json" />
+    <Content Include="Flugtest\Profile\jet-damp1.json" />
+    <Content Include="Flugtest\Profile\jet-far05.json" />
+    <Content Include="Flugtest\Profile\jet-ref80.json" />
+    <Content Include="Flugtest\Profile\jet-ref80fine3.json" />
+    <Content Include="Flugtest\Profile\jet-smooth.json" />
+    <Content Include="Flugtest\Profile\jet-step04.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Protokoll\2026-11-30_18-10-00_c172_Gesamtbewertung\Gesamtbewertung.md" />
+    <None Include="Protokoll\2026-11-30_Offene-Punkte_und-Plan-morgen.md" />
   </ItemGroup>
 </Project>

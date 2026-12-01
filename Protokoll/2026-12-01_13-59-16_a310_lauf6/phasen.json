@@ -1,0 +1,61 @@
+﻿{
+    "stamp":  "2026-12-01_13-59-16",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "laeuft",
+    "flugzeug":  "A310",
+    "commit":  "456efe7",
+    "geaendert":  34,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 1500 ft",
+                       "t0":  4.02,
+                       "t1":  469.84,
+                       "ergebnis":  "zeitueberschreitung",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  39.21767,
+                                    "agl":  14.86748,
+                                    "hdgTrue":  77.78142,
+                                    "hdgMag":  74.45149,
+                                    "ias":  0,
+                                    "thr":  36.1855,
+                                    "trim":  0.078455,
+                                    "flaps":  4
+                                },
+                       "t_handover":  68.13,
+                       "athr":  true,
+                       "t_settled":  null
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 1",
+                       "t0":  469.9,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.650376,
+                                    "lon":  8.448877,
+                                    "alt":  1573.816,
+                                    "agl":  1568.811,
+                                    "hdgTrue":  77.53235,
+                                    "hdgMag":  73.95622,
+                                    "ias":  276.7205,
+                                    "thr":  70.1629,
+                                    "trim":  -1.425293,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

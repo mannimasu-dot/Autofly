@@ -115,6 +115,8 @@ public partial class AutoflyMain
         try
         {
             Text = Resources_DE.GetString("MainForm_Title");
+            flightChart?.ApplyLanguage();
+            tsbFlightChart.ToolTipText = Resources_DE.GetString("FlightChart_Title");
             toolStripTop.Text = Resources_DE.GetString("MainForm_TopToolbar");
             toolStripBottom.Text = Resources_DE.GetString("MainForm_BottomToolbar");
             (ToolStripItem Item, string TextKey, string? ToolTipKey)[] bindings =

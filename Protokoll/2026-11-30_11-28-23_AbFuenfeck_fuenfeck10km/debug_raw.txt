@@ -1,0 +1,36 @@
+26656	[Debug] 2026-11-30 11:28:39 - AutoFly startet �
+26656	[Debug] 2026-11-30 11:28:39 - MSFS-Verbindung wird hergestellt �
+26656	[Debug] 2026-11-30 11:28:39 - MSFS-Verbindung: Warte auf Verbindung �
+26656	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+25756	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+26656	[Debug] 2026-11-30 11:28:39 - Verbunden mit MSFS 2024
+26656	[Debug] 2026-11-30 11:28:39 - Alle SimVar-Variablen angemeldet
+26656	[Debug] 2026-11-30 11:28:39 - [Autopilot] alle Events angemeldet
+26656	[Debug] 2026-11-30 11:28:39 - Autopilot initialisiert
+26656	[Debug] 2026-11-30 11:28:39 - [Profil] Microsoft Vision Jet Executive Seating: Cirrus Vision Jet, Schub per Event=True
+26656	[Debug] 2026-11-30 11:28:39 - [Profil] V-Speeds: Cirrus SF50 Vision Jet: VR=90 VX=91 VY=160 VFE=190/150 VS1=86 VS0=67 VBG=105 VA=150 VNO=0 VNE=250 VLOein=150 VLOaus=210 VREF=80-85
+26656	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[11-28-40][streamline][info][tid:19276][11351s:120ms:351us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[11-28-40][streamline][warn][tid:19276][11351s:120ms:693us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[11-28-40][streamline][info][tid:19276][11351s:137ms:524us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[11-28-40][streamline][info][tid:19276][11351s:137ms:623us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[11-28-40][streamline][info][tid:19276][11351s:700ms:159us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+23408	[1130/112909.667:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+19272	[11-29-11][streamline][info][tid:19276][11382s:120ms:814us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[11-29-11][streamline][info][tid:19276][11382s:142ms:847us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+26656	[Debug] 2026-11-30 11:29:30 - [Autopilot] Lokal Autopilot:True
+26656	[Debug] 2026-11-30 11:29:31 - [Autopilot] ALT H�hen-Regelung:True
+26656	[Debug] 2026-11-30 11:29:32 - [Autopilot] HDG Kurs Regelung:True
+26656	[Debug] 2026-11-30 11:29:33 - [Autopilot] LVL:True
+26656	[Debug] 2026-11-30 11:29:53 - [Autopilot] HDG Kurs Regelung:True
+19272	Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+19272	Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+26656	[Debug] 2026-11-30 11:36:28 - [TerrainFollow] Auto-H�he EIN
+26656	[Debug] 2026-11-30 11:36:29 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+26656	[Debug] 2026-11-30 11:36:29 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+26656	[Debug] 2026-11-30 11:36:30 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+26656	[Debug] 2026-11-30 11:36:30 - [TerrainFollow] Auto-H�he AUS

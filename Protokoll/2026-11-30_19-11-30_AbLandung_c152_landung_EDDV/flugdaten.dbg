@@ -1,0 +1,18 @@
+19:12:31.400 [25772] [Debug] 2026-11-30 19:12:31 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+19:12:31.491 [25772] [Debug] 2026-11-30 19:12:31 - [AutoLand] Dialogpause: vorher pausiert=False.
+19:12:35.767 [19272] [19-12-35][streamline][warn][tid:19276][39186s:733ms:443us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19:12:35.781 [19272] [19-12-35][streamline][info][tid:19276][39186s:747ms:862us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19:12:45.642 [25772] [Debug] 2026-11-30 19:12:45 - [AutoLand] Runway=09L/27R
+19:12:45.642 [25772] [Debug] 2026-11-30 19:12:45 - [AutoLand] Bahnmitte=52.4676045,9.6762143; L�nge=3198.2m; Breite=45.0m; H�he=52.21m; Gegenkurs=92.583
+19:12:45.643 [25772] [Debug] 2026-11-30 19:12:45 - [AutoLand] PA: lat=52.4615486, lon=9.8895785; absolute=1671.28ft
+19:12:45.643 [25772] [Debug] 2026-11-30 19:12:45 - [AutoLand] P2: lat=52.4634496, lon=9.8240458; absolute=1362.94ft
+19:12:45.643 [25772] [Debug] 2026-11-30 19:12:45 - [AutoLand] P4: lat=52.4669541, lon=9.6997960; absolute=222.45ft
+19:12:45.656 [25772] [Debug] 2026-11-30 19:12:45 - [AutoLand] EDDV, Bahn 27R markiert
+19:12:45.661 [25772] [Debug] 2026-11-30 19:12:45 - [AutoLand] V-Speeds Hinweis: Klappenstufe 1 bei Sollgeschwindigkeit 85 kt �ber VFE 76 kt.
+19:12:45.661 [25772] [Debug] 2026-11-30 19:12:45 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+19:12:45.662 [25772] [Debug] 2026-11-30 19:12:45 - [Autopilot] ALT H�hen-Regelung:True
+19:12:45.662 [25772] [Debug] 2026-11-30 19:12:45 - [Autopilot] LVL:True
+19:12:45.663 [25772] [Debug] 2026-11-30 19:12:45 - [AutoLand] Ausrichten: IAS=75.09kt; AutoThrottle AN; ALT-Soll=1662ft indicated, 1500ft �ber Bahn; Radius=1852m; Kurve=Direct; L�nge=15016.3m
+19:12:47.368 [19272] [19-12-47][streamline][warn][tid:19276][39198s:334ms:286us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19:12:47.384 [19272] [19-12-47][streamline][info][tid:19276][39198s:350ms:126us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19:14:20.666 [20396] qt.qpa.mime   2026.11.30 19:14:20.665 15444 W (:0)                                                                       : Retrying to obtain clipboard.

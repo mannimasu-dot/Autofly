@@ -1,0 +1,19 @@
+# Geschwindigkeitsgrenzen je Flugzeugtyp (KIAS). Die Datei wird beim Programmstart aus dem Verzeichnis der EXE/DLL gelesen.;;;;;;
+"# Trennzeichen """;", Dezimalzahlen mit Punkt oder Komma. Zeilen mit #"" und Leerzeilen werden ignoriert.";;;;;
+"# Leer, 0 oder ""-"" = keine Angabe. Flugzeuge ohne Zeile (oder ohne diese Datei) werden nicht begrenzt.";;;;;;
+#;;;;;;
+# Flugzeug      Name; er muss im Flugzeugtitel des Simulators vorkommen (alle Wörter) oder den SpeedTableKey des Profils enthalten.;;;;;
+# VNO           Max. Reisegeschwindigkeit: Obergrenze der Sollgeschwindigkeit (ohne VNO: VNE_VMO minus 15 kt).;;;;;;
+# VNE_VMO       Höchstzulässige Geschwindigkeit: ab VNE_VMO minus 5 kt wird der Schub auf Leerlauf genommen.;;;;;;
+# VFE_1         Max. Geschwindigkeit mit der ersten Klappenstellung.;;;;;;
+# VFE_weitere   Max. Geschwindigkeit mit den weiteren Klappenstellungen (leer = wie VFE_1).;;;;;;
+# VLO_ein       Max. Geschwindigkeit Fahrwerk einfahren (Festfahrwerk: leer).;;;;;;
+# VLO_aus       Max. Geschwindigkeit Fahrwerk ausfahren (Festfahrwerk: leer).;;;;;;
+# Klappen und Fahrwerk werden nur bis 90 % von VFE, VLO_ein und VLO_aus bewegt (AircraftSpeeds.ConfigurationSafetyFactor).;;;;;;
+#;;;;;;
+Flugzeug;VNO;VNE_VMO;VFE_1;VFE_weitere;VLO_ein;VLO_aus
+Cessna 152;111;149;85;85;;
+Cessna 172S;129;163;110;85;;
+Cirrus SF50 Vision Jet;;250;190;150;150;210
+Cessna Citation Longitude;310;325;250;180;230;230
+Airbus A310;;340;245;180;270;270

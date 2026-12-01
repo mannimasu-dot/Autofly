@@ -1,0 +1,50 @@
+﻿{
+    "stamp":  "2026-12-01_11-46-24",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-01_08-14-57_AbLandung_c152_landung_EDDV_v4",
+    "status":  "ok",
+    "flugzeug":  "Cessna C152 Aerobat",
+    "commit":  "456efe7",
+    "geaendert":  31,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  15.75,
+                       "t1":  531.62,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.443607,
+                                    "lon":  9.993606,
+                                    "alt":  3216.928,
+                                    "agl":  2976.059,
+                                    "hdgTrue":  246.2242,
+                                    "hdgMag":  242.2306,
+                                    "ias":  83.59241,
+                                    "thr":  99.9939,
+                                    "trim":  1.760431,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "11,4",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  507.23
+                   }
+               ]
+}

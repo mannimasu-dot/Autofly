@@ -1,0 +1,28 @@
+{
+ "stamp": "2026-11-30_11-47-28",
+ "flugzeug": "Microsoft Vision Jet Executive Seating",
+ "ab": "Gelaende",
+ "status": "laeuft",
+ "kennzahlen": {
+  "gelaende_hoehe.dauer": 604.71,
+  "gelaende_hoehe.agl_soll": 1000.0,
+  "gelaende_hoehe.agl_err_mean": 730.25,
+  "gelaende_hoehe.agl_err_std": 487.53,
+  "gelaende_hoehe.agl_unterschreitung": 357.57,
+  "gelaende_hoehe.agl_unterschreitung.ok": 0,
+  "gelaende_hoehe.agl_ueberschreitung": 1957.84,
+  "gelaende_hoehe.agl_min": 642.43,
+  "gelaende_hoehe.agl_max": 2957.84,
+  "gelaende_hoehe.anteil_200ft": 15.06,
+  "gelaende_hoehe.gelaende_min": 472.08,
+  "gelaende_hoehe.gelaende_max": 2414.74,
+  "gelaende_hoehe.vs_max": 2301.0,
+  "gelaende_hoehe.ias_min": 196.22,
+  "gelaende_hoehe.ias_max": 224.85,
+  "gelaende_hoehe.bank_max": 20.99,
+  "gelaende_hoehe.kurs_abw_max": 22.85,
+  "landung.dauer": 16.27,
+  "landung.aufgesetzt": 0,
+  "landung.aufgesetzt.ok": 0
+ }
+}

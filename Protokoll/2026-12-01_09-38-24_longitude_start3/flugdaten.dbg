@@ -1,0 +1,20 @@
+09:39:11.604 [12888] [1201/093911.603:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+09:39:14.087 [20500] [Debug] 2026-12-01 09:39:14 - [Autostart] Pr�fe Bereitschaft
+09:39:14.096 [20500] [Debug] 2026-12-01 09:39:14 - [Autopilot] ATT:False
+09:39:14.097 [20500] [Debug] 2026-12-01 09:39:14 - [Autopilot] LVL:False
+09:39:14.097 [20500] [Debug] 2026-12-01 09:39:14 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+09:39:14.199 [20500] [Debug] 2026-12-01 09:39:14 - [AirportFacilities] Flugh�fen werden abgerufen �
+09:39:14.253 [20500] [Debug] 2026-12-01 09:39:14 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+09:39:14.313 [20500] [Debug] 2026-12-01 08:39:14 - [Autostart] Flugzeug am Boden: erf�llt;
+09:39:14.314 [20500] [Debug] 2026-12-01 08:39:14 - [Autostart] Laufende Triebwerke: erf�llt;
+09:39:14.314 [20500] [Debug] 2026-12-01 08:39:14 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+09:39:14.318 [20500] [Debug] 2026-12-01 09:39:14 - [Autostart] Startfreigabe liegt vor
+09:39:14.332 [20500] [Debug] 2026-12-01 09:39:14 - [Autostart] Startablauf beginnt
+09:39:25.742 [18464] [09-39-25][streamline][warn][tid:18468][5348s:965ms:739us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+09:39:25.767 [18464] [09-39-25][streamline][info][tid:18468][5348s:990ms:185us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+09:39:26.391 [18464] [09-39-26][streamline][info][tid:18468][5349s:614ms:420us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+09:39:45.605 [20500] [Debug] 2026-12-01 08:39:45 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+09:40:01.528 [20500] [Debug] 2026-12-01 08:40:01 - [Autostart] GEAR_UP angefordert
+09:40:05.417 [20500] [Debug] 2026-12-01 09:40:05 - [Autopilot] HDG Kurs Regelung:True
+09:40:05.423 [20500] [Debug] 2026-12-01 08:40:05 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+09:40:05.604 [20500] [Debug] 2026-12-01 09:40:05 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert

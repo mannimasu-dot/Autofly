@@ -1,0 +1,68 @@
+﻿{
+    "stamp":  "2026-11-30_12-51-40",
+    "ab":  "Manoever",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-11-30_12-13-59_AbManoever_vs_base2",
+    "status":  "ok",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 3",
+                       "t0":  216.03,
+                       "t1":  450.87,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.64523,
+                                    "lon":  8.408596,
+                                    "alt":  3023.318,
+                                    "agl":  3023.2,
+                                    "hdgTrue":  77.54743,
+                                    "hdgMag":  73.98223,
+                                    "ias":  199.1601,
+                                    "thr":  68.75702,
+                                    "trim":  -4.343573,
+                                    "flaps":  0
+                                },
+                       "nr":  3,
+                       "ziel_alt":  2000,
+                       "ziel_hdg":  180,
+                       "hdg_soll":  180,
+                       "t_settled":  430.17
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 4",
+                       "t0":  450.87,
+                       "t1":  688.21,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.439403,
+                                    "lon":  8.465025,
+                                    "alt":  1984.26,
+                                    "agl":  1981.468,
+                                    "hdgTrue":  183.596,
+                                    "hdgMag":  180.0157,
+                                    "ias":  203.4993,
+                                    "thr":  68.86488,
+                                    "trim":  -4.748332,
+                                    "flaps":  0
+                                },
+                       "nr":  4,
+                       "ziel_alt":  3000,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  180,
+                       "t_settled":  667.55
+                   }
+               ]
+}

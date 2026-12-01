@@ -1,0 +1,271 @@
+2488	[Debug] 2026-11-30 11:37:14 - AutoFly startet �
+2488	[Debug] 2026-11-30 11:37:14 - MSFS-Verbindung wird hergestellt �
+2488	[Debug] 2026-11-30 11:37:15 - MSFS-Verbindung: Warte auf Verbindung �
+2488	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+32064	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+2488	[Debug] 2026-11-30 11:37:15 - Verbunden mit MSFS 2024
+2488	[Debug] 2026-11-30 11:37:15 - Alle SimVar-Variablen angemeldet
+2488	[Debug] 2026-11-30 11:37:15 - [Autopilot] alle Events angemeldet
+2488	[Debug] 2026-11-30 11:37:15 - Autopilot initialisiert
+2488	[Debug] 2026-11-30 11:37:15 - [Profil] Microsoft Vision Jet Executive Seating: Cirrus Vision Jet, Schub per Event=True
+2488	[Debug] 2026-11-30 11:37:15 - [Profil] V-Speeds: Cirrus SF50 Vision Jet: VR=90 VX=91 VY=160 VFE=190/150 VS1=86 VS0=67 VBG=105 VA=150 VNO=0 VNE=250 VLOein=150 VLOaus=210 VREF=80-85
+2488	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[11-37-15][streamline][info][tid:19276][11866s:550ms:140us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[11-37-15][streamline][warn][tid:19276][11866s:550ms:300us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[11-37-15][streamline][info][tid:19276][11866s:577ms:325us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[11-37-15][streamline][info][tid:19276][11866s:577ms:441us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[11-37-16][streamline][info][tid:19276][11867s:154ms:022us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+13872	[1130/113745.129:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+19272	[11-37-46][streamline][info][tid:19276][11897s:549ms:355us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[11-37-46][streamline][info][tid:19276][11897s:567ms:182us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+2488	[Debug] 2026-11-30 11:38:06 - [Autopilot] Lokal Autopilot:True
+2488	[Debug] 2026-11-30 11:38:06 - [Autopilot] ALT H�hen-Regelung:True
+2488	[Debug] 2026-11-30 11:38:07 - [Autopilot] HDG Kurs Regelung:True
+2488	[Debug] 2026-11-30 11:38:08 - [Autopilot] LVL:True
+2488	[Debug] 2026-11-30 11:38:28 - [Autopilot] LVL:True
+2488	[Debug] 2026-11-30 11:38:28 - [Autopilot] ALT H�hen-Regelung:True
+19272	Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+19272	Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+2488	[Debug] 2026-11-30 11:45:20 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:20 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:20 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:21 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:21 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:22 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:22 - [TerrainFollow File ] ALT Ist:1830 ALT Soll:1984 diff:154 ft
+2488	[Debug] 2026-11-30 11:45:23 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:23 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:24 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:24 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:25 - [TerrainFollow File ] ALT Ist:1833 ALT Soll:1984 diff:152 ft
+2488	[Debug] 2026-11-30 11:45:25 - [TerrainFollow File ] ALT Ist:1834 ALT Soll:1984 diff:150 ft
+2488	[Debug] 2026-11-30 11:45:26 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:26 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:27 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:27 - [TerrainFollow File ] ALT Ist:1839 ALT Soll:1984 diff:146 ft
+2488	[Debug] 2026-11-30 11:45:28 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:28 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:29 - [TerrainFollow File ] ALT Ist:1837 ALT Soll:1984 diff:148 ft
+2488	[Debug] 2026-11-30 11:45:29 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:30 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:30 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:31 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:31 - [TerrainFollow File ] ALT Ist:1824 ALT Soll:1984 diff:161 ft
+2488	[Debug] 2026-11-30 11:45:32 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:32 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:33 - [TerrainFollow File ] ALT Ist:1816 ALT Soll:1984 diff:169 ft
+2488	[Debug] 2026-11-30 11:45:33 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:34 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:34 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:35 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:35 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:36 - [TerrainFollow File ] ALT Ist:1814 ALT Soll:1984 diff:170 ft
+2488	[Debug] 2026-11-30 11:45:36 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:37 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:37 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:38 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:38 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:39 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:39 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:40 - [TerrainFollow File ] ALT Ist:1841 ALT Soll:1000 diff:-841 ft
+2488	[Debug] 2026-11-30 11:45:40 - [TerrainFollow Time ] Warten: 29s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:41 - [TerrainFollow Time ] Warten: 28s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:41 - [TerrainFollow File ] ALT Ist:1849 ALT Soll:1000 diff:-849 ft
+2488	[Debug] 2026-11-30 11:45:42 - [TerrainFollow Time ] Warten: 27s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:42 - [TerrainFollow File ] ALT Ist:1850 ALT Soll:1000 diff:-850 ft
+2488	[Debug] 2026-11-30 11:45:43 - [TerrainFollow Time ] Warten: 26s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:43 - [TerrainFollow File ] ALT Ist:1849 ALT Soll:1000 diff:-849 ft
+2488	[Debug] 2026-11-30 11:45:44 - [TerrainFollow Time ] Warten: 25s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:44 - [TerrainFollow Time ] Warten: 24s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:45 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:45 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:46 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:46 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:47 - [TerrainFollow File ] ALT Ist:1833 ALT Soll:1984 diff:151 ft
+2488	[Debug] 2026-11-30 11:45:47 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:48 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:48 - [TerrainFollow File ] ALT Ist:1828 ALT Soll:1984 diff:156 ft
+2488	[Debug] 2026-11-30 11:45:49 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:49 - [TerrainFollow File ] ALT Ist:1827 ALT Soll:1984 diff:157 ft
+2488	[Debug] 2026-11-30 11:45:50 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:50 - [TerrainFollow File ] ALT Ist:1829 ALT Soll:1984 diff:155 ft
+2488	[Debug] 2026-11-30 11:45:51 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:51 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:52 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:52 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:53 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:53 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:54 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:54 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:55 - [TerrainFollow File ] ALT Ist:1860 ALT Soll:1984 diff:125 ft
+2488	[Debug] 2026-11-30 11:45:55 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:56 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:56 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:57 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:57 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:58 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:58 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:45:59 - [TerrainFollow File ] ALT Ist:1874 ALT Soll:1984 diff:111 ft
+2488	[Debug] 2026-11-30 11:45:59 - [TerrainFollow File ] ALT Ist:1874 ALT Soll:1984 diff:110 ft
+2488	[Debug] 2026-11-30 11:46:00 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:00 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:01 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:01 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:02 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:02 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:03 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:03 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:04 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:04 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:05 - [TerrainFollow File ] ALT Ist:1889 ALT Soll:1984 diff:95 ft
+2488	[Debug] 2026-11-30 11:46:05 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:06 - [TerrainFollow File ] ALT Ist:1896 ALT Soll:1984 diff:89 ft
+2488	[Debug] 2026-11-30 11:46:06 - [TerrainFollow File ] ALT Ist:1899 ALT Soll:1984 diff:85 ft
+2488	[Debug] 2026-11-30 11:46:07 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:07 - [TerrainFollow File ] ALT Ist:1906 ALT Soll:1984 diff:78 ft
+2488	[Debug] 2026-11-30 11:46:08 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:08 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:09 - [TerrainFollow File ] ALT Ist:1915 ALT Soll:1984 diff:69 ft
+2488	[Debug] 2026-11-30 11:46:09 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:10 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:10 - [TerrainFollow File ] ALT Ist:1922 ALT Soll:1984 diff:63 ft
+2488	[Debug] 2026-11-30 11:46:11 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:12 - [TerrainFollow File ] ALT Ist:1924 ALT Soll:1984 diff:60 ft
+2488	[Debug] 2026-11-30 11:46:12 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:13 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:13 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:14 - [TerrainFollow File ] ALT Ist:1927 ALT Soll:1984 diff:57 ft
+2488	[Debug] 2026-11-30 11:46:14 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:15 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:15 - [TerrainFollow File ] ALT Ist:1930 ALT Soll:1984 diff:54 ft
+2488	[Debug] 2026-11-30 11:46:16 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:16 - [TerrainFollow File ] ALT Ist:1933 ALT Soll:1984 diff:51 ft
+2488	[Debug] 2026-11-30 11:46:17 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:17 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:18 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:18 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:19 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:19 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:20 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:20 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:21 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:21 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:22 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:22 - [TerrainFollow File ] ALT Ist:1956 ALT Soll:1984 diff:29 ft
+2488	[Debug] 2026-11-30 11:46:23 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:23 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:24 - [TerrainFollow File ] ALT Ist:1958 ALT Soll:1984 diff:26 ft
+2488	[Debug] 2026-11-30 11:46:24 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:25 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:25 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:26 - [TerrainFollow File ] ALT Ist:1958 ALT Soll:1984 diff:26 ft
+2488	[Debug] 2026-11-30 11:46:26 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:27 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:27 - [TerrainFollow File ] ALT Ist:1958 ALT Soll:1984 diff:26 ft
+2488	[Debug] 2026-11-30 11:46:28 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:28 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:29 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:30 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:30 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:31 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:31 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:32 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:32 - [TerrainFollow File ] ALT Ist:1962 ALT Soll:1984 diff:22 ft
+2488	[Debug] 2026-11-30 11:46:33 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:33 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:34 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:34 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:35 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:35 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:36 - [TerrainFollow File ] ALT Ist:1964 ALT Soll:1984 diff:20 ft
+2488	[Debug] 2026-11-30 11:46:36 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:37 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:37 - [TerrainFollow File ] ALT Ist:1963 ALT Soll:1984 diff:21 ft
+2488	[Debug] 2026-11-30 11:46:38 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:38 - [TerrainFollow File ] ALT Ist:1964 ALT Soll:1984 diff:21 ft
+2488	[Debug] 2026-11-30 11:46:39 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:39 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:40 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:40 - [TerrainFollow File ] ALT Ist:1966 ALT Soll:1984 diff:19 ft
+2488	[Debug] 2026-11-30 11:46:41 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:41 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:42 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:42 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:43 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:43 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:44 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:44 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:45 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:45 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:46 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:46 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:47 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:47 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:48 - [TerrainFollow File ] ALT Ist:1976 ALT Soll:1984 diff:8 ft
+2488	[Debug] 2026-11-30 11:46:48 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:49 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:49 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:50 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:50 - [TerrainFollow File ] ALT Ist:1981 ALT Soll:1984 diff:4 ft
+2488	[Debug] 2026-11-30 11:46:51 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:51 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:52 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:52 - [TerrainFollow File ] ALT Ist:1985 ALT Soll:1984 diff:-1 ft
+2488	[Debug] 2026-11-30 11:46:53 - [TerrainFollow Time ] Warten: 30s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:53 - [TerrainFollow Time ] Warten: 29s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:54 - [TerrainFollow Time ] Warten: 29s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:54 - [TerrainFollow Time ] Warten: 28s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:55 - [TerrainFollow Time ] Warten: 28s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:55 - [TerrainFollow File ] ALT Ist:1989 ALT Soll:1984 diff:-5 ft
+2488	[Debug] 2026-11-30 11:46:56 - [TerrainFollow Time ] Warten: 27s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:56 - [TerrainFollow File ] ALT Ist:1990 ALT Soll:1984 diff:-6 ft
+2488	[Debug] 2026-11-30 11:46:57 - [TerrainFollow Time ] Warten: 25s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:57 - [TerrainFollow Time ] Warten: 25s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:58 - [TerrainFollow Time ] Warten: 24s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:58 - [TerrainFollow Time ] Warten: 24s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:59 - [TerrainFollow Time ] Warten: 23s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:46:59 - [TerrainFollow Time ] Warten: 23s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:00 - [TerrainFollow Time ] Warten: 22s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:00 - [TerrainFollow Time ] Warten: 22s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:01 - [TerrainFollow Time ] Warten: 22s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:01 - [TerrainFollow Time ] Warten: 21s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:02 - [TerrainFollow File ] ALT Ist:1992 ALT Soll:1984 diff:-8 ft
+2488	[Debug] 2026-11-30 11:47:02 - [TerrainFollow Time ] Warten: 20s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:03 - [TerrainFollow File ] ALT Ist:1992 ALT Soll:1984 diff:-8 ft
+2488	[Debug] 2026-11-30 11:47:03 - [TerrainFollow Time ] Warten: 19s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:04 - [TerrainFollow Time ] Warten: 18s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:04 - [TerrainFollow Time ] Warten: 18s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:05 - [TerrainFollow File ] ALT Ist:1992 ALT Soll:1984 diff:-8 ft
+2488	[Debug] 2026-11-30 11:47:05 - [TerrainFollow Time ] Warten: 17s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:06 - [TerrainFollow Time ] Warten: 16s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:06 - [TerrainFollow File ] ALT Ist:1992 ALT Soll:1984 diff:-8 ft
+2488	[Debug] 2026-11-30 11:47:07 - [TerrainFollow Time ] Warten: 16s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:07 - [TerrainFollow File ] ALT Ist:1992 ALT Soll:1984 diff:-8 ft
+2488	[Debug] 2026-11-30 11:47:08 - [TerrainFollow File ] ALT Ist:1992 ALT Soll:1984 diff:-8 ft
+2488	[Debug] 2026-11-30 11:47:08 - [TerrainFollow Time ] Warten: 14s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:09 - [TerrainFollow File ] ALT Ist:1993 ALT Soll:1984 diff:-8 ft
+2488	[Debug] 2026-11-30 11:47:09 - [TerrainFollow Time ] Warten: 13s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:10 - [TerrainFollow Time ] Warten: 12s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:10 - [TerrainFollow Time ] Warten: 12s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:11 - [TerrainFollow Time ] Warten: 11s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:11 - [TerrainFollow Time ] Warten: 11s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:12 - [TerrainFollow Time ] Warten: 10s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:12 - [TerrainFollow Time ] Warten: 10s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:13 - [TerrainFollow Time ] Warten: 10s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:13 - [TerrainFollow File ] ALT Ist:1994 ALT Soll:1984 diff:-10 ft
+2488	[Debug] 2026-11-30 11:47:14 - [TerrainFollow Time ] Warten: 8s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:14 - [TerrainFollow Time ] Warten: 8s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:15 - [TerrainFollow Time ] Warten: 7s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:15 - [TerrainFollow Time ] Warten: 7s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:16 - [TerrainFollow Time ] Warten: 6s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:16 - [TerrainFollow Time ] Warten: 6s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:17 - [TerrainFollow Time ] Warten: 6s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:17 - [TerrainFollow File ] ALT Ist:1993 ALT Soll:1984 diff:-9 ft
+2488	[Debug] 2026-11-30 11:47:18 - [TerrainFollow Time ] Warten: 5s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:18 - [TerrainFollow File ] ALT Ist:1994 ALT Soll:1984 diff:-9 ft
+2488	[Debug] 2026-11-30 11:47:19 - [TerrainFollow Time ] Warten: 4s Absenk: 60s Fortschritt: 0,0%
+2488	[Debug] 2026-11-30 11:47:19 - [TerrainFollow File ] ALT Ist:1994 ALT Soll:1984 diff:-10 ft

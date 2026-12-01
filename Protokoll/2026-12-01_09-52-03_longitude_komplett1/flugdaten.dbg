@@ -1,0 +1,19 @@
+09:52:51.859 [10720] [Debug] 2026-12-01 09:52:51 - [Autostart] Pr�fe Bereitschaft
+09:52:51.868 [10720] [Debug] 2026-12-01 09:52:51 - [Autopilot] ATT:False
+09:52:51.869 [10720] [Debug] 2026-12-01 09:52:51 - [Autopilot] LVL:False
+09:52:51.870 [10720] [Debug] 2026-12-01 09:52:51 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+09:52:51.984 [10720] [Debug] 2026-12-01 09:52:51 - [AirportFacilities] Flugh�fen werden abgerufen �
+09:52:52.031 [10720] [Debug] 2026-12-01 09:52:52 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+09:52:52.096 [10720] [Debug] 2026-12-01 08:52:52 - [Autostart] Flugzeug am Boden: erf�llt;
+09:52:52.097 [10720] [Debug] 2026-12-01 08:52:52 - [Autostart] Laufende Triebwerke: erf�llt;
+09:52:52.097 [10720] [Debug] 2026-12-01 08:52:52 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+09:52:52.101 [10720] [Debug] 2026-12-01 09:52:52 - [Autostart] Startfreigabe liegt vor
+09:52:52.115 [10720] [Debug] 2026-12-01 09:52:52 - [Autostart] Startablauf beginnt
+09:53:03.796 [18464] [09-53-03][streamline][warn][tid:18468][6167s:019ms:733us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+09:53:03.817 [18464] [09-53-03][streamline][info][tid:18468][6167s:040ms:168us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+09:53:23.378 [10720] [Debug] 2026-12-01 08:53:23 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+09:53:43.314 [10720] [Debug] 2026-12-01 09:53:43 - [Autopilot] HDG Kurs Regelung:True
+09:53:43.319 [10720] [Debug] 2026-12-01 08:53:43 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+09:53:43.360 [10720] [Debug] 2026-12-01 09:53:43 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert
+09:53:46.156 [10720] [Debug] 2026-12-01 08:53:46 - [Autostart] FLAPS_UP angefordert
+09:54:03.326 [10720] [Debug] 2026-12-01 08:54:03 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.

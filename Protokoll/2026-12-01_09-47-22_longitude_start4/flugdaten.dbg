@@ -1,0 +1,17 @@
+09:48:11.429 [8920] [Debug] 2026-12-01 09:48:11 - [Autostart] Pr�fe Bereitschaft
+09:48:11.437 [8920] [Debug] 2026-12-01 09:48:11 - [Autopilot] ATT:False
+09:48:11.437 [8920] [Debug] 2026-12-01 09:48:11 - [Autopilot] LVL:False
+09:48:11.438 [8920] [Debug] 2026-12-01 09:48:11 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+09:48:11.547 [8920] [Debug] 2026-12-01 09:48:11 - [AirportFacilities] Flugh�fen werden abgerufen �
+09:48:11.595 [8920] [Debug] 2026-12-01 09:48:11 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+09:48:11.661 [8920] [Debug] 2026-12-01 08:48:11 - [Autostart] Flugzeug am Boden: erf�llt;
+09:48:11.661 [8920] [Debug] 2026-12-01 08:48:11 - [Autostart] Laufende Triebwerke: erf�llt;
+09:48:11.662 [8920] [Debug] 2026-12-01 08:48:11 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+09:48:11.666 [8920] [Debug] 2026-12-01 09:48:11 - [Autostart] Startfreigabe liegt vor
+09:48:11.679 [8920] [Debug] 2026-12-01 09:48:11 - [Autostart] Startablauf beginnt
+09:48:23.407 [18464] [09-48-23][streamline][info][tid:18468][5886s:631ms:000us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+09:48:23.427 [18464] [09-48-23][streamline][info][tid:18468][5886s:650ms:914us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+09:48:42.966 [8920] [Debug] 2026-12-01 08:48:42 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+09:49:02.414 [8920] [Debug] 2026-12-01 09:49:02 - [Autopilot] HDG Kurs Regelung:True
+09:49:02.423 [8920] [Debug] 2026-12-01 08:49:02 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+09:49:02.430 [8920] [Debug] 2026-12-01 09:49:02 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert

@@ -1,0 +1,672 @@
+27184	[Debug] 2026-11-30 14:27:30 - MSFS-Verbindung wird hergestellt �
+27184	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+27184	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+27184	[Debug] 2026-11-30 14:27:31 - Verbunden mit MSFS 2024
+27184	[Debug] 2026-11-30 14:27:31 - [Autopilot] alle Events angemeldet
+27184	[Debug] 2026-11-30 14:27:31 - [Profil] Microsoft Vision Jet Executive Seating: Cirrus Vision Jet, Schub per Event=True
+19272	[14-27-39][streamline][info][tid:19276][22090s:682ms:141us]dlfgPresent.cpp:2549[shouldInterpolate] DLSS-G disabled: window not focused
+19272	[14-27-39][streamline][info][tid:19276][22090s:683ms:956us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 2 to 1.
+19272	[14-28-11][streamline][info][tid:19276][22122s:263ms:966us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[14-28-11][streamline][info][tid:19276][22122s:280ms:783us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+27184	[Debug] 2026-11-30 14:28:21 - [Autopilot] Lokal Autopilot:True
+27184	[Debug] 2026-11-30 14:28:22 - [Autopilot] ALT H�hen-Regelung:True
+27184	[Debug] 2026-11-30 14:28:23 - [Autopilot] HDG Kurs Regelung:True
+19320	[1130/143107.962:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)
+20076	Memory Leak Tracking is disabled for this process name
+20396	qt.qpa.mime   2026.11.30 14:31:55.298 15444 W (:0)                                                                       : Retrying to obtain clipboard.
+19320	[1130/143607.963:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)
+19272	[14-37-41][streamline][info][tid:19276][22692s:458ms:264us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[14-37-41][streamline][info][tid:19276][22692s:477ms:007us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[14-37-42][streamline][info][tid:19276][22693s:031ms:048us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+31048	[Debug] 2026-11-30 14:38:21 - MSFS-Verbindung wird hergestellt �
+22956	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+31048	[Debug] 2026-11-30 14:38:21 - [Autopilot] alle Events angemeldet
+31048	[Debug] 2026-11-30 14:38:21 - [Profil] V-Speeds: Cirrus SF50 Vision Jet: VR=90 VX=91 VY=160 VFE=190/150 VS1=86 VS0=67 VBG=105 VA=150 VNO=0 VNE=250 VLOein=150 VLOaus=210 VREF=80-85
+19272	[14-38-22][streamline][warn][tid:19276][22733s:218ms:860us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[14-38-23][streamline][info][tid:19276][22733s:996ms:105us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+19272	[14-38-53][streamline][info][tid:19276][22764s:182ms:625us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+31048	[Debug] 2026-11-30 14:39:12 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+31048	[Debug] 2026-11-30 14:39:13 - [Autopilot] ALT H�hen-Regelung:True
+19272	[14-48-50][streamline][warn][tid:19276][23361s:570ms:939us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+32672	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+32672	[Debug] 2026-11-30 14:49:16 - [Autopilot] alle Events angemeldet
+32672	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[14-49-17][streamline][info][tid:19276][23388s:195ms:682us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[14-49-48][streamline][info][tid:19276][23419s:138ms:210us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+20396	qt.qpa.mime   2026.11.30 14:59:35.689 15444 W (:0)                                                                       : Retrying to obtain clipboard.
+19272	[15-03-13][streamline][info][tid:19276][24224s:679ms:809us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[15-03-14][streamline][info][tid:19276][24225s:244ms:256us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+8512	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+33556	[Debug] 2026-11-30 15:03:40 - [Profil] Microsoft Vision Jet Executive Seating: Cirrus Vision Jet, Schub per Event=True
+19272	[15-03-40][streamline][info][tid:19276][24251s:928ms:932us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[15-04-11][streamline][warn][tid:19276][24282s:850ms:373us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+33556	[Debug] 2026-11-30 15:04:31 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+19272	[15-08-49][streamline][info][tid:19276][24560s:729ms:188us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[15-08-50][streamline][info][tid:19276][24561s:331ms:962us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+5960	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+5960	[Debug] 2026-11-30 15:09:12 - [Profil] Microsoft Vision Jet Executive Seating: Cirrus Vision Jet, Schub per Event=True
+19272	[15-09-12][streamline][info][tid:19276][24583s:796ms:348us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+5960	[Debug] 2026-11-30 15:10:04 - [Autopilot] ALT H�hen-Regelung:True
+5960	[Debug] 2026-11-30 15:10:05 - [Autopilot] HDG Kurs Regelung:True
+3648	FTH: (3648): *** Fault tolerant heap shim applied to current process. This is usually due to previous crashes. ***
+28676	- InitInstance: init digimarc.
+28676	^^^^^  [BOOL CIEApp::LoadProfile(IxumProfile* pIxumProfile) ] time : 5281 ms.
+28676	OnOpenDocument
+28676	drag from: -7,201-10,219
+28676	drag from: 8,167-25,185
+28676	drag from: 36,122-53,139
+28676	drag from: 58,69-75,87
+28676	drag from: 67,26-84,43
+28676	drag from: 781,171-786,176
+28676	drag from: 775,171-780,176
+28676	drag from: 771,161-776,166
+28676	drag from: 754,138-759,143
+28676	drag from: 716,107-721,112
+28676	drag from: 640,59-645,64
+28676	drag from: 602,0-607,5
+28676	drag from: 577,26-582,31
+28676	drag from: 554,55-559,60
+28676	drag from: 520,111-525,117
+28676	drag from: 507,137-512,142
+28676	drag from: 492,176-497,181
+28676	drag from: 478,202-483,207
+28676	drag from: 460,228-465,233
+28676	drag from: 437,244-442,249
+28676	drag from: 404,262-409,267
+28676	drag from: 379,270-384,275
+28676	drag from: 360,270-365,275
+28676	drag from: 353,270-358,275
+28676	drag from: 342,266-347,271
+28676	drag from: 334,261-339,266
+28676	drag from: 324,251-329,256
+28676	drag from: 312,236-317,241
+28676	drag from: 294,219-299,224
+28676	drag from: 282,213-287,218
+28676	drag from: 274,209-279,215
+28676	drag from: 269,215-274,220
+28676	drag from: 256,230-262,235
+28676	drag from: 248,245-253,250
+28676	drag from: 243,262-249,267
+28676	drag from: 243,269-248,274
+28676	drag from: 242,273-247,279
+28676	drag from: 242,279-247,284
+28676	drag from: 236,291-241,296
+28676	drag from: 231,304-236,309
+28676	drag from: 226,319-231,324
+28676	drag from: 226,324-231,330
+28676	drag from: 223,334-228,339
+28676	drag from: 223,342-228,347
+28676	drag from: 223,355-228,360
+28676	drag from: 222,363-227,368
+28676	drag from: 222,371-227,376
+28676	drag from: 221,387-226,392
+28676	drag from: 223,414-228,419
+28676	drag from: 230,437-235,442
+28676	drag from: 240,469-245,475
+28676	drag from: 243,488-249,493
+28676	drag from: 244,500-249,505
+28676	drag from: 244,507-249,512
+28676	drag from: 244,515-249,520
+28676	drag from: 244,525-249,530
+28676	drag from: 242,542-247,547
+28676	drag from: 242,558-247,563
+28676	drag from: 243,563-248,568
+28676	drag from: 247,551-252,556
+28676	drag from: 258,524-263,529
+28676	drag from: 269,507-274,512
+28676	drag from: 282,468-287,473
+28676	drag from: 290,437-296,442
+28676	drag from: 295,397-300,402
+28676	drag from: 295,372-300,377
+28676	drag from: 295,346-300,351
+28676	drag from: 295,337-300,343
+28676	drag from: 292,334-297,339
+28676	drag from: 289,333-294,338
+28676	drag from: 282,323-287,328
+28676	drag from: 279,312-284,317
+28676	drag from: 278,291-283,296
+28676	drag from: 281,273-286,278
+28676	drag from: 289,251-294,256
+28676	drag from: 289,243-294,249
+28676	drag from: 285,242-290,247
+28676	drag from: 282,245-287,250
+28676	drag from: 278,255-283,260
+28676	drag from: 273,260-278,265
+28676	drag from: 268,268-273,273
+28676	drag from: 268,270-273,275
+28676	drag from: 265,273-270,278
+28676	drag from: 261,272-266,277
+28676	drag from: 258,266-263,271
+28676	drag from: 256,261-262,266
+28676	drag from: 253,252-258,257
+28676	drag from: 252,249-257,254
+28676	drag from: 252,256-257,261
+28676	drag from: 255,258-260,263
+28676	drag from: 258,258-263,263
+28676	drag from: 258,256-263,261
+28676	drag from: 258,249-263,254
+28676	drag from: 257,248-262,253
+28676	drag from: 258,248-263,253
+28676	drag from: 261,247-266,252
+28676	drag from: 265,245-270,250
+28676	drag from: 273,245-278,250
+28676	drag from: 278,245-283,250
+28676	drag from: 282,244-287,249
+28676	drag from: 286,242-291,247
+28676	drag from: 291,240-296,245
+28676	drag from: 302,240-307,245
+28676	drag from: 312,240-317,245
+28676	drag from: 341,239-346,244
+28676	drag from: 354,238-360,243
+28676	drag from: 362,238-367,243
+28676	drag from: 366,239-371,244
+28676	drag from: 373,244-378,249
+28676	drag from: 383,251-388,256
+28676	drag from: 410,260-415,265
+28676	drag from: 456,265-461,270
+28676	drag from: 491,268-496,273
+28676	drag from: 496,268-501,273
+28676	drag from: 500,265-505,270
+28676	drag from: 503,261-508,266
+28676	drag from: 503,256-508,262
+28676	drag from: 504,253-509,258
+28676	drag from: 504,249-509,254
+28676	drag from: 508,245-513,250
+28676	drag from: 512,239-517,244
+28676	drag from: 513,235-518,240
+28676	drag from: 516,231-521,236
+28676	drag from: 522,232-527,237
+28676	drag from: 529,232-534,237
+28676	drag from: 530,235-535,240
+28676	drag from: 533,235-539,240
+28676	drag from: 537,235-542,240
+28676	drag from: 539,234-544,239
+28676	drag from: 538,232-543,237
+28676	drag from: 534,231-539,236
+28676	drag from: 537,231-542,236
+28676	drag from: 539,230-544,235
+28676	drag from: 542,227-547,232
+28676	drag from: 545,226-550,232
+28676	drag from: 542,227-547,232
+28676	drag from: 539,231-544,236
+28676	drag from: 539,228-544,233
+28676	drag from: 538,225-543,230
+28676	drag from: 539,221-544,226
+28676	drag from: 541,218-546,223
+28676	drag from: 541,214-546,219
+28676	drag from: 541,213-546,218
+28676	drag from: 541,215-546,220
+28676	drag from: 538,217-543,222
+28676	drag from: 538,214-543,219
+28676	drag from: 538,210-543,215
+28676	drag from: 539,210-544,215
+28676	drag from: 539,210-544,215
+28676	drag from: 541,209-546,215
+28676	drag from: 542,208-547,213
+28676	drag from: 542,204-547,209
+28676	drag from: 542,200-547,205
+28676	drag from: 542,189-547,194
+28676	drag from: 552,170-557,175
+28676	drag from: 585,132-590,137
+28676	drag from: 597,103-603,108
+28676	drag from: 597,78-603,83
+28676	drag from: 596,72-601,77
+28676	drag from: 589,74-594,79
+28676	drag from: 585,82-590,87
+28676	drag from: 577,93-582,98
+28676	drag from: 576,98-581,103
+28676	drag from: 572,103-577,108
+28676	drag from: 569,104-574,109
+28676	drag from: 564,107-569,112
+28676	drag from: 563,108-568,113
+28676	drag from: 559,110-564,115
+28676	drag from: 556,110-561,115
+28676	drag from: 552,107-557,112
+28676	drag from: 550,107-556,112
+28676	drag from: 549,103-554,108
+28676	drag from: 549,99-554,104
+28676	drag from: 547,100-552,105
+28676	drag from: 546,103-551,108
+28676	drag from: 546,108-551,113
+28676	drag from: 545,112-550,117
+28676	drag from: 542,116-547,121
+28676	drag from: 545,119-550,124
+28676	drag from: 549,121-554,126
+28676	drag from: 546,121-551,126
+28676	drag from: 545,123-550,128
+28676	drag from: 545,123-550,128
+28676	drag from: 545,124-550,129
+28676	drag from: 549,123-554,128
+28676	drag from: 555,123-560,128
+28676	drag from: 575,123-580,128
+28676	drag from: 593,123-598,128
+28676	drag from: 610,123-615,128
+28676	drag from: 615,123-620,128
+28676	drag from: 624,123-629,128
+28676	drag from: 632,123-637,128
+28676	drag from: 645,123-650,128
+28676	drag from: 661,123-666,128
+28676	drag from: 684,123-689,128
+28676	drag from: 701,123-706,128
+28676	drag from: 711,123-716,128
+28676	drag from: 713,120-718,125
+28676	drag from: 721,116-726,121
+28676	drag from: 724,112-729,117
+28676	drag from: 726,107-731,112
+28676	drag from: 728,107-733,112
+28676	drag from: 726,110-731,115
+28676	drag from: 725,112-730,117
+28676	drag from: 724,113-729,118
+28676	drag from: 724,113-729,118
+28676	drag from: 734,113-739,118
+28676	drag from: 747,113-752,118
+28676	drag from: 781,117-786,122
+28676	drag from: 734,286-739,291
+28676	drag from: 622,345-627,350
+28676	drag from: 579,364-584,369
+28676	drag from: 567,373-573,378
+28676	drag from: 563,373-568,378
+28676	drag from: 559,373-564,378
+28676	drag from: 552,371-557,377
+28676	drag from: 543,371-548,376
+28676	drag from: 530,370-535,375
+28676	drag from: 491,376-496,381
+28676	drag from: 441,383-446,388
+28676	drag from: 375,394-380,399
+28676	drag from: 300,402-305,407
+28676	drag from: 208,409-213,414
+28676	drag from: 153,405-158,410
+28676	drag from: 103,388-108,394
+28676	drag from: 85,373-90,378
+28676	drag from: 72,350-77,355
+28676	drag from: 66,341-71,346
+28676	drag from: 64,333-70,338
+28676	drag from: 63,329-68,334
+28676	drag from: 70,333-75,338
+28676	drag from: 82,346-87,351
+28676	drag from: 94,362-100,367
+28676	drag from: 90,362-95,367
+28676	drag from: 86,354-91,359
+28676	drag from: 86,346-91,351
+28676	drag from: 85,328-90,333
+28676	drag from: 85,304-90,309
+28676	drag from: 96,266-101,271
+28676	drag from: 107,219-112,224
+28676	drag from: 120,133-125,138
+28676	drag from: 120,82-125,87
+28676	drag from: 120,14-125,19
+28676	drag from: 782,167-787,172
+28676	drag from: 780,171-785,176
+28676	drag from: 756,179-761,184
+28676	drag from: 694,197-699,202
+28676	drag from: 661,214-666,219
+28676	drag from: 630,238-635,243
+28676	drag from: 619,247-624,252
+28676	drag from: 596,257-601,262
+28676	drag from: 556,272-561,277
+28676	drag from: 423,324-428,329
+28676	drag from: 333,359-338,364
+28676	drag from: 316,371-321,377
+28676	drag from: 312,383-317,388
+28676	drag from: 304,393-309,398
+28676	drag from: 282,406-287,411
+28676	drag from: 255,417-260,422
+28676	drag from: 239,423-244,428
+28676	drag from: 230,427-235,432
+28676	drag from: 227,428-232,433
+28676	drag from: 227,435-232,440
+28676	drag from: 225,440-230,445
+28676	drag from: 219,444-224,449
+28676	drag from: 217,445-222,450
+28676	drag from: 214,451-219,456
+28676	drag from: 218,454-223,459
+28676	drag from: 239,461-244,466
+28676	drag from: 253,465-258,470
+28676	drag from: 265,469-270,474
+28676	drag from: 268,470-273,475
+28676	drag from: 266,461-271,466
+28676	drag from: 265,453-270,458
+28676	drag from: 265,444-270,449
+28676	drag from: 265,439-270,444
+28676	drag from: 265,431-270,436
+28676	drag from: 265,426-270,431
+28676	drag from: 265,427-270,432
+28676	drag from: 265,434-270,439
+28676	drag from: 264,448-269,453
+28676	drag from: 260,457-265,462
+28676	drag from: 256,462-262,467
+28676	drag from: 256,456-262,461
+28676	drag from: 256,443-262,448
+28676	drag from: 261,427-266,432
+28676	drag from: 264,417-269,422
+28676	drag from: 266,404-271,409
+28676	drag from: 269,384-274,389
+28676	drag from: 269,372-274,377
+28676	drag from: 269,366-274,371
+28676	drag from: 265,364-270,369
+28676	drag from: 265,373-270,378
+28676	drag from: 262,381-267,386
+28676	drag from: 256,394-262,399
+28676	drag from: 251,410-256,415
+28676	drag from: 247,423-252,428
+28676	drag from: 247,427-252,432
+28676	drag from: 247,432-252,437
+28676	drag from: 247,436-252,441
+28676	drag from: 247,440-252,445
+28676	drag from: 247,444-252,449
+28676	drag from: 248,449-253,454
+28676	drag from: 248,452-253,458
+28676	drag from: 252,452-257,458
+28676	drag from: 255,453-260,458
+28676	drag from: 255,449-260,454
+28676	drag from: 255,445-260,450
+28676	drag from: 255,440-260,445
+28676	drag from: 255,434-260,439
+28676	drag from: 256,420-261,425
+28676	drag from: 256,393-262,398
+28676	drag from: 253,380-258,385
+28676	drag from: 256,350-262,355
+28676	drag from: 260,326-265,331
+28676	drag from: 260,298-265,303
+28676	drag from: 260,285-265,290
+28676	drag from: 257,281-262,286
+28676	drag from: 253,290-258,296
+28676	drag from: 248,306-253,311
+28676	drag from: 245,316-250,321
+28676	drag from: 243,333-249,338
+28676	drag from: 240,342-245,347
+28676	drag from: 239,351-244,356
+28676	drag from: 239,359-244,364
+28676	drag from: 239,371-244,376
+28676	drag from: 239,376-244,381
+28676	drag from: 238,384-243,389
+28676	drag from: 238,393-243,398
+28676	drag from: 238,406-243,411
+28676	drag from: 238,418-243,424
+28676	drag from: 238,434-243,439
+28676	drag from: 238,439-243,444
+28676	drag from: 244,440-249,445
+28676	drag from: 248,440-253,445
+28676	drag from: 248,435-253,441
+28676	drag from: 245,431-250,436
+28676	drag from: 242,426-247,431
+28676	drag from: 239,422-244,427
+28676	drag from: 239,413-244,418
+28676	drag from: 239,405-244,411
+28676	drag from: 239,400-244,405
+28676	drag from: 242,393-247,398
+28676	drag from: 243,384-249,389
+28676	drag from: 243,376-249,381
+28676	drag from: 244,364-249,369
+28676	drag from: 245,354-250,360
+28676	drag from: 247,341-252,346
+28676	drag from: 247,330-252,335
+28676	drag from: 247,326-252,331
+28676	drag from: 247,333-252,338
+28676	drag from: 245,347-250,352
+28676	drag from: 245,359-250,364
+28676	drag from: 245,367-250,372
+28676	drag from: 245,371-250,376
+28676	drag from: 243,375-249,380
+28676	drag from: 243,380-248,385
+28676	drag from: 244,380-249,385
+28676	drag from: 248,371-253,376
+28676	drag from: 252,359-257,364
+28676	drag from: 252,350-257,355
+28676	drag from: 252,343-257,348
+28676	drag from: 249,337-254,343
+28676	drag from: 248,332-253,337
+28676	drag from: 245,326-250,331
+28676	drag from: 243,320-249,325
+28676	drag from: 243,315-249,320
+28676	drag from: 243,309-248,314
+28676	drag from: 243,308-248,313
+28676	drag from: 243,320-248,325
+28676	drag from: 243,330-248,335
+28676	drag from: 245,342-250,347
+28676	drag from: 247,350-252,355
+28676	drag from: 248,355-253,360
+28676	drag from: 252,359-257,364
+28676	drag from: 256,363-262,368
+28676	drag from: 256,360-262,365
+28676	drag from: 256,360-262,365
+28676	drag from: 257,364-262,369
+28676	drag from: 257,370-262,375
+28676	drag from: 257,370-262,375
+28676	drag from: 257,363-262,368
+28676	drag from: 257,359-262,364
+28676	drag from: 260,353-265,358
+28676	drag from: 256,350-262,355
+28676	drag from: 255,354-260,359
+28676	drag from: 252,358-257,363
+28676	drag from: 252,363-257,368
+28676	drag from: 252,367-257,372
+28676	drag from: 253,366-258,371
+28676	drag from: 255,363-260,368
+28676	drag from: 257,359-262,364
+28676	drag from: 265,354-270,359
+28676	drag from: 285,337-290,343
+28676	drag from: 299,325-304,330
+28676	drag from: 306,320-311,325
+28676	drag from: 311,320-316,325
+28676	drag from: 320,317-325,322
+28676	drag from: 328,316-333,321
+28676	drag from: 334,316-339,321
+28676	drag from: 338,319-343,324
+28676	drag from: 342,320-347,325
+28676	drag from: 342,323-347,328
+28676	drag from: 343,329-348,334
+28676	drag from: 345,333-350,338
+28676	drag from: 346,341-351,346
+28676	drag from: 349,347-354,352
+28676	drag from: 350,350-355,355
+28676	drag from: 350,347-355,352
+28676	drag from: 350,342-355,347
+28676	drag from: 350,339-355,344
+28676	drag from: 354,339-360,344
+28676	drag from: 363,346-368,351
+28676	drag from: 373,350-378,355
+28676	drag from: 404,353-409,358
+28676	drag from: 420,353-425,358
+28676	drag from: 426,350-431,355
+28676	drag from: 443,349-448,354
+28676	drag from: 509,349-514,354
+28676	drag from: 556,346-561,351
+28676	drag from: 569,342-574,347
+28676	drag from: 564,337-569,342
+28676	drag from: 560,329-565,334
+28676	drag from: 556,325-561,330
+28676	drag from: 551,324-556,329
+28676	drag from: 538,324-543,329
+28676	drag from: 521,329-526,334
+28676	drag from: 515,334-520,339
+28676	drag from: 512,343-517,348
+28676	drag from: 512,350-517,355
+28676	drag from: 517,354-522,360
+28676	drag from: 525,354-530,360
+28676	drag from: 533,351-539,356
+28676	drag from: 538,346-543,351
+28676	drag from: 538,339-543,344
+28676	drag from: 538,336-543,341
+28676	drag from: 541,337-546,342
+28676	drag from: 542,333-547,338
+28676	drag from: 542,333-547,338
+28676	drag from: 542,337-547,343
+28676	drag from: 542,342-547,347
+28676	drag from: 542,345-547,350
+28676	drag from: 541,346-546,351
+28676	drag from: 543,342-548,347
+28676	drag from: 546,339-551,344
+28676	drag from: 546,341-551,346
+28676	drag from: 549,341-554,346
+28676	drag from: 550,341-555,346
+28676	drag from: 552,341-557,346
+28676	drag from: 554,333-559,338
+28676	drag from: 554,328-559,333
+28676	drag from: 554,321-559,326
+28676	drag from: 554,317-559,322
+28676	drag from: 556,309-561,314
+28676	drag from: 556,306-561,311
+28676	drag from: 556,299-561,304
+28676	drag from: 558,296-563,301
+28676	drag from: 559,294-564,299
+28676	drag from: 560,290-565,295
+28676	drag from: 564,283-569,288
+28676	drag from: 571,278-576,283
+28676	drag from: 576,270-581,275
+28676	drag from: 576,265-581,270
+28676	drag from: 576,261-581,266
+28676	drag from: 576,256-581,262
+28676	drag from: 576,252-581,257
+28676	drag from: 576,248-581,253
+28676	drag from: 576,242-581,247
+28676	drag from: 576,236-581,241
+28676	drag from: 576,231-581,236
+28676	drag from: 576,231-581,236
+28676	drag from: 585,235-590,240
+28676	drag from: 588,236-593,241
+28676	drag from: 586,240-591,245
+28676	drag from: 584,242-589,247
+28676	drag from: 580,244-586,249
+28676	drag from: 579,245-584,250
+28676	drag from: 577,245-582,250
+28676	drag from: 577,245-582,250
+28676	drag from: 582,245-587,250
+28676	drag from: 589,245-594,250
+28676	drag from: 603,243-608,249
+28676	drag from: 639,239-644,244
+28676	drag from: 652,236-657,241
+28676	drag from: 657,234-662,239
+28676	drag from: 658,232-663,237
+28676	drag from: 666,231-671,236
+28676	drag from: 679,231-684,236
+28676	drag from: 695,231-701,236
+28676	drag from: 709,231-714,236
+28676	drag from: 720,231-725,236
+28676	drag from: 724,231-729,236
+28676	drag from: 728,230-733,235
+28676	drag from: 728,230-733,235
+28676	drag from: 729,230-734,235
+28676	drag from: 722,243-727,248
+28676	drag from: 720,261-725,266
+28676	drag from: 712,290-718,296
+28676	drag from: 713,295-718,300
+28676	drag from: 716,299-721,304
+28676	drag from: 714,296-719,301
+28676	drag from: 703,296-708,301
+28676	drag from: 682,303-687,308
+28676	drag from: 610,333-615,338
+28676	drag from: 550,359-555,364
+28676	drag from: 509,387-514,392
+28676	drag from: 482,405-487,411
+28676	drag from: 462,427-467,432
+28676	drag from: 457,440-462,445
+28676	drag from: 457,452-462,457
+28676	drag from: 474,462-479,467
+28676	drag from: 569,465-574,470
+28676	drag from: 699,468-704,473
+28676	drag from: 747,469-752,474
+28676	drag from: 726,475-731,480
+28676	drag from: 588,508-593,513
+28676	drag from: 469,549-475,554
+28676	drag from: 389,593-394,598
+28676	drag from: 367,606-372,611
+28676	drag from: 354,619-359,624
+28676	drag from: 339,630-344,635
+28676	drag from: 349,632-354,637
+28676	drag from: 418,627-424,632
+28676	drag from: 513,616-518,621
+28676	drag from: 538,618-543,623
+28676	drag from: 601,580-606,586
+28676	drag from: 630,576-635,581
+28676	drag from: 657,576-662,581
+28676	drag from: 667,576-672,581
+28676	drag from: 671,577-676,582
+28676	drag from: 671,566-676,571
+28676	drag from: 678,528-683,533
+28676	drag from: 691,494-696,499
+28676	drag from: 712,434-717,439
+28676	drag from: 709,405-714,410
+28676	drag from: 686,376-691,381
+28676	drag from: 656,360-661,365
+28676	drag from: 606,354-611,359
+28676	drag from: 566,355-571,360
+28676	drag from: 534,363-539,368
+28676	drag from: 529,368-534,373
+28676	drag from: 529,376-534,381
+28676	drag from: 525,383-530,388
+28676	drag from: 516,390-521,395
+28676	drag from: 512,390-517,395
+28676	drag from: 509,384-514,389
+28676	drag from: 505,375-510,380
+28676	drag from: 500,354-505,359
+28676	drag from: 496,333-501,338
+28676	drag from: 491,300-496,305
+28676	drag from: 491,273-496,278
+28676	drag from: 486,251-491,256
+28676	drag from: 485,230-490,235
+28676	drag from: 485,200-490,205
+28676	drag from: 486,175-492,181
+28676	drag from: 495,147-500,152
+28676	drag from: 507,117-512,122
+28676	drag from: 521,65-526,70
+28676	drag from: 522,26-527,31
+28676	drag from: 410,8-415,13
+28676	drag from: 404,13-409,19
+28676	drag from: 398,18-403,23
+28676	drag from: 396,19-401,24
+28676	drag from: 388,19-393,24
+28676	drag from: 381,19-386,24
+28676	drag from: 371,22-377,27
+28676	drag from: 362,26-367,31
+28676	drag from: 342,35-347,40
+28676	drag from: 321,44-326,49
+28676	drag from: 285,63-290,68
+28676	drag from: 252,77-257,82
+28676	drag from: 213,95-218,100
+28676	drag from: 191,107-196,112
+28676	drag from: 167,121-172,126
+28676	drag from: 154,141-159,146
+28676	drag from: 146,154-151,159
+28676	drag from: 150,154-155,159
+28676	drag from: 150,150-155,155
+28676	drag from: 149,146-154,151
+28676	drag from: 145,140-151,145
+28676	drag from: 145,134-150,139
+28676	drag from: 142,125-147,130
+28676	drag from: 142,120-147,125
+28676	drag from: 138,113-143,118
+28676	drag from: 133,107-138,112
+28676	drag from: 124,95-129,100
+28676	drag from: 119,87-124,92
+28676	drag from: 107,68-112,73
+28676	drag from: 102,56-107,61
+28676	drag from: 87,32-92,37
+28676	drag from: 83,19-88,24
+28676	drag from: 80,14-85,19
+28676	drag from: 60,22-65,27
+28676	drag from: 35,32-40,37
+28676	drag from: 27,35-32,40
+28676	drag from: 18,35-23,40
+28676	drag from: 10,35-15,40
+28676	drag from: -1,35-4,40
+28676	Dump Leak Begin CExtXTPToolBar
+28676	Dump Leak End
+28676	Dump Leak Begin CXTPMenuBar
+28676	Dump Leak End
+28676	Dump Leak Begin CXTPControlPopup
+28676	Dump Leak End
+28676	Dump Leak Begin CXTPCommandBars
+19272	[15-20-05][streamline][info][tid:19276][25236s:503ms:225us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+26012	[Debug] 2026-11-30 15:20:32 - Alle SimVar-Variablen angemeldet
+19272	[15-20-33][streamline][info][tid:19276][25264s:461ms:448us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+26012	[Debug] 2026-11-30 15:21:25 - [Autopilot] LVL:True
+19272	[15-34-23][streamline][info][tid:19276][26094s:762ms:490us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+9532	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+9532	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[15-34-48][streamline][info][tid:19276][26118s:979ms:289us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+3324	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+28792	[Debug] 2026-11-30 15:49:41 - Autopilot initialisiert
+19272	[15-50-12][streamline][warn][tid:19276][27043s:727ms:677us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1

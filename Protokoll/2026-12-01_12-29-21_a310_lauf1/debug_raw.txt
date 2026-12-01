@@ -1,0 +1,54 @@
+31540	[Debug] 2026-12-01 12:29:41 - AutoFly startet �
+31540	[Debug] 2026-12-01 12:29:41 - MSFS-Verbindung wird hergestellt �
+31540	[Debug] 2026-12-01 12:29:41 - MSFS-Verbindung: Warte auf Verbindung �
+31540	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+20904	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+31540	[Debug] 2026-12-01 12:29:41 - Verbunden mit MSFS 2024
+31540	[Debug] 2026-12-01 12:29:41 - Alle SimVar-Variablen angemeldet
+31540	[Debug] 2026-12-01 12:29:41 - [Autopilot] alle Events angemeldet
+31540	[Debug] 2026-12-01 12:29:41 - Autopilot initialisiert
+31540	[Debug] 2026-12-01 12:29:41 - [Profil] A310: Airbus A310, Schub per Event=True
+31540	[Debug] 2026-12-01 12:29:41 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+31540	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+18464	[12-29-42][streamline][info][tid:18468][15565s:388ms:228us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[12-29-42][streamline][warn][tid:18468][15565s:388ms:389us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[12-29-42][streamline][info][tid:18468][15565s:409ms:834us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[12-29-42][streamline][info][tid:18468][15565s:409ms:910us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[12-29-42][streamline][info][tid:18468][15566s:028ms:526us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+37076	[1201/123011.727:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+31540	[Debug] 2026-12-01 12:30:14 - [Autostart] Auto-Start Click
+31540	[Debug] 2026-12-01 12:30:14 - [Autopilot] ALT H�hen-Regelung:False
+31540	[Debug] 2026-12-01 12:30:14 - [Autopilot] HDG Kurs Regelung:False
+31540	[Debug] 2026-12-01 12:30:14 - [Autopilot] Lokal Autopilot:False
+31540	[Debug] 2026-12-01 12:30:14 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+31540	[Debug] 2026-12-01 11:30:14 - [Autostart] Sperren aufgehoben
+31540	[Debug] 2026-12-01 12:30:14 - [AirportFacilities] Complete: ETNT, runways=1
+31540	[Debug] 2026-12-01 11:30:14 - [Autostart] Aktuelle Telemetrie: erf�llt;
+31540	[Debug] 2026-12-01 11:30:14 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+31540	[Debug] 2026-12-01 11:30:14 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+31540	[Debug] 2026-12-01 11:30:14 - [Autostart] FLAPS_1 angefordert
+31540	[Debug] 2026-12-01 12:30:14 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+31540	[Debug] 2026-12-01 11:30:14 - [Autostart] Aktuelle Telemetrie: nicht erf�llt; GENERAL ENG THROTTLE LEVER POSITION:1:InvalidValue, GENERAL ENG THROTTLE LEVER POSITION:2:InvalidValue
+31540	[Debug] 2026-12-01 12:30:14 - [Autostart] Startabbruch: Telemetrie/Modell ung�ltig oder veraltet, Bahn verlassen, seitlich �ber 40 % der Bahnbreite von der Mittellinie entfernt oder Richtungsabweichung �ber 20�. Leerlauf und Vollbremsen.
+31540	[Debug] 2026-12-01 12:30:39 - [Autostart] Auto-Start Click
+31540	[Debug] 2026-12-01 12:30:39 - [Autopilot] ATT:False
+31540	[Debug] 2026-12-01 12:30:39 - [Autopilot] LVL:False
+31540	[Debug] 2026-12-01 11:30:39 - [Autostart] Autostart abgebrochen. Bedienbarkeit wiederhergestellt; alle konkurrierenden Modi bleiben ausgeschaltet.
+31540	[Debug] 2026-12-01 12:30:46 - [Autostart] Auto-Start Click
+31540	[Debug] 2026-12-01 12:30:47 - [Autopilot] ALT H�hen-Regelung:False
+31540	[Debug] 2026-12-01 12:30:47 - [Autopilot] HDG Kurs Regelung:False
+31540	[Debug] 2026-12-01 12:30:47 - [Autopilot] Lokal Autopilot:False
+31540	[Debug] 2026-12-01 12:30:47 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+31540	[Debug] 2026-12-01 11:30:47 - [Autostart] Sperren aufgehoben
+31540	[Debug] 2026-12-01 12:30:47 - [AirportFacilities] Complete: ETNT, runways=1
+31540	[Debug] 2026-12-01 11:30:47 - [Autostart] Aktuelle Telemetrie: nicht erf�llt; GENERAL ENG THROTTLE LEVER POSITION:1:InvalidValue, GENERAL ENG THROTTLE LEVER POSITION:2:InvalidValue
+31540	[Debug] 2026-12-01 11:30:47 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+31540	[Debug] 2026-12-01 11:30:47 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+31540	[Debug] 2026-12-01 12:31:04 - [Autopilot] ALT H�hen-Regelung:False
+31540	[Debug] 2026-12-01 12:31:04 - [Autopilot] HDG Kurs Regelung:False
+31540	[Debug] 2026-12-01 12:31:04 - [Autopilot] Lokal Autopilot:False
+35488	Memory Leak Tracking is disabled for this process name
+18464	[12-33-10][streamline][info][tid:18468][15774s:019ms:092us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from disabled to enabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+18464	[12-33-10][streamline][info][tid:18468][15774s:041ms:536us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 0, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[12-33-11][streamline][info][tid:18468][15774s:815ms:641us]dlfgPresent.cpp:2549[shouldInterpolate] DLSS-G disabled: window not focused
+18464	[12-33-11][streamline][info][tid:18468][15774s:816ms:011us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 2 to 1.

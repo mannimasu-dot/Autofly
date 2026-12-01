@@ -1,0 +1,13 @@
+13:00:10.920 [10668] [Debug] 2026-12-01 13:00:10 - [Autopilot] ALT H�hen-Regelung:False
+13:00:10.924 [10668] [Debug] 2026-12-01 13:00:10 - [Autopilot] HDG Kurs Regelung:False
+13:00:10.924 [10668] [Debug] 2026-12-01 13:00:10 - [Autopilot] Lokal Autopilot:False
+13:00:10.925 [10668] [Debug] 2026-12-01 13:00:10 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+13:00:11.028 [10668] [Debug] 2026-12-01 12:00:11 - [Autostart] Sperren aufgehoben
+13:00:11.102 [10668] [Debug] 2026-12-01 13:00:11 - [AirportFacilities] Complete: ETNT, runways=1
+13:00:11.144 [10668] [Debug] 2026-12-01 12:00:11 - [Autostart] Aktuelle Telemetrie: erf�llt;
+13:00:11.145 [10668] [Debug] 2026-12-01 12:00:11 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+13:00:11.145 [10668] [Debug] 2026-12-01 12:00:11 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+13:00:11.155 [10668] [Debug] 2026-12-01 12:00:11 - [Autostart] FLAPS_1 angefordert
+13:00:11.163 [10668] [Debug] 2026-12-01 13:00:11 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+13:02:11.173 [10668] [Debug] 2026-12-01 13:02:11 - [Autostart] Startabbruch: Bodenphase hat 120 Sekunden �berschritten. Leerlauf und Vollbremsen.
+13:02:12.241 [10668] [Debug] 2026-12-01 12:02:12 - [Autostart] Abgebrochener Startlauf: Groundspeed-Stillstand best�tigt. Leerlauf und Vollbremsen bleiben bis zur Best�tigung aktiv.

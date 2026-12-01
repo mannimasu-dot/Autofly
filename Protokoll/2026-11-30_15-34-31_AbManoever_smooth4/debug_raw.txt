@@ -1,0 +1,59 @@
+9532	[Debug] 2026-11-30 15:34:47 - AutoFly startet �
+9532	[Debug] 2026-11-30 15:34:47 - Autopilot initialisiert
+19272	[15-34-48][streamline][info][tid:19276][26119s:605ms:673us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+9532	[Debug] 2026-11-30 15:35:41 - [Autopilot] LVL:True
+19320	[1130/153608.002:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)
+19272	[15-49-12][streamline][info][tid:19276][26983s:434ms:828us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+3324	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+32364	
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+28792	[Debug] 2026-11-30 15:49:41 - MSFS-Verbindung wird hergestellt �
+28792	[Debug] 2026-11-30 15:49:41 - [Profil] V-Speeds: Cirrus SF50 Vision Jet: VR=90 VX=91 VY=160 VFE=190/150 VS1=86 VS0=67 VBG=105 VA=150 VNO=0 VNE=250 VLOein=150 VLOaus=210 VREF=80-85
+19272	[15-49-41][streamline][warn][tid:19276][27012s:812ms:128us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[15-50-13][streamline][info][tid:19276][27044s:321ms:404us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+19272	[16-09-58][streamline][info][tid:19276][28229s:132ms:611us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+14876	No .NET SDKs were found.
+14876	
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+14812	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+28340	[Debug] 2026-11-30 16:11:08 - AutoFly startet �
+28340	[Debug] 2026-11-30 16:11:08 - Alle SimVar-Variablen angemeldet
+19272	[16-11-09][streamline][info][tid:19276][28300s:342ms:559us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+28340	[Debug] 2026-11-30 16:11:59 - [Autopilot] Lokal Autopilot:True
+21740	MCP server availability policy changed.
+19272	[16-23-06][streamline][warn][tid:19276][29017s:021ms:579us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18892	[Debug] 2026-11-30 16:29:29 - AutoFly startet �
+18892	[Debug] 2026-11-30 16:29:29 - Alle SimVar-Variablen angemeldet
+9656	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+19272	[16-29-33][streamline][info][tid:19276][29404s:509ms:814us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+19272	[16-30-01][streamline][info][tid:19276][29431s:990ms:088us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18892	[Debug] 2026-11-30 16:30:18 - [AutoLand] Dialogpause: vorher pausiert=False.
+19272	[16-30-23][streamline][info][tid:19276][29454s:629ms:687us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18892	[Debug] 2026-11-30 16:30:32 - [AutoLand] Bahnmitte=51.8559378,11.4180118; L�nge=2498.4m; Breite=41.6m; H�he=183.18m; Gegenkurs=257.390
+18892	[Debug] 2026-11-30 16:30:32 - [AutoLand] P4: lat=51.8534839, lon=11.4002621; absolute=640.97ft
+18892	[Debug] 2026-11-30 16:30:32 - [Autopilot] ALT H�hen-Regelung:True
+19272	[16-30-34][streamline][info][tid:19276][29465s:402ms:267us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18892	[Debug] 2026-11-30 16:33:35 - [Autopilot] ALT H�hen-Regelung:False
+18892	[Debug] 2026-11-30 16:37:14 - [AutoLand] Schubabschaltung: 5ft AGL beziehungsweise best�tigtes Aufsetzen; Schub bleibt null.
+18892	[Debug] 2026-11-30 16:37:23 - [Autopilot] HDG Kurs Regelung:False
+18892	[Debug] 2026-11-30 16:37:34 - [AutoLand] Landung beendet: Stillstand bei 1768.8m (70.8% Bahnl�nge); Klappen eingefahren, Regler AUS
+18892	[Debug] 2026-11-30 16:37:34 - [AutoLand] Ausrichtung Ende: Dauer=421.4s; Samples=10747; maxKurvenabstand=177.8m; maxALTFehler=553.8ft; minPA=3.1m; maxBankbedarf=79.6deg
+19552	No .NET SDKs were found.
+33576	[Debug] 2026-11-30 16:40:00 - MSFS-Verbindung: Warte auf Verbindung �
+33576	[Debug] 2026-11-30 16:40:00 - [Autopilot] alle Events angemeldet
+19272	[16-40-00][streamline][info][tid:19276][30031s:656ms:818us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[16-40-32][streamline][info][tid:19276][30063s:222ms:086us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+33576	[Debug] 2026-11-30 16:41:03 - [AutoLand] Dialogpause: vorherigen laufenden Zustand angefordert.
+33576	[Debug] 2026-11-30 16:41:03 - [AutoLand] Airport=EDBC Cochstedt/Schneidlingen
+33576	[Debug] 2026-11-30 16:41:03 - [AutoLand] P1: lat=51.8315934, lon=11.2428561; absolute=2101.00ft
+33576	[Debug] 2026-11-30 16:41:03 - [AutoLand] V-Speeds: Endanflug 105 kt (VREF 80-85), Klappenfreigabe 125 kt, Stufe 1: VFE 190 kt, Stufe 2: VFE 190 kt, Stufe 3: VFE 150 kt, Grenze Sollgeschwindigkeit 235 kt, Klappengrenzen aktiv
+33576	[Debug] 2026-11-30 16:41:03 - [Autopilot] ATT:True
+19272	[16-41-05][streamline][warn][tid:19276][30096s:227ms:072us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[16-43-08][streamline][info][tid:19276][30219s:885ms:059us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[16-43-08][streamline][warn][tid:19276][30219s:885ms:210us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1

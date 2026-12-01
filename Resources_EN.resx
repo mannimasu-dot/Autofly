@@ -906,4 +906,34 @@ Freeware: Info to masu_software@kabelmail.de
   <data name="Language_SettingsWriteFailed" xml:space="preserve">
     <value>Could not save the language setting: {0}</value>
   </data>
+  <data name="FlightChart_Title" xml:space="preserve">
+    <value>Altitude and vertical speed (last 10 minutes)</value>
+  </data>
+  <data name="FlightChart_Altitude" xml:space="preserve">
+    <value>Altitude (ft)</value>
+  </data>
+  <data name="FlightChart_VerticalSpeed" xml:space="preserve">
+    <value>VS (ft/min)</value>
+  </data>
+  <data name="FlightChart_Thrust" xml:space="preserve">
+    <value>Thrust (%)</value>
+  </data>
+  <data name="FlightChart_Rpm" xml:space="preserve">
+    <value>Engine speed (rpm)</value>
+  </data>
+  <data name="FlightChart_TimeAxis" xml:space="preserve">
+    <value>Time (min)</value>
+  </data>
+  <data name="FlightChart_SendImage" xml:space="preserve">
+    <value>Send window image</value>
+  </data>
+  <data name="FlightChart_ImageNumber" xml:space="preserve">
+    <value>Chart No. {0}</value>
+  </data>
+  <data name="FlightChart_ImageSaved" xml:space="preserve">
+    <value>Image saved: {0}</value>
+  </data>
+  <data name="FlightChart_ImageFailed" xml:space="preserve">
+    <value>Image not saved: {0}</value>
+  </data>
 </root>

@@ -1,0 +1,19 @@
+14:11:17.078 [11424] [Debug] 2026-12-01 14:11:17 - [Autostart] Auto-Start Click
+14:11:17.115 [11424] [Debug] 2026-12-01 14:11:17 - [Autopilot] ALT H�hen-Regelung:False
+14:11:17.116 [11424] [Debug] 2026-12-01 14:11:17 - [Autopilot] HDG Kurs Regelung:False
+14:11:17.116 [11424] [Debug] 2026-12-01 14:11:17 - [Autopilot] Lokal Autopilot:False
+14:11:17.117 [11424] [Debug] 2026-12-01 14:11:17 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+14:11:17.227 [11424] [Debug] 2026-12-01 13:11:17 - [Autostart] Sperren aufgehoben
+14:11:17.302 [11424] [Debug] 2026-12-01 14:11:17 - [AirportFacilities] Complete: ETNT, runways=1
+14:11:17.355 [11424] [Debug] 2026-12-01 13:11:17 - [Autostart] Aktuelle Telemetrie: erf�llt;
+14:11:17.355 [11424] [Debug] 2026-12-01 13:11:17 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+14:11:17.355 [11424] [Debug] 2026-12-01 13:11:17 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+14:11:17.365 [11424] [Debug] 2026-12-01 13:11:17 - [Autostart] FLAPS_1 angefordert
+14:11:17.375 [11424] [Debug] 2026-12-01 14:11:17 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+14:11:25.034 [40384] [14-11-25][streamline][info][tid:20000][1746s:327ms:891us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+14:11:25.054 [40384] [14-11-25][streamline][info][tid:20000][1746s:348ms:029us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+14:11:58.260 [11424] [Debug] 2026-12-01 13:11:58 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+14:12:15.615 [11424] [Debug] 2026-12-01 14:12:15 - [Autopilot] HDG Kurs Regelung:True
+14:12:15.621 [11424] [Debug] 2026-12-01 13:12:15 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+14:12:35.638 [11424] [Debug] 2026-12-01 13:12:35 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.
+14:15:33.907 [11864] qt.qpa.mime   2026.12.01 14:15:33.905 13740 W (:0)                                                                       : Retrying to obtain clipboard.

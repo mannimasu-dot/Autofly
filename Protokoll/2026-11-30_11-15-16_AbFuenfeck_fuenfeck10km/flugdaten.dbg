@@ -1,0 +1,4 @@
+11:16:35.646 [4296] [Debug] 2026-11-30 11:16:35 - [Autopilot] Lokal Autopilot:True
+11:16:37.344 [19272] [11-16-37][streamline][info][tid:19276][10628s:310ms:778us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+11:16:37.363 [19272] [11-16-37][streamline][info][tid:19276][10628s:329ms:849us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+11:16:37.942 [19272] [11-16-37][streamline][info][tid:19276][10628s:908ms:564us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state

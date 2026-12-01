@@ -1,0 +1,19 @@
+14:18:58.645 [20344] [Debug] 2026-12-01 14:18:58 - [Autostart] Auto-Start Click
+14:18:58.670 [20344] [Debug] 2026-12-01 14:18:58 - [Autopilot] ALT H�hen-Regelung:False
+14:18:58.670 [20344] [Debug] 2026-12-01 14:18:58 - [Autopilot] HDG Kurs Regelung:False
+14:18:58.670 [20344] [Debug] 2026-12-01 14:18:58 - [Autopilot] Lokal Autopilot:False
+14:18:58.671 [20344] [Debug] 2026-12-01 14:18:58 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+14:18:58.781 [20344] [Debug] 2026-12-01 13:18:58 - [Autostart] Sperren aufgehoben
+14:18:58.857 [20344] [Debug] 2026-12-01 14:18:58 - [AirportFacilities] Complete: ETNT, runways=1
+14:18:58.895 [20344] [Debug] 2026-12-01 13:18:58 - [Autostart] Aktuelle Telemetrie: erf�llt;
+14:18:58.895 [20344] [Debug] 2026-12-01 13:18:58 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+14:18:58.895 [20344] [Debug] 2026-12-01 13:18:58 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+14:18:58.905 [20344] [Debug] 2026-12-01 13:18:58 - [Autostart] FLAPS_1 angefordert
+14:18:58.915 [20344] [Debug] 2026-12-01 14:18:58 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+14:19:06.228 [40384] [14-19-06][streamline][info][tid:20000][2207s:522ms:789us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+14:19:06.249 [40384] [14-19-06][streamline][info][tid:20000][2207s:543ms:534us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+14:19:06.853 [40384] [14-19-06][streamline][info][tid:20000][2208s:147ms:256us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+14:19:49.427 [20344] [Debug] 2026-12-01 13:19:49 - [Autostart] GEAR_UP angefordert
+14:19:54.981 [20344] [Debug] 2026-12-01 14:19:54 - [Autopilot] HDG Kurs Regelung:True
+14:19:54.990 [20344] [Debug] 2026-12-01 13:19:54 - [Autostart] 200 ft H�he erreicht: AP/HDG/LVL ON, Kurs=74�. Quertrimmung und Querruder unver�ndert, Seitenruder neutral.
+14:20:14.998 [20344] [Debug] 2026-12-01 13:20:14 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.

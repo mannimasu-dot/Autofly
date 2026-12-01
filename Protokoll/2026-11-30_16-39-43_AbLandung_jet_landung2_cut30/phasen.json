@@ -1,0 +1,39 @@
+﻿{
+    "stamp":  "2026-11-30_16-39-43",
+    "ab":  "Landung",
+    "referenz":  "Protokoll\\2026-11-30_11-47-28_AbGelaende_harz",
+    "status":  "laeuft",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  20.44,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  51.805301,
+                                    "lon":  11.000289,
+                                    "alt":  2647.669,
+                                    "agl":  1970.602,
+                                    "hdgTrue":  93.85845,
+                                    "hdgMag":  89.62605,
+                                    "ias":  205.6384,
+                                    "thr":  65.88834,
+                                    "trim":  -4.905345,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

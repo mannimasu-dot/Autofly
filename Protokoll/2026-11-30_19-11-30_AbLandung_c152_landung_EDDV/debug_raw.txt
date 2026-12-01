@@ -1,0 +1,396 @@
+25772	[Debug] 2026-11-30 19:11:47 - AutoFly startet �
+25772	[Debug] 2026-11-30 19:11:47 - MSFS-Verbindung wird hergestellt �
+25772	[Debug] 2026-11-30 19:11:47 - MSFS-Verbindung: Warte auf Verbindung �
+25772	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+29664	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+25772	[Debug] 2026-11-30 19:11:47 - Verbunden mit MSFS 2024
+25772	[Debug] 2026-11-30 19:11:47 - Alle SimVar-Variablen angemeldet
+25772	[Debug] 2026-11-30 19:11:47 - [Autopilot] alle Events angemeldet
+25772	[Debug] 2026-11-30 19:11:47 - Autopilot initialisiert
+25772	[Debug] 2026-11-30 19:11:47 - [Profil] Cessna C152 Aerobat: Cessna 152, Schub per Event=False
+25772	[Debug] 2026-11-30 19:11:47 - [Profil] V-Speeds: Cessna 152: VR=50 VX=55 VY=67 VFE=85/0 VS1=40 VS0=35 VBG=60 VA=104 VNO=111 VNE=149 VLOein=0 VLOaus=0 VREF=55-65
+25772	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[19-11-47][streamline][info][tid:19276][39138s:698ms:899us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-11-47][streamline][warn][tid:19276][39138s:699ms:040us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[19-11-47][streamline][info][tid:19276][39138s:714ms:457us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[19-11-47][streamline][info][tid:19276][39138s:714ms:569us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[19-11-48][streamline][info][tid:19276][39139s:213ms:742us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+10336	[1130/191217.300:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+25772	[Debug] 2026-11-30 19:12:31 - [AutoLand] AutoLand: Flugh�fen in der Umgebung der aktuellen Flugzeugposition werden gesucht
+25772	[Debug] 2026-11-30 19:12:31 - [AutoLand] Suche Flugh�fen im Umkreis von 50 NM
+19272	[19-12-35][streamline][info][tid:19276][39186s:733ms:273us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-12-35][streamline][info][tid:19276][39186s:747ms:794us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[19-12-36][streamline][info][tid:19276][39187s:142ms:207us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] Dialogpause: vorherigen laufenden Zustand angefordert.
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] Airport=EDDV Hannover
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] AirportPosition=52.4602140,9.6835224; Suche=52.4303013,9.8716619
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] gew�hlt=27R; Kurs=272.583
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] P1: lat=52.4623451, lon=9.8622739; absolute=1671.28ft
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] P3: lat=52.4658824, lon=9.7382891; absolute=671.28ft
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] P5: lat=52.4682502, lon=9.6526319; absolute=171.28ft
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] V-Speeds: Endanflug 65 kt (VREF 55-65), Klappenfreigabe 85 kt, Stufe 1: VFE-10% 76 kt, Stufe 2: VFE-10% 76 kt, Stufe 3: VFE-10% 76 kt, Grenze Sollgeschwindigkeit 111 kt, Klappengrenzen nur Hinweis
+25772	[Debug] 2026-11-30 19:12:45 - [AutoLand] V-Speeds Hinweis: Klappenstufe 2 bei Sollgeschwindigkeit 85 kt �ber VFE 76 kt.
+25772	[Debug] 2026-11-30 19:12:45 - [Autopilot] Lokal Autopilot:True
+25772	[Debug] 2026-11-30 19:12:45 - [Autopilot] HDG Kurs Regelung:True
+25772	[Debug] 2026-11-30 19:12:45 - [Autopilot] ATT:True
+19272	[19-12-47][streamline][info][tid:19276][39198s:334ms:114us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-12-47][streamline][info][tid:19276][39198s:350ms:041us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[19-12-47][streamline][info][tid:19276][39198s:775ms:975us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+20396	qt.qpa.mime   2026.11.30 19:13:21.906 15444 W (:0)                                                                       : Retrying to obtain clipboard.
+19272	[19-15-11][streamline][info][tid:19276][39342s:743ms:618us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-15-11][streamline][warn][tid:19276][39342s:743ms:760us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[19-15-11][streamline][info][tid:19276][39342s:759ms:138us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[19-15-11][streamline][info][tid:19276][39342s:759ms:193us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[19-15-12][streamline][info][tid:19276][39343s:206ms:387us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+23940	No .NET SDKs were found.
+23940	
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+23940	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+23940	No .NET SDKs were found.
+23940	
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+23940	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+24248	[Debug] 2026-11-30 19:15:33 - AutoFly startet �
+24248	[Debug] 2026-11-30 19:15:33 - MSFS-Verbindung: Warte auf Verbindung �
+9696	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+24248	[Debug] 2026-11-30 19:15:34 - Alle SimVar-Variablen angemeldet
+24248	[Debug] 2026-11-30 19:15:34 - Autopilot initialisiert
+24248	[Debug] 2026-11-30 19:15:34 - [Profil] V-Speeds: Cessna 152: VR=50 VX=55 VY=67 VFE=85/0 VS1=40 VS0=35 VBG=60 VA=104 VNO=111 VNE=149 VLOein=0 VLOaus=0 VREF=55-65
+19272	[19-15-34][streamline][warn][tid:19276][39365s:632ms:387us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[19-15-34][streamline][info][tid:19276][39365s:654ms:418us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18212	[1130/191604.120:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+19272	[19-16-05][streamline][warn][tid:19276][39396s:466ms:768us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+24248	[Debug] 2026-11-30 19:16:18 - [AutoLand] AutoLand: Flugh�fen in der Umgebung der aktuellen Flugzeugposition werden gesucht
+24248	[Debug] 2026-11-30 19:16:18 - [AutoLand] Dialogpause: vorher pausiert=False.
+19272	[19-16-22][streamline][warn][tid:19276][39412s:974ms:687us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[19-16-22][streamline][info][tid:19276][39413s:398ms:919us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+24248	[Debug] 2026-11-30 19:16:31 - [AutoLand] Dialogpause: vorherigen laufenden Zustand angefordert.
+24248	[Debug] 2026-11-30 19:16:32 - [AutoLand] Runway=09L/27R
+24248	[Debug] 2026-11-30 19:16:32 - [AutoLand] gew�hlt=27R; Kurs=272.583
+24248	[Debug] 2026-11-30 19:16:32 - [AutoLand] P2: lat=52.4633314, lon=9.8281594; absolute=1362.94ft
+24248	[Debug] 2026-11-30 19:16:32 - [AutoLand] P5: lat=52.4682502, lon=9.6526319; absolute=171.28ft
+24248	[Debug] 2026-11-30 19:16:32 - [AutoLand] V-Speeds Hinweis: Klappenstufe 1 bei Sollgeschwindigkeit 85 kt �ber VFE 76 kt.
+24248	[Debug] 2026-11-30 19:16:32 - [Autopilot] Lokal Autopilot:True
+24248	[Debug] 2026-11-30 19:16:32 - [Autopilot] LVL:True
+19272	[19-16-37][streamline][info][tid:19276][39428s:192ms:359us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-16-37][streamline][info][tid:19276][39428s:226ms:107us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+24248	[Debug] 2026-11-30 19:18:53 - [AutoLand] PA passiert: HDG-wahr=275.98deg; HDG-mag=272.02deg; Track-wahr=275.87deg; ALT=1671.4ft; ALT-MSL=1668.1ft; IAS=97.67kt; Horizontal=+1.862m; Planmarker-MSL(nur Referenz)=1671.3ft; Bahnkurs=272.583deg wahr; Abstand=2.0m ALT-Soll=1675ft; AP=True; HDG=True; LVL=True; ALT=True; ATT=True; AT=True. VS-Ist=-2.96ft/s; Pitch-Ist(Nose-up)=-0.34deg; Elevator-Ist=0.0000; Schub1-Ist=93.88%; Simzeit=63931640852.786s; L�ngs-Soll/Befehl f�r diesen Frame noch nicht verf�gbar.
+24248	[Debug] 2026-11-30 19:18:53 - [Autopilot] ALT H�hen-Regelung:False
+24248	[Debug] 2026-11-30 19:18:53 - [AutoLand] VS-Ist=-2.96ft/s; Pitch-Ist(Nose-up)=-0.34deg; Elevator-Ist=0.0000; Schub1-Ist=93.88%; Simzeit=63931640852.786s; VS-Soll=0.63ft/s; Pitch-Soll(Nose-up)=0.90deg; Pitchrate=0.00deg/s; Elevator-Befehl=0.0000; IAS-Soll=97.67kt; Schub-Befehl=[93.88]%;
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.foldingRange"},"Measurements":{"duration":7},"EventName":"language_server/server_side_request"}
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.semanticTokens.range"},"Measurements":{"duration":207},"EventName":"language_server/server_side_request"}
+24248	[Debug] 2026-11-30 19:22:57 - [AutoLand] Fahrwerk bei P3 ausgefahren
+24248	[Debug] 2026-11-30 19:24:17 - [Autopilot] HDG Kurs Regelung:False
+24248	[Debug] 2026-11-30 19:24:17 - [Autopilot] ATT:False
+24248	[Debug] 2026-11-30 19:24:35 - [Autopilot] LVL:False
+24248	[Debug] 2026-11-30 19:24:35 - [Autopilot] Lokal Autopilot:False
+19272	[19-24-38][streamline][warn][tid:19276][39909s:530ms:441us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.foldingRange"},"Measurements":{"duration":3},"EventName":"language_server/server_side_request"}
+14664	No .NET SDKs were found.
+14664	
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+14664	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+14664	No .NET SDKs were found.
+14664	
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+14664	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+36664	[Debug] 2026-11-30 19:29:31 - MSFS-Verbindung wird hergestellt �
+36664	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+36664	[Debug] 2026-11-30 19:29:31 - Verbunden mit MSFS 2024
+36664	[Debug] 2026-11-30 19:29:31 - [Autopilot] alle Events angemeldet
+36664	[Debug] 2026-11-30 19:29:31 - [Profil] Cessna C152 Aerobat: Cessna 152, Schub per Event=False
+36664	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[19-29-33][streamline][info][tid:19276][40204s:422ms:725us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-29-33][streamline][info][tid:19276][40204s:441ms:049us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[19-29-34][streamline][info][tid:19276][40205s:018ms:736us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+19272	[19-30-03][streamline][info][tid:19276][40234s:203ms:329us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+36664	[Debug] 2026-11-30 19:30:15 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+19272	[19-30-20][streamline][warn][tid:19276][40251s:946ms:978us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[19-30-21][streamline][info][tid:19276][40252s:359ms:533us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+36664	[Debug] 2026-11-30 19:30:29 - [AutoLand] Airport=EDDV Hannover
+36664	[Debug] 2026-11-30 19:30:29 - [AutoLand] Bahnmitte=52.4676045,9.6762143; L�nge=3198.2m; Breite=45.0m; H�he=52.21m; Gegenkurs=92.583
+36664	[Debug] 2026-11-30 19:30:29 - [AutoLand] P1: lat=52.4622275, lon=9.8663187; absolute=1671.28ft
+36664	[Debug] 2026-11-30 19:30:29 - [AutoLand] P4: lat=52.4669541, lon=9.6997960; absolute=175.28ft
+36664	[Debug] 2026-11-30 19:30:29 - [AutoLand] V-Speeds: Endanflug 65 kt (VREF 55-65), Klappenfreigabe 85 kt, Stufe 1: VFE-10% 76 kt, Stufe 2: VFE-10% 76 kt, Stufe 3: VFE-10% 76 kt, Grenze Sollgeschwindigkeit 111 kt, Klappengrenzen nur Hinweis
+36664	[Debug] 2026-11-30 19:30:29 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+36664	[Debug] 2026-11-30 19:30:29 - [Autopilot] HDG Kurs Regelung:True
+36664	[Debug] 2026-11-30 19:30:29 - [AutoLand] Ausrichten: IAS=74.65kt; AutoThrottle AN; ALT-Soll=1662ft indicated, 1500ft �ber Bahn; Radius=1852m; Kurve=Direct; L�nge=7462.5m
+19272	[19-30-31][streamline][info][tid:19276][40262s:548ms:539us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-30-31][streamline][info][tid:19276][40262s:585ms:696us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+36664	[Debug] 2026-11-30 19:32:54 - [Autopilot] HDG Kurs Regelung:False
+36664	[Debug] 2026-11-30 19:32:54 - [Autopilot] ATT:False
+36664	[Debug] 2026-11-30 19:34:36 - [AutoLand] P2 passiert: HDG-wahr=272.72deg; HDG-mag=268.77deg; Track-wahr=272.55deg; ALT=1367.3ft; ALT-MSL=1362.3ft; IAS=82.34kt; Horizontal=-4.081m; Planmarker-MSL(nur Referenz)=1362.9ft; Bahnkurs=272.583deg wahr;  ALT-Soll=1674ft; AP=False; HDG=False; LVL=False; ALT=False; ATT=False; AT=True. VS-Ist=-4.99ft/s; Pitch-Ist(Nose-up)=-0.66deg; Elevator-Ist=0.0385; Schub1-Ist=52.18%; Simzeit=63931641795.134s; VS-Soll=-4.93ft/s; Pitch-Soll(Nose-up)=-0.65deg; Pitchrate=-0.05deg/s; Elevator-Befehl=0.0383; IAS-Soll=85.00kt; Schub-Befehl=[52.18]%;
+36664	[Debug] 2026-11-30 19:36:57 - [AutoLand] Fahrwerk bei P3 ausgefahren
+36664	[Debug] 2026-11-30 19:38:17 - [AutoLand] P4 passiert: HDG-wahr=272.77deg; HDG-mag=268.86deg; Track-wahr=272.64deg; ALT=179.1ft; ALT-MSL=177.5ft; IAS=61.51kt; Horizontal=-2.024m; Planmarker-MSL(nur Referenz)=175.3ft; Bahnkurs=272.583deg wahr;  ALT-Soll=1674ft; AP=False; HDG=False; LVL=False; ALT=False; ATT=False; AT=True. VS-Ist=-1.67ft/s; Pitch-Ist(Nose-up)=0.05deg; Elevator-Ist=0.0053; Schub1-Ist=0.00%; Simzeit=63931642016.606s; VS-Soll=-2.14ft/s; Pitch-Soll(Nose-up)=0.28deg; Pitchrate=-1.13deg/s; Elevator-Befehl=0.0021; IAS-Soll=65.00kt; Schub-Befehl=[0.00]%;
+36664	[Debug] 2026-11-30 19:38:19 - [Autopilot] HDG Kurs Regelung:False
+36664	[Debug] 2026-11-30 19:38:19 - [Autopilot] ATT:False
+36664	[Debug] 2026-11-30 19:38:34 - [Autopilot] HDG Kurs Regelung:False
+36664	[Debug] 2026-11-30 19:38:34 - [Autopilot] ATT:False
+19272	[19-38-38][streamline][info][tid:19276][40749s:353ms:257us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-38-38][streamline][info][tid:19276][40749s:395ms:263us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+14500	{"Properties":{"lsVersion":"2026.4.1","DiagnosticsSeen":""},"Measurements":{"peakRssMB":156.1484375,"rssMB":156.1484375,"heapTotalMB":79.01171875,"heapUsedMB":71.91413879394531,"externalMB":2.7287330627441406,"elapsedMs":42,"numFilesInProgram":6,"fatalErrorOccurred":0,"isFirstRun":0,"editablePthCount":0,"computedPthCount":0,"indexInitialTotalMs":3688,"indexInitialFileCount":106,"indexFollowUpCount":0,"indexFollowUpTotalMs":0,"indexFollowUpFileCount":0},"EventName":"language_server/analysis_complete"}
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.foldingRange"},"Measurements":{"duration":5},"EventName":"language_server/server_side_request"}
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.semanticTokens.range"},"Measurements":{"duration":11},"EventName":"language_server/server_side_request"}
+27088	No .NET SDKs were found.
+27088	
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+27088	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+27088	No .NET SDKs were found.
+27088	
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+27088	
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+7728	[Debug] 2026-11-30 19:42:33 - MSFS-Verbindung wird hergestellt �
+7728	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+7728	[Debug] 2026-11-30 19:42:33 - Verbunden mit MSFS 2024
+7728	[Debug] 2026-11-30 19:42:33 - [Autopilot] alle Events angemeldet
+7728	[Debug] 2026-11-30 19:42:33 - [Profil] Cessna C152 Aerobat: Cessna 152, Schub per Event=False
+7728	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[19-42-33][streamline][info][tid:19276][40984s:655ms:851us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-42-33][streamline][info][tid:19276][40984s:673ms:138us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18368	[1130/194303.195:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+19272	[19-43-04][streamline][info][tid:19276][41015s:497ms:180us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[19-43-04][streamline][info][tid:19276][41015s:513ms:476us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[19-43-05][streamline][info][tid:19276][41016s:023ms:593us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+7728	[Debug] 2026-11-30 19:43:17 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+19272	[19-43-22][streamline][warn][tid:19276][41033s:237ms:018us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[19-43-22][streamline][info][tid:19276][41033s:645ms:468us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+7728	[Debug] 2026-11-30 19:43:31 - [AutoLand] Airport=EDDV Hannover
+7728	[Debug] 2026-11-30 19:43:31 - [AutoLand] Bahnmitte=52.4676045,9.6762143; L�nge=3198.2m; Breite=45.0m; H�he=52.21m; Gegenkurs=92.583
+7728	[Debug] 2026-11-30 19:43:31 - [AutoLand] P1: lat=52.4622255, lon=9.8663873; absolute=1671.28ft
+7728	[Debug] 2026-11-30 19:43:31 - [AutoLand] P4: lat=52.4669541, lon=9.6997960; absolute=174.48ft
+7728	[Debug] 2026-11-30 19:43:31 - [AutoLand] V-Speeds: Endanflug 65 kt (VREF 55-65), Klappenfreigabe 85 kt, Stufe 1: VFE-10% 76 kt, Stufe 2: VFE-10% 76 kt, Stufe 3: VFE-10% 76 kt, Grenze Sollgeschwindigkeit 111 kt, Klappengrenzen nur Hinweis
+7728	[Debug] 2026-11-30 19:43:31 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+7728	[Debug] 2026-11-30 19:43:31 - [Autopilot] HDG Kurs Regelung:True
+7728	[Debug] 2026-11-30 19:43:31 - [AutoLand] Ausrichten: IAS=74.63kt; AutoThrottle AN; ALT-Soll=1663ft indicated, 1500ft �ber Bahn; Radius=1852m; Kurve=Direct; L�nge=7457.4m
+19272	[19-43-32][streamline][warn][tid:19276][41043s:950ms:514us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[19-43-33][streamline][info][tid:19276][41044s:417ms:404us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+7728	[Debug] 2026-11-30 19:45:55 - [Autopilot] HDG Kurs Regelung:False
+7728	[Debug] 2026-11-30 19:45:55 - [Autopilot] ATT:False
+7728	[Debug] 2026-11-30 19:47:37 - [AutoLand] P2 passiert: HDG-wahr=272.62deg; HDG-mag=268.67deg; Track-wahr=272.53deg; ALT=1367.1ft; ALT-MSL=1362.1ft; IAS=81.87kt; Horizontal=-4.072m; Planmarker-MSL(nur Referenz)=1362.9ft; Bahnkurs=272.583deg wahr;  ALT-Soll=1673ft; AP=False; HDG=False; LVL=False; ALT=False; ATT=False; AT=True. VS-Ist=-5.00ft/s; Pitch-Ist(Nose-up)=-0.67deg; Elevator-Ist=0.0347; Schub1-Ist=51.53%; Simzeit=63931642576.715s; VS-Soll=-4.90ft/s; Pitch-Soll(Nose-up)=-0.62deg; Pitchrate=-0.04deg/s; Elevator-Befehl=0.0337; IAS-Soll=85.00kt; Schub-Befehl=[51.53]%;
+7728	[Debug] 2026-11-30 19:49:58 - [AutoLand] Fahrwerk bei P3 ausgefahren
+7728	[Debug] 2026-11-30 19:51:20 - [AutoLand] Erster gemeldeter Bodenkontakt: letzter g�ltiger Luft-Frame Simzeit=63931642799.888s; Abstand-zum-Bodenframe=0.020s; VS-Luft=-149.4ft/min (positiv=Steigen); IAS-Luft=56.01kt; AGL-Luft=3.44ft; Pitch-Luft(Nose-up)=0.31deg
+7728	[Debug] 2026-11-30 19:51:20 - [Autopilot] ALT H�hen-Regelung:False
+7728	[Debug] 2026-11-30 19:51:20 - [AutoLand] Bodenkontakt best�tigt; AP AUS, maximale Bremsen
+7728	[Debug] 2026-11-30 19:51:36 - [Autopilot] HDG Kurs Regelung:False
+7728	[Debug] 2026-11-30 19:51:36 - [Autopilot] ATT:False
+19320	[1130/200608.179:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)
+21740	Conversations Verbose: 0 :
+21740	Evaluated 'origin' remote for instructions. RemoteName='origin', RemoteKind='GitHub', GetGitHubOwnerResolved=True.
+19272	[20-06-25][streamline][info][tid:19276][42416s:460ms:592us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from disabled to enabled (mode=sl::DLSSGMode::eAuto, numFramesToGenerate=1, SyncInterval=0)
+19272	[20-06-25][streamline][info][tid:8976][42416s:461ms:950us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 1 to 2.
+19272	[20-06-25][streamline][info][tid:19276][42416s:480ms:154us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 0, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[20-06-26][streamline][info][tid:19276][42417s:416ms:764us]vsyncState.cpp:108[setAutoModeActive] RSYNC: Auto/Dynamic modes inactive - VSync/RSync allowed
+19272	[20-06-26][streamline][info][tid:19276][42417s:416ms:844us]dlfgPresent.cpp:1220[presentCommon] DLSS-G interpolation state changed from enabled to disabled (mode=sl::DLSSGMode::eOff, numFramesToGenerate=0, SyncInterval=0)
+19272	[20-06-26][streamline][info][tid:19276][42417s:417ms:144us]swapChainData.cpp:514[throttleFlipQueue] SetMaximumFrameLatency changed from 2 to 1.
+19272	[20-06-30][streamline][info][tid:19276][42421s:012ms:189us]commonEntry.cpp:1368[ngxLog] [Unknown(32765)] [2026-11-30 20:06:30] [NVSDK_NGX_CreateFeature_Validate:762] app id is 138810678
+19272	[20-06-30][streamline][info][tid:19276][42421s:012ms:424us]commonEntry.cpp:1368[ngxLog] [FrameGeneration] [2026-11-30 20:06:30] [tid:19276][NGXCubinD3D12::Init:133] Enabling texmode_raw
+19272	[20-06-30][streamline][info][tid:19276][42421s:012ms:471us]commonEntry.cpp:1368[ngxLog] [FrameGeneration] [2026-11-30 20:06:30] [tid:19276][NGXCubinKernelMap::InitCubins:42] Loading NGXCubin kernels
+19272	[20-06-30][streamline][info][tid:19276][42421s:012ms:839us]commonEntry.cpp:1368[ngxLog] [FrameGeneration] [2026-11-30 20:06:30] [tid:19276][NGXCubinGeneric::SetGPUArch:400] SetGPUArch:: Gpu count = 1, luid: 0x13bb4
+19272	[20-06-30][streamline][info][tid:19276][42421s:013ms:742us]commonEntry.cpp:1368[ngxLog] [FrameGeneration] [2026-11-30 20:06:30] [tid:19276][NGXCubinGeneric::SetGPUArch:460] m_gpuArch = 0x1b0
+19272	[20-06-30][streamline][info][tid:19276][42421s:137ms:711us]commonEntry.cpp:1368[ngxLog] [FrameGeneration] [2026-11-30 20:06:30] [tid:19276][NGXCubinGeneric::genericPostInit:164] Fast UAV clear: supported
+19272	[20-06-30][streamline][info][tid:19276][42421s:138ms:285us]commonEntry.cpp:1368[ngxLog] [FrameGeneration] [2026-11-30 20:06:30] [tid:19276][EndpointConfiguration::ParseNGXParametersCreateTime:50] NVSDK_NGX_DLSSG_Parameter_UserInterfaceRecompositionEnabled: (false)
+19272	[20-06-30][streamline][info][tid:19276][42421s:204ms:277us]vsyncState.cpp:104[setAutoModeActive] RSYNC: DLSSGMode::eAuto or eDynamic active - VSync/RSync disabled
+19272	[20-06-30][streamline][warn][tid:19276][42421s:204ms:348us]dlfgPresent.cpp:1323[presentCommon] Frame rate over 100.00ms, reseting frame timer
+19272	Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+19272	Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+19272	[20-06-41][streamline][warn][tid:19276][42432s:085ms:049us]commonEntry.cpp:495[getTag] Tags are valid only until Present(). Invalidating the hanging tag 0 for viewport 0 (created at frame: 2454622, current frame: 2454624)
+19272	[20-06-41][streamline][warn][tid:19276][42432s:085ms:117us]commonEntry.cpp:495[getTag] Tags are valid only until Present(). Invalidating the hanging tag 1 for viewport 0 (created at frame: 2454622, current frame: 2454624)
+19272	[20-06-41][streamline][warn][tid:19276][42432s:085ms:219us]commonEntry.cpp:495[getTag] Tags are valid only until Present(). Invalidating the hanging tag 2 for viewport 0 (created at frame: 2454622, current frame: 2454624)
+19272	[20-06-50][streamline][info][tid:19276][42441s:430ms:388us]pluginManager.cpp:1181[unloadPlugins] Unloading all plugins ...
+19272	[20-06-50][streamline][info][tid:19276][42441s:430ms:457us]plugin.cpp:344[onShutdown] Shutting down plugin sl.dlss_g
+19272	[20-06-50][streamline][info][tid:19276][42441s:431ms:464us]rsync.cpp:808[shutdown] RSYNC: Shutting down.
+19272	[20-06-50][streamline][info][tid:19276][42441s:431ms:493us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[20-06-50][streamline][info][tid:19276][42441s:479ms:599us]plugin.cpp:344[onShutdown] Shutting down plugin sl.reflex
+19272	[20-06-50][streamline][info][tid:19276][42441s:480ms:251us]plugin.cpp:344[onShutdown] Shutting down plugin sl.dlss
+19272	[20-06-50][streamline][info][tid:19276][42441s:482ms:092us]plugin.cpp:344[onShutdown] Shutting down plugin sl.pcl
+19272	[20-06-50][streamline][info][tid:19276][42441s:482ms:716us]commonEntry.cpp:1872[slOnPluginShutdown] Shutting down NGX
+19272	[20-06-50][streamline][info][tid:19276][42441s:676ms:525us]plugin.cpp:344[onShutdown] Shutting down plugin sl.common
+19272	[20-06-50][streamline][info][tid:19276][42441s:682ms:888us]generic.cpp:360[shutdown] Delayed destroy resource list count 0
+19272	Runtime Service struct SErrorImpl Destroyed
+19272	Runtime Service struct SAsyncImpl Destroyed
+19272	Runtime Service struct SGameImpl Destroyed
+19272	Runtime Service struct SGameSaveImpl Destroyed
+19272	Runtime Service struct SUsersImpl Destroyed
+19272	Runtime Service struct SUserDeviceAssociationsImpl Destroyed
+19272	Runtime Service struct SPackageImpl Destroyed
+19272	Runtime Service struct SMultiplayerNetworkingImpl Destroyed
+19272	Runtime Service struct SAnalyticsInfoImpl Destroyed
+19272	Runtime Service struct SStoreImpl Destroyed
+19272	Runtime Service struct SSystemImpl Destroyed
+19272	Runtime Service struct SFeatureImpl Destroyed
+19272	Runtime Service struct SGameProtocolImpl Destroyed
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.foldingRange"},"Measurements":{"duration":18},"EventName":"language_server/server_side_request"}
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.documentSymbol"},"Measurements":{"duration":0},"EventName":"language_server/server_side_request"}
+14500	{"Properties":{"lsVersion":"2026.4.1","DiagnosticsSeen":"Diagnostic.unaccessedSymbol:1"},"Measurements":{"peakRssMB":181.546875,"rssMB":181.546875,"heapTotalMB":85.640625,"heapUsedMB":75.87618255615234,"externalMB":2.775332450866699,"elapsedMs":154,"numFilesInProgram":7,"fatalErrorOccurred":0,"isFirstRun":0,"editablePthCount":0,"computedPthCount":0,"indexInitialTotalMs":3688,"indexInitialFileCount":106,"indexFollowUpCount":0,"indexFollowUpTotalMs":0,"indexFollowUpFileCount":0},"EventName":"language_server/analysis_complete"}
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.semanticTokens.range"},"Measurements":{"duration":5},"EventName":"language_server/server_side_request"}
+14500	{"Properties":{"lsVersion":"2026.4.1","method":"textDocument.documentHighlight"},"Measurements":{"duration":1},"EventName":"language_server/server_side_request"}
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToSecuredCredentialsCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToEventHubsKafkaCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.Assessment.OpenAssessmentReportCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToConfluentKafkaCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateLocalFileToStorageBlobCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToCommunicationEmailCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToMicrosoftEntraIDCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToPostgreSqlCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.Support.DocumentationCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToOpenTelemetryCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.InProcContainer.GetAppCatInitializeStatusCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToSecuredCertificateCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateLocalFileToStorageMountCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.ConfigureMcpServerCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.Assessment.RunAssessmentCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToStorageBlobCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToConsoleLoggingCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.Support.ReportIssueCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToSqlDatabaseCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToAzureRedisCacheCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+14500	RemoteCommandsLog Information: 0 :
+14500	Microsoft.VisualStudio.AppModernization.Extension.Commands.MigrationPlans.MigrateToServiceBusCommand - Property 'IsEnabled' context rule changed state. IsActive: 'False'
+21740	Conversations Information: 0 :
+21740	Active solution path changed to
+21740	Conversations Information: 0 :
+21740	Workspace path is null. Custom instructions will be loaded on the next query if exists.
+21740	Conversations Verbose: 0 :
+21740	WindowsMcpRegistryEnabled: 'True'.
+21740	Conversations Verbose: 0 :
+21740	Registry key 'SOFTWARE\Microsoft\Windows\CurrentVersion\Mcp' found: True
+21740	Conversations Verbose: 0 :
+21740	WindowsMcpServers command to execute to get MCP servers: odr.exe
+21740	Conversations Verbose: 0 :
+21740	Executing command to get manifest data: 'odr.exe list'
+21740	Conversations Information: 0 :
+21740	Registry is disable due to command failing to run: System.ComponentModel.Win32Exception (2): An error occurred trying to start process 'odr.exe' with working directory 'C:\Program Files\Microsoft Visual Studio\18\Community\Common7\ServiceHub\Hosts\ServiceHub.Host.Extensibility.amd64\net10.0-windows10.0.19041.0'. Das System kann die angegebene Datei nicht finden.
+   at System.Diagnostics.Process.StartWithCreateProcess(ProcessStartInfo startInfo)
+   at Microsoft.VisualStudio.Conversations.Service.Mcp.WindowsMcpServerCli.ExecuteProcessAsync(String commandToExecute, CancellationToken cancellationToken)
+   at Microsoft.VisualStudio.Conversations.Service.Mcp.WindowsMcpServerCli.ExecuteCommandForManifestDataAsync(TraceSource traceSource, CancellationToken cancellationToken)
+21740	Conversations Verbose: 0 :
+21740	WindowsManifestProvider MCP feature is disabled.
+21740	Conversations Verbose: 0 :
+21740	Found 0 servers in manifest data.
+21740	Conversations Verbose: 0 :
+21740	No WindowsManifestProvider Registry MCP configuration found.
+21740	Conversations Verbose: 0 :
+21740	WindowsManifestProvider source is available 'False'
+14500	JsonRpc Information: 13 :
+14500	Connection closing (RemotePartyTerminated: Das Ende des Datenstroms wurde erreicht.).
+14500	RemoteCommandsLog Information: 0 :
+14500	Setting visibility state of container 'Microsoft.VisualStudio.AppModernization.Extension.Menus.InProcContainerMenu.MenuConfig' to 'false' because it has no visible children.
+14500	RemoteCommandsLog Information: 0 :
+14500	Setting visibility state of container 'Microsoft.VisualStudio.AppModernization.Extension.Menus.MigrationTasksMenu.MenuConfig' to 'false' because it has no visible children.
+14500	RemoteServiceBroker Error: 1 :
+14500	Remote connection lost. Unable to complete request for service.
+14500	RemoteServiceBroker Error: 1 :
+14500	Remote connection lost. Unable to complete request for service.
+14500	RemoteServiceBroker Error: 1 :
+14500	Remote connection lost. Unable to complete request for service.
+14500	RemoteServiceBroker Error: 1 :
+14500	Remote connection lost. Unable to complete request for service.
+14500	RemoteServiceBroker Error: 1 :
+14500	Remote connection lost. Unable to complete request for service.
+14500	RemoteServiceBroker Error: 1 :
+14500	Remote connection lost. Unable to complete request for service.
+14500	JsonRpc Information: 13 :
+14500	Connection closing (RemotePartyTerminated: Das Ende des Datenstroms wurde erreicht.).
+33092	RecursiveDirectoryCreate( C:\Users\manfr\AppData\Local\StockAppDate\WebView2\EBWebView directory exists )
+32988	RecursiveDirectoryCreate( C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView directory exists )
+24160	[1130/200800.649:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)
+36720	[1130/200827.428:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+24160	[1130/200830.672:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+37168	Memory Leak Tracking is disabled for this process name
+26940	VCLFixPack patch installed: PageControlPaintingFix
+26940	VCLFixPack patch installed: GridFlickerFix
+24540	Memory Leak Tracking is disabled for this process name
+35480	Memory Leak Tracking is disabled for this process name
+35480	Populating EnterprisePolicy AllowList
+35480	SKU MDM licensing allow list string from SLAPI:
+35480	AboveLock|Accounts|ActiveXControls|ADMXIngest|AllowMessageSync|AppDeviceInventory|AppHVSI|ApplicationDefaults|AllowAllTrustedApps|AllowAppStoreAutoUpdate|AllowAutomaticAppArchiving|AllowDeveloperUnlock|AllowGameDVR|AllowSharedUserAppData|ApplicationRestrictions|Audit|ConfigureChatIcon|LaunchAppAfterLogOn|MSIAllowUserControlOverInstall|MSIAlwaysInstallWithElevatedPrivileges|RestrictAppDataToSystemVolume|RestrictAppToSystemVolume|AppRuntime|AttachmentManager|Authentication|Autoplay|BitLocker|BITS|Bluetooth|Browser|Camera|Cellular|CloudDesktop|Connectivity|ControlPolicyConflict|CredentialProviders|CredentialsDelegation|CredentialsUI|Cryptography|DataProtection|DataUsage|Defender|DeliveryOptimization|Desktop|DesktopAppInstaller|ConfigureSystemGuardLaunch|EnableVirtualizationBasedSecurity|DeviceHealthMonitoring|DeviceInstallation|DeviceLock|Display|DmaGuard|ErrorReporting|Eap|Education|EnterpriseCloudPrint|EventLogService|AllowClipboardHistory|AllowCopyPaste|AllowCortana|AllowDeviceDiscovery|AllowManualMDMUnenrollment|AllowSaveAsOfOfficeFiles|AllowScreenCapture|AllowSharingOfOfficeFiles|AllowSIMErrorDialogPromptWhenNoSIM|AllowSyncMySettings|AllowTailoredExperiencesWithDiagnosticData|AllowTaskSwitcher|AllowThirdPartySuggestionsInWindowsSpotlight|AllowVoiceRecording|DoNotShowFeedbackNotifications|DoNotSyncBrowserSettings|AllowFindMyDevice|ExploitGuard|FederatedAuthentication|Feeds|FileExplorer|FileSystem|Games|Handwriting|HumanPresence|InternetExplorer|Kerberos|KioskBrowser|Knobs|LanmanServer|LanmanWorkstation|Licensing|LocalPoliciesSecurityOptions|LocalSecurityAuthority|LocalUsersAndGroups|Lockdown|Maps|MemoryDump|MSSecurityGuide|MSSLegacy|Multitasking|NetworkIsolation|NetworkListManager|NewsAndInterests|Notifications|OneDrive|OOBE|Power|Printers|Privacy|RemoteAssistance|RemoteDesktopServices|RemoteDesktop|RemoteManagement|RemoteProcedureCall|RemoteShell|RestrictedGroups|Search|SecureBoot|Security|Settings|SettingsSync|SmartScreen|Speech|Start|Storage|Sudo|System|SystemServices|TaskManager|TaskScheduler|TenantRestrictions|TextInput|TimeLanguageSettings|Troubleshooting|Update|UserRights|VirtualizationBasedTechnology|WebThreatDefense|WiFi|WindowsLogon|WirelessDisplay|Location|TurnOffWindowsCopilot|DisableAIDataAnalysis|SetCopilotHardwareKey|AllowRecallEnablement|DisableClickToDo|DisableImageCreator|DisableCocreator|DisableGenerativeFill|WindowsAutopilot|WindowsConnectionManager|WindowsDefenderSecurityCenter|WindowsInkWorkspace|WindowsPowerShell|WindowsSandbox|WiredNetwork|ADMX_
+35480	
+35480	All policies are allowed
+35480	Populating UpdatePolicy AllowList
+35480	SKU MDM licensing allow list string from SLAPI:
+35480	AboveLock|Accounts|ActiveXControls|ADMXIngest|AllowMessageSync|AppDeviceInventory|AppHVSI|ApplicationDefaults|AllowAllTrustedApps|AllowAppStoreAutoUpdate|AllowAutomaticAppArchiving|AllowDeveloperUnlock|AllowGameDVR|AllowSharedUserAppData|ApplicationRestrictions|Audit|ConfigureChatIcon|LaunchAppAfterLogOn|MSIAllowUserControlOverInstall|MSIAlwaysInstallWithElevatedPrivileges|RestrictAppDataToSystemVolume|RestrictAppToSystemVolume|AppRuntime|AttachmentManager|Authentication|Autoplay|BitLocker|BITS|Bluetooth|Browser|Camera|Cellular|CloudDesktop|Connectivity|ControlPolicyConflict|CredentialProviders|CredentialsDelegation|CredentialsUI|Cryptography|DataProtection|DataUsage|Defender|DeliveryOptimization|Desktop|DesktopAppInstaller|ConfigureSystemGuardLaunch|EnableVirtualizationBasedSecurity|DeviceHealthMonitoring|DeviceInstallation|DeviceLock|Display|DmaGuard|ErrorReporting|Eap|Education|EnterpriseCloudPrint|EventLogService|AllowClipboardHistory|AllowCopyPaste|AllowCortana|AllowDeviceDiscovery|AllowManualMDMUnenrollment|AllowSaveAsOfOfficeFiles|AllowScreenCapture|AllowSharingOfOfficeFiles|AllowSIMErrorDialogPromptWhenNoSIM|AllowSyncMySettings|AllowTailoredExperiencesWithDiagnosticData|AllowTaskSwitcher|AllowThirdPartySuggestionsInWindowsSpotlight|AllowVoiceRecording|DoNotShowFeedbackNotifications|DoNotSyncBrowserSettings|AllowFindMyDevice|ExploitGuard|FederatedAuthentication|Feeds|FileExplorer|FileSystem|Games|Handwriting|HumanPresence|InternetExplorer|Kerberos|KioskBrowser|Knobs|LanmanServer|LanmanWorkstation|Licensing|LocalPoliciesSecurityOptions|LocalSecurityAuthority|LocalUsersAndGroups|Lockdown|Maps|MemoryDump|MSSecurityGuide|MSSLegacy|Multitasking|NetworkIsolation|NetworkListManager|NewsAndInterests|Notifications|OneDrive|OOBE|Power|Printers|Privacy|RemoteAssistance|RemoteDesktopServices|RemoteDesktop|RemoteManagement|RemoteProcedureCall|RemoteShell|RestrictedGroups|Search|SecureBoot|Security|Settings|SettingsSync|SmartScreen|Speech|Start|Storage|Sudo|System|SystemServices|TaskManager|TaskScheduler|TenantRestrictions|TextInput|TimeLanguageSettings|Troubleshooting|Update|UserRights|VirtualizationBasedTechnology|WebThreatDefense|WiFi|WindowsLogon|WirelessDisplay|Location|TurnOffWindowsCopilot|DisableAIDataAnalysis|SetCopilotHardwareKey|AllowRecallEnablement|DisableClickToDo|DisableImageCreator|DisableCocreator|DisableGenerativeFill|WindowsAutopilot|WindowsConnectionManager|WindowsDefenderSecurityCenter|WindowsInkWorkspace|WindowsPowerShell|WindowsSandbox|WiredNetwork|ADMX_
+35480	
+35480	All policies are allowed
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+35480	[react-native-xaml] Unhandled call to RemoveAllChildren with parent:
+35480	Windows.UI.Xaml.Controls.ProgressRing
+35480	
+26940	Cannot apply Classes.FreeObjectInstance memory leak-fix
+23768	Memory Leak Tracking is disabled for this process name

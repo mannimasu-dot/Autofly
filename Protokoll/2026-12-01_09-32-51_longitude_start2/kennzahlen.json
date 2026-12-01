@@ -1,0 +1,12 @@
+{
+ "stamp": "2026-12-01_09-32-51",
+ "flugzeug": "Asobo Cessna Citation Longitude Passengers",
+ "ab": "Start",
+ "status": "abgebrochen: AutoFly beendet (Phase Start bis 1500 ft)",
+ "kennzahlen": {
+  "start.dauer": 168.41,
+  "start.rollbeginn": 12.06,
+  "start.eingeschwungen": 0,
+  "start.eingeschwungen.ok": 0
+ }
+}

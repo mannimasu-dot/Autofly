@@ -1,0 +1,39 @@
+8920	[Debug] 2026-12-01 09:47:38 - AutoFly startet �
+8920	[Debug] 2026-12-01 09:47:38 - MSFS-Verbindung wird hergestellt �
+8920	[Debug] 2026-12-01 09:47:38 - MSFS-Verbindung: Warte auf Verbindung �
+8920	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+33624	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+8920	[Debug] 2026-12-01 09:47:38 - Verbunden mit MSFS 2024
+8920	[Debug] 2026-12-01 09:47:38 - Alle SimVar-Variablen angemeldet
+8920	[Debug] 2026-12-01 09:47:38 - [Autopilot] alle Events angemeldet
+8920	[Debug] 2026-12-01 09:47:38 - Autopilot initialisiert
+8920	[Debug] 2026-12-01 09:47:38 - [Profil] Asobo Cessna Citation Longitude Passengers: Cessna Citation Longitude, Schub per Event=True
+8920	[Debug] 2026-12-01 09:47:38 - [Profil] V-Speeds: Cessna Citation Longitude: VNO=310 VNE=325 VFE=250/180 VLOein=230 VLOaus=230
+8920	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+18464	[09-47-39][streamline][info][tid:18468][5842s:576ms:173us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[09-47-39][streamline][warn][tid:18468][5842s:576ms:329us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[09-47-39][streamline][info][tid:18468][5842s:596ms:456us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[09-47-39][streamline][info][tid:18468][5842s:596ms:569us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[09-47-39][streamline][info][tid:18468][5843s:215ms:366us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+32844	[1201/094808.970:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+8920	[Debug] 2026-12-01 09:48:11 - [Autostart] Auto-Start Click
+8920	[Debug] 2026-12-01 09:48:11 - [Autopilot] ALT H�hen-Regelung:False
+8920	[Debug] 2026-12-01 09:48:11 - [Autopilot] HDG Kurs Regelung:False
+8920	[Debug] 2026-12-01 09:48:11 - [Autopilot] Lokal Autopilot:False
+8920	[Debug] 2026-12-01 09:48:11 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+8920	[Debug] 2026-12-01 08:48:11 - [Autostart] Sperren aufgehoben
+8920	[Debug] 2026-12-01 09:48:11 - [AirportFacilities] Complete: ETNT, runways=1
+8920	[Debug] 2026-12-01 08:48:11 - [Autostart] Aktuelle Telemetrie: erf�llt;
+8920	[Debug] 2026-12-01 08:48:11 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+8920	[Debug] 2026-12-01 08:48:11 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+8920	[Debug] 2026-12-01 08:48:11 - [Autostart] FLAPS_1 angefordert
+8920	[Debug] 2026-12-01 08:48:11 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+18464	[09-48-23][streamline][warn][tid:18468][5886s:631ms:149us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[09-48-23][streamline][info][tid:18468][5886s:651ms:008us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[09-48-24][streamline][info][tid:18468][5887s:274ms:911us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+8920	[Debug] 2026-12-01 08:48:58 - [Autostart] GEAR_UP angefordert
+8920	[Debug] 2026-12-01 09:49:02 - [Autopilot] LVL:True
+8920	[Debug] 2026-12-01 09:49:02 - [Autopilot] Lokal Autopilot:True
+8920	[Debug] 2026-12-01 09:49:02 - [Autopilot] ALT H�hen-Regelung:True
+8920	[Debug] 2026-12-01 08:49:05 - [Autostart] FLAPS_UP angefordert
+8920	[Debug] 2026-12-01 08:49:22 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.

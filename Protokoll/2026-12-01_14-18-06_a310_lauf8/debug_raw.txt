@@ -1,0 +1,42 @@
+20344	[Debug] 2026-12-01 14:18:24 - AutoFly startet �
+20344	[Debug] 2026-12-01 14:18:24 - MSFS-Verbindung wird hergestellt �
+20344	[Debug] 2026-12-01 14:18:24 - MSFS-Verbindung: Warte auf Verbindung �
+20344	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+20344	[Debug] 2026-12-01 14:18:24 - Verbunden mit MSFS 2024
+20344	[Debug] 2026-12-01 14:18:24 - Alle SimVar-Variablen angemeldet
+20344	[Debug] 2026-12-01 14:18:24 - [Autopilot] alle Events angemeldet
+20344	[Debug] 2026-12-01 14:18:24 - Autopilot initialisiert
+26612	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+20344	[Debug] 2026-12-01 14:18:24 - [Profil] A310: Airbus A310, Schub per Event=True
+20344	[Debug] 2026-12-01 14:18:24 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+20344	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+40384	[14-18-26][streamline][info][tid:20000][2167s:981ms:244us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+40384	[14-18-26][streamline][warn][tid:20000][2167s:981ms:429us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+40384	[14-18-26][streamline][info][tid:20000][2168s:004ms:962us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+40384	[14-18-26][streamline][info][tid:20000][2168s:005ms:041us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+40384	[14-18-27][streamline][info][tid:20000][2168s:608ms:120us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+23348	[1201/141854.481:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+20344	[Debug] 2026-12-01 14:18:58 - [Autostart] Pr�fe Bereitschaft
+20344	[Debug] 2026-12-01 14:18:58 - [Autopilot] ATT:False
+20344	[Debug] 2026-12-01 14:18:58 - [Autopilot] LVL:False
+20344	[Debug] 2026-12-01 14:18:58 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+20344	[Debug] 2026-12-01 14:18:58 - [AirportFacilities] Flugh�fen werden abgerufen �
+20344	[Debug] 2026-12-01 14:18:58 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+20344	[Debug] 2026-12-01 13:18:58 - [Autostart] Flugzeug am Boden: erf�llt;
+20344	[Debug] 2026-12-01 13:18:58 - [Autostart] Laufende Triebwerke: erf�llt;
+20344	[Debug] 2026-12-01 13:18:58 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+20344	[Debug] 2026-12-01 14:18:58 - [Autostart] Startfreigabe liegt vor
+20344	[Debug] 2026-12-01 14:18:58 - [Autostart] Startablauf beginnt
+20344	[Debug] 2026-12-01 13:18:58 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+40384	[14-19-06][streamline][warn][tid:20000][2207s:522ms:970us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+40384	[14-19-06][streamline][info][tid:20000][2207s:543ms:616us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+20344	[Debug] 2026-12-01 13:19:39 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+20344	[Debug] 2026-12-01 14:19:54 - [Autopilot] LVL:True
+20344	[Debug] 2026-12-01 14:19:54 - [Autopilot] Lokal Autopilot:True
+20344	[Debug] 2026-12-01 14:19:54 - [Autopilot] ALT H�hen-Regelung:True
+20344	[Debug] 2026-12-01 14:19:55 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert
+20344	[Debug] 2026-12-01 13:20:01 - [Autostart] FLAPS_UP angefordert
+20344	[Debug] 2026-12-01 14:20:14 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=False Instrumente=True
+11864	qt.qpa.mime   2026.12.01 14:20:18.813 13740 W (:0)                                                                       : Retrying to obtain clipboard.
+11864	qt.qpa.mime   2026.12.01 14:21:51.523 13740 W (:0)                                                                       : Retrying to obtain clipboard.
+28356	Memory Leak Tracking is disabled for this process name

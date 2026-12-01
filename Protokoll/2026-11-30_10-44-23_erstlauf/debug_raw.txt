@@ -1,0 +1,51 @@
+26348	[Debug] 2026-11-30 10:44:38 - AutoFly startet �
+26348	[Debug] 2026-11-30 10:44:38 - MSFS-Verbindung wird hergestellt �
+26348	[Debug] 2026-11-30 10:44:38 - MSFS-Verbindung: Warte auf Verbindung �
+26348	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+5176	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+26348	[Debug] 2026-11-30 10:44:39 - Verbunden mit MSFS 2024
+26348	[Debug] 2026-11-30 10:44:39 - Alle SimVar-Variablen angemeldet
+26348	[Debug] 2026-11-30 10:44:39 - [Autopilot] alle Events angemeldet
+26348	[Debug] 2026-11-30 10:44:39 - Autopilot initialisiert
+26348	[Debug] 2026-11-30 10:44:39 - [Profil] Microsoft Vision Jet Executive Seating: Cirrus Vision Jet, Schub per Event=True
+26348	[Debug] 2026-11-30 10:44:39 - [Profil] V-Speeds: Cirrus SF50 Vision Jet: VR=90 VX=91 VY=160 VFE=190/150 VS1=86 VS0=67 VBG=105 VA=150 VNO=0 VNE=250 VLOein=150 VLOaus=210 VREF=80-85
+26348	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[10-44-39][streamline][info][tid:19276][8710s:418ms:633us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[10-44-39][streamline][warn][tid:19276][8710s:418ms:780us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[10-44-39][streamline][info][tid:19276][8710s:436ms:877us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[10-44-39][streamline][info][tid:19276][8710s:436ms:966us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[10-44-40][streamline][info][tid:19276][8710s:967ms:758us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+26348	[Debug] 2026-11-30 10:45:11 - [Autostart] Auto-Start Click
+26348	[Debug] 2026-11-30 10:45:11 - [Autostart] Pr�fe Bereitschaft
+26348	[Debug] 2026-11-30 10:45:11 - [Autopilot] ATT:False
+26348	[Debug] 2026-11-30 10:45:11 - [Autopilot] LVL:False
+26348	[Debug] 2026-11-30 10:45:11 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+26348	[Debug] 2026-11-30 10:45:11 - [AirportFacilities] Flugh�fen werden abgerufen �
+26348	[Debug] 2026-11-30 10:45:11 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+26348	[Debug] 2026-11-30 09:45:11 - [Autostart] Flugzeug am Boden: erf�llt;
+26348	[Debug] 2026-11-30 09:45:11 - [Autostart] Laufende Triebwerke: erf�llt;
+26348	[Debug] 2026-11-30 09:45:11 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+26348	[Debug] 2026-11-30 10:45:11 - [Autostart] Startfreigabe liegt vor
+26348	[Debug] 2026-11-30 10:45:11 - [Autostart] Startablauf beginnt
+19272	[10-45-23][streamline][info][tid:19276][8754s:879ms:799us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[10-45-23][streamline][info][tid:19276][8754s:898ms:002us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+19272	Error [GENERAL |  | OpenXR-Loader] : ReadRuntimeDataFilesInRegistry - registry runtime path does not exist C:\Program Files\Pimax\Runtime\PiOpenXR_64.json
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+26348	[Debug] 2026-11-30 10:45:57 - [Autopilot] LVL:True
+26348	[Debug] 2026-11-30 10:45:57 - [Autopilot] Lokal Autopilot:True
+26348	[Debug] 2026-11-30 10:45:57 - [Autopilot] ALT H�hen-Regelung:True
+26348	[Debug] 2026-11-30 09:46:01 - [Autostart] FLAPS_UP angefordert
+26348	[Debug] 2026-11-30 09:46:17 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.
+20396	qt.qpa.mime   2026.11.30 10:48:00.468 15444 W (:0)                                                                       : Retrying to obtain clipboard.
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+19272	Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+26348	[Debug] 2026-11-30 11:10:27 - [Autopilot] LVL:True
+26348	[Debug] 2026-11-30 11:10:27 - [Autopilot] ALT H�hen-Regelung:True

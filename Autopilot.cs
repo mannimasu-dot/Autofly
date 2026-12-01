@@ -11,6 +11,7 @@ namespace AutoFly
         {
             AUTOPILOT_OFF = 1,
             AILERON_SET = 2,
+            AXIS_ELEV_TRIM_SET = 3,
         }
         private enum DummyGroup : uint { Group0 = 0 }
         private enum WriteDefinitionId : uint { RollTrim = 10000, PitchTrim = 10001 }
@@ -28,6 +29,7 @@ namespace AutoFly
         private double? previousVerticalSpeed;
         private long lastControlSampleTimestamp;
         private double? previousIndicatedAirspeed;
+        private double? previousTrimFeedforwardSpeed;
         private bool autoThrottleEnabled;
         private readonly HeadingTurnController headingController = new();
         private bool headingAxisOwned;
@@ -46,6 +48,56 @@ namespace AutoFly
         private bool LVLControlEnabled = false;
         // ------------------------ Felder für Höhen Trim-Regelung ------------------------
         public int localTargetAltDeg = 0;
+
+        // Fester Schub bei großen Höhenänderungen (AircraftProfile.AutoThrottleFixed*): Zustand der laufenden Höhenänderung.
+        private int? thrustManeuverTarget;
+        private double thrustManeuverStartError;
+        private bool thrustManeuverFixed;
+        private long thrustManeuverTicks;
+        // Glatte Schubregelung (AircraftProfile.AutoThrottleIntegralGain): gefilterte IAS und zuletzt vorgegebener Schub je Motor.
+        private double filteredSpeed;
+        private bool filteredSpeedValid;
+        private readonly double?[] thrustCommand = new double?[4];
+        // Schubbasis (Schub bei VS 0) und gefilterte VS der glatten Schubregelung.
+        private double smoothBase;
+        private bool smoothBaseValid;
+        private double filteredVerticalSpeed;
+        private bool filteredVerticalSpeedValid;
+        private const double VerticalSpeedFilterSeconds = 6.0;
+
+        // Liefert den festen Schub in Prozent, solange noch mehr als der Reglerbruchteil der Strecke zur Sollhöhe fehlt; sonst null.
+        private double? FixedManeuverThrustPercent(double altitude, double speed, double targetSpeed)
+        {
+            AircraftProfile profile = AircraftProfile.Active;
+            if (!ALTControlEnabled || profile.AutoThrottleFixedClimbPercent <= 0.0 || profile.AutoThrottleFixedDescentPercent <= 0.0)
+            {
+                thrustManeuverTarget = null;
+                thrustManeuverFixed = false;
+                return null;
+            }
+            if (thrustManeuverTarget != localTargetAltDeg)
+            {
+                thrustManeuverTarget = localTargetAltDeg;
+                thrustManeuverStartError = localTargetAltDeg - altitude;
+                thrustManeuverFixed = Math.Abs(thrustManeuverStartError) >= profile.AutoThrottleFixedMinimumFeet;
+            }
+            if (!thrustManeuverFixed)
+                return null;
+            double error = localTargetAltDeg - altitude;
+            if (Math.Sign(error) != Math.Sign(thrustManeuverStartError) ||
+                Math.Abs(error) <= profile.AutoThrottleFixedRegulateFraction * Math.Abs(thrustManeuverStartError) ||
+                (profile.AutoThrottleFixedSpeedExitKnots > 0.0 && speed - targetSpeed > profile.AutoThrottleFixedSpeedExitKnots))
+            {
+                // Einmal beendet, bleibt die Regelung bis zur nächsten Sollhöhenänderung aktiv.
+                thrustManeuverFixed = false;
+                return null;
+            }
+            return error > 0.0 ? profile.AutoThrottleFixedClimbPercent : profile.AutoThrottleFixedDescentPercent;
+        }
+        // Aktuelle Sollhöhe in Fuß, solange die lokale Höhenregelung eingeschaltet ist (sonst null).
+        public double? ActiveTargetAltitudeFeet => ALTControlEnabled ? localTargetAltDeg : null;
+        // Aktueller Sollkurs (magnetisch) bei eingeschalteter Kursregelung (sonst null).
+        public int? ActiveTargetHeadingDegrees => HDGControlEnabled ? LocalTargetHdgDeg : null;
 
         // ------------------------ Felder für Kursregelung ------------------------
         public int LocalTargetHdgDeg = 0;
@@ -70,6 +122,7 @@ namespace AutoFly
                     simconnect.MapClientEventToSimEvent(EVENT_IDS.AUTOPILOT_OFF, "AUTOPILOT_OFF");
                     //************** Autopilot hier ***********************************
                     simconnect.MapClientEventToSimEvent(EVENT_IDS.AILERON_SET, "AILERON_SET");
+                    simconnect.MapClientEventToSimEvent(EVENT_IDS.AXIS_ELEV_TRIM_SET, "AXIS_ELEV_TRIM_SET");
 
                     simconnect.AddToDataDefinition(WriteDefinitionId.RollTrim, "AILERON TRIM PCT",
                         "percent over 100", SIMCONNECT_DATATYPE.FLOAT64, 0.0f, SimConnect.SIMCONNECT_UNUSED);
@@ -99,14 +152,32 @@ namespace AutoFly
         public void AutoThrottleOnOff(bool value)
         {
             if (autoThrottleEnabled != value)
+            {
                 previousIndicatedAirspeed = null;
+                ResetSmoothThrottleState();
+            }
+            if (!value)
+                AutoThrottleTargetOverrideKnots = null;
             autoThrottleEnabled = value;
         }
 
+        // Sollgeschwindigkeit der Schubregelung statt Profil/VC (z. B. AutoLand-Ausrichten); wird beim Ausschalten gelöscht.
+        public double? AutoThrottleTargetOverrideKnots { get; set; }
+
+        // Querlagegrenze der HDG-Regelung in Grad; Standard 20, AutoLand-Ausrichten verwendet 30.
+        public double HeadingMaximumBankDegrees { get; set; } = HeadingTurnController.DefaultMaximumBankDegrees;
+
+        private const double AlignmentImmediateIdleExcessKnots = 15.0;
+
         // Berechnet die gestaffelten Schubänderungen in Prozentpunkten gemäß Tutorial.
         public static double[] CalculateThrottleChanges(double speedKnots, double speedChangeKnotsPerSecond,
-            double cruiseSpeedKnots, double weightPounds, double altitudeFeet, double? targetAltitudeFeet = null)
+            double cruiseSpeedKnots, double weightPounds, double altitudeFeet, double? targetAltitudeFeet = null,
+            double stepScale = 1.0, double deadbandKnots = 2.0)
         {
+            if (!double.IsFinite(deadbandKnots) || deadbandKnots < 0.0)
+                throw new ArgumentOutOfRangeException(nameof(deadbandKnots));
+            if (!double.IsFinite(stepScale) || stepScale <= 0.0)
+                throw new ArgumentOutOfRangeException(nameof(stepScale));
             if (!double.IsFinite(speedKnots) || speedKnots < 0.0)
                 throw new ArgumentOutOfRangeException(nameof(speedKnots));
             if (!double.IsFinite(speedChangeKnotsPerSecond))
@@ -122,11 +193,11 @@ namespace AutoFly
             double diff = Math.Abs(speedKnots - cruiseSpeedKnots);
             double threshold = FlightMath.ConstrainMap(diff, 0.0, 10.0, 0.01, 0.2);
             double step = FlightMath.ConstrainMap(diff, 0.0, 50.0, 1.0, 5.0);
-            step = FlightMath.ConstrainMap(weightPounds, 1000.0, 6000.0, step / 5.0, step);
+            step = FlightMath.ConstrainMap(weightPounds, 1000.0, 6000.0, step / 5.0, step) * stepScale;
             double altitudeDifference = targetAltitudeFeet.HasValue ? targetAltitudeFeet.Value - altitudeFeet : 0.0;
             double altitudeFactor = FlightMath.ConstrainMap(altitudeDifference, 0.0, 100.0, 0.0, 0.25);
             List<double> changes = [];
-            if (cruiseSpeedKnots - speedKnots > 2.0)
+            if (cruiseSpeedKnots - speedKnots > deadbandKnots)
             {
                 if (speedChangeKnotsPerSecond <= threshold)
                     changes.Add(step);
@@ -135,7 +206,7 @@ namespace AutoFly
                 if (speedChangeKnotsPerSecond > threshold)
                     changes.Add(step / 4.0);
             }
-            if (speedKnots - cruiseSpeedKnots > 2.0)
+            if (speedKnots - cruiseSpeedKnots > deadbandKnots)
             {
                 if (speedChangeKnotsPerSecond >= -3.0 * threshold)
                     changes.Add(-step);
@@ -262,6 +333,9 @@ namespace AutoFly
             // Bezugswert für die Dämpfung bei Änderungen der Vertikalgeschwindigkeit.
             private const double DefaultMaxVerticalSpeedChange = 200.0;
             private const double EmergencyCorrectionFactor = 4.0;
+            private const double VerticalSpeedFullStepError = 500.0;
+            // Dämpfungsanteil auf der VS-Änderungsrate relativ zum Fehlerterm; 1 war bei ω≈0,45 rad/s (Steigflug-Phugoid) zu schwach.
+            private const double RateDampingGain = 2.0;
 
             // Berechnet die Trimmposition; optionale IAS und VY begrenzen positive Soll-VS bei geringer Fahrt.
             public static double CalculatePitchTrim(
@@ -272,8 +346,34 @@ namespace AutoFly
                 double currentAltitudeFeet = 0.0,
                 double? targetAltitudeFeet = null,
                 double? indicatedAirspeedKnots = null,
-                double? climbSpeedKnots = null)
+                double? climbSpeedKnots = null,
+                double gainScale = 1.0,
+                double altitudeLeadSeconds = 0.0,
+                double rateDampingGain = RateDampingGain,
+                double fineGain = 1.0,
+                double farGain = 1.0,
+                double nearAltitudeFeet = 100.0,
+                double farAltitudeFeet = 500.0,
+                double counterVerticalSpeedFeetPerMinute = 0.0,
+                double maxVerticalSpeedFeetPerMinute = DefaultMaxVerticalSpeed)
             {
+                if (!double.IsFinite(maxVerticalSpeedFeetPerMinute) || maxVerticalSpeedFeetPerMinute < DefaultMaxVerticalSpeed)
+                    throw new ArgumentOutOfRangeException(nameof(maxVerticalSpeedFeetPerMinute));
+                if (!double.IsFinite(counterVerticalSpeedFeetPerMinute) || counterVerticalSpeedFeetPerMinute < 0.0)
+                    throw new ArgumentOutOfRangeException(nameof(counterVerticalSpeedFeetPerMinute));
+                if (!double.IsFinite(fineGain) || fineGain < 1.0)
+                    throw new ArgumentOutOfRangeException(nameof(fineGain));
+                if (!double.IsFinite(farGain) || farGain <= 0.0)
+                    throw new ArgumentOutOfRangeException(nameof(farGain));
+                if (!double.IsFinite(nearAltitudeFeet) || nearAltitudeFeet < 0.0 ||
+                    !double.IsFinite(farAltitudeFeet) || farAltitudeFeet <= nearAltitudeFeet)
+                    throw new ArgumentOutOfRangeException(nameof(farAltitudeFeet));
+                if (!double.IsFinite(rateDampingGain) || rateDampingGain < 0.0)
+                    throw new ArgumentOutOfRangeException(nameof(rateDampingGain));
+                if (!double.IsFinite(gainScale) || gainScale <= 0.0)
+                    throw new ArgumentOutOfRangeException(nameof(gainScale));
+                if (!double.IsFinite(altitudeLeadSeconds) || altitudeLeadSeconds < 0.0)
+                    throw new ArgumentOutOfRangeException(nameof(altitudeLeadSeconds));
                 if (!double.IsFinite(verticalSpeedFeetPerMinute))
                     throw new ArgumentOutOfRangeException(nameof(verticalSpeedFeetPerMinute));
                 if (!double.IsFinite(verticalSpeedChangeFeetPerMinute))
@@ -300,38 +400,73 @@ namespace AutoFly
                 double trimLimit = pitchTrimUpLimitRadians == 0.0
                     ? 10.0
                     : pitchTrimUpLimitRadians * 180.0 / Math.PI;
-                double trimStep = trimLimit / 10_000.0;
+                // Vorhalt: die Höhenabweichung wird um die in der Vorhaltezeit zurückgelegte Höhe verkleinert,
+                // damit die verzögerte VS-Schleife den Soll-Wert nicht überschwingt (0 s = bisheriges Verhalten).
+                // Über 1200 ft/min wächst der Vorhalt: die gedrosselte VS-Schleife braucht dann mehr Anlauf (Steigflug mit
+                // 2200 ft/min überschwang 2000 ft um ca. 400 ft).
+                double leadSeconds = altitudeLeadSeconds > 0.0
+                    ? altitudeLeadSeconds * (1.0 + Math.Max(0.0, Math.Abs(verticalSpeedFeetPerMinute) - 1200.0) / 1000.0)
+                    : 0.0;
+                double leadFeet = leadSeconds * verticalSpeedFeetPerMinute / 60.0;
                 double targetVerticalSpeed = targetAltitudeFeet.HasValue
-                    ? FlightMath.ConstrainMap(targetAltitudeFeet.Value - currentAltitudeFeet,
-                        -200.0, 200.0, -DefaultMaxVerticalSpeed, DefaultMaxVerticalSpeed)
+                    ? FlightMath.ConstrainMap(targetAltitudeFeet.Value - currentAltitudeFeet - leadFeet,
+                        -250.0, 250.0, -DefaultMaxVerticalSpeed, DefaultMaxVerticalSpeed)
                     : DefaultTargetVerticalSpeed;
+                // Stufig: ab 250 ft Abweichung steigt die Soll-VS bis maxVerticalSpeedFeetPerMinute bei 1000 ft Abweichung,
+                // damit große Höhenänderungen nicht mit 1000 ft/min kriechen.
+                if (targetAltitudeFeet.HasValue && maxVerticalSpeedFeetPerMinute > DefaultMaxVerticalSpeed)
+                {
+                    double leadError = targetAltitudeFeet.Value - currentAltitudeFeet - leadFeet;
+                    if (Math.Abs(leadError) > 250.0)
+                        targetVerticalSpeed = Math.Sign(leadError) * FlightMath.ConstrainMap(Math.Abs(leadError),
+                            250.0, 1000.0, DefaultMaxVerticalSpeed, maxVerticalSpeedFeetPerMinute);
+                }
+                // Unter der Sollhöhe nie sinken, darüber nie steigen: der Vorhalt darf das Vorzeichen der Soll-VS nicht umkehren.
+                if (targetAltitudeFeet.HasValue)
+                {
+                    double altitudeError = targetAltitudeFeet.Value - currentAltitudeFeet;
+                    if (altitudeError > 0.0)
+                        targetVerticalSpeed = Math.Max(-counterVerticalSpeedFeetPerMinute, targetVerticalSpeed);
+                    else if (altitudeError < 0.0)
+                        targetVerticalSpeed = Math.Min(counterVerticalSpeedFeetPerMinute, targetVerticalSpeed);
+                }
                 if (targetVerticalSpeed > 0.0 && indicatedAirspeedKnots.HasValue && climbSpeedKnots.HasValue)
                 {
-                    double threshold = climbSpeedKnots.Value + 10.0;
+                    double threshold = climbSpeedKnots.Value + 15.0;
                     if (indicatedAirspeedKnots.Value < threshold)
                         targetVerticalSpeed = FlightMath.ConstrainMap(indicatedAirspeedKnots.Value,
-                            climbSpeedKnots.Value, threshold, 0.0, targetVerticalSpeed / 2.0);
+                            climbSpeedKnots.Value, threshold, 0.0, targetVerticalSpeed);
                 }
                 double diff = targetVerticalSpeed - verticalSpeedFeetPerMinute;
-
+                // Die Fahrtskalierung dämpft nur den Beharrungszustand; bei großer VS-Abweichung (Einfangen aus dem
+                // Steig-/Sinkflug) greift die volle Verstärkung, sonst korrigiert die Trimmung bei hoher IAS zu langsam.
+                double effectiveGainScale = gainScale + (1.0 - gainScale) *
+                    FlightMath.ConstrainMap(Math.Abs(diff), 600.0, 2100.0, 0.0, 1.0);
+                // Stufige Verstärkung nach Höhenabweichung: bis nearAltitudeFeet 1, ab farAltitudeFeet farGain, dazwischen linear.
+                double altitudeGain = targetAltitudeFeet.HasValue
+                    ? FlightMath.ConstrainMap(Math.Abs(targetAltitudeFeet.Value - currentAltitudeFeet),
+                        nearAltitudeFeet, farAltitudeFeet, 1.0, farGain)
+                    : 1.0;
+                double trimStep = trimLimit / 10_000.0 * effectiveGainScale * altitudeGain *
+                    (1.0 + (fineGain - 1.0) * FlightMath.ConstrainMap(Math.Abs(diff), 300.0, 0.0, 0.0, 1.0));
                 // Die VS-Abweichung bestimmt die Korrektur, begrenzt auf einen Trimmschritt.
+                // Verstärkung verdoppelt: der Integrator reagierte zu träge (Auslauf nach Erfassung über 25 s).
                 double update = FlightMath.ConstrainMap(
-                    diff, -DefaultMaxVerticalSpeed, DefaultMaxVerticalSpeed, -trimStep, trimStep);
+                    diff, -VerticalSpeedFullStepError, VerticalSpeedFullStepError, -trimStep, trimStep);
 
                 // Änderungen der Vertikalgeschwindigkeit wirken der Korrektur dämpfend entgegen.
                 double maxVerticalSpeedChange = FlightMath.ConstrainMap(
                     Math.Abs(diff), 0.0, 100.0, 0.0, DefaultMaxVerticalSpeedChange);
                 update -= FlightMath.ConstrainMap(
                     verticalSpeedChangeFeetPerMinute, -maxVerticalSpeedChange,
-                    maxVerticalSpeedChange, -trimStep, trimStep);
+                    maxVerticalSpeedChange, -rateDampingGain * trimStep, rateDampingGain * trimStep);
 
-                // Die Schwellen beziehen sich auf den VS-Regelfehler, nicht auf die Höhendifferenz.
-                if (Math.Abs(diff) < 100.0)
-                    update /= 2.0;
+                // Die Schwelle bezieht sich auf den VS-Regelfehler, nicht auf die Höhendifferenz.
+                // Keine Halbierung bei mittleren Fehlern: sie verlängerte den Auslauf auf über 60 s.
                 if (Math.Abs(diff) < 20.0)
                     update /= 2.0;
 
-                bool verticalSpeedEmergency = Math.Abs(verticalSpeedFeetPerMinute) > DefaultMaxVerticalSpeed;
+                bool verticalSpeedEmergency = Math.Abs(verticalSpeedFeetPerMinute) > maxVerticalSpeedFeetPerMinute;
                 bool verticalSpeedChangeEmergency = Math.Abs(verticalSpeedChangeFeetPerMinute) > DefaultMaxVerticalSpeedChange;
                 if (verticalSpeedEmergency || verticalSpeedChangeEmergency)
                 {
@@ -340,7 +475,7 @@ namespace AutoFly
                     double emergencyStep = EmergencyCorrectionFactor * trimStep;
                     if (verticalSpeedEmergency)
                     {
-                        double emergencyMaxVerticalSpeed = EmergencyCorrectionFactor * DefaultMaxVerticalSpeed;
+                        double emergencyMaxVerticalSpeed = EmergencyCorrectionFactor * maxVerticalSpeedFeetPerMinute;
                         update += FlightMath.ConstrainMap(verticalSpeedFeetPerMinute,
                             -emergencyMaxVerticalSpeed, emergencyMaxVerticalSpeed, emergencyStep, -emergencyStep);
                     }
@@ -466,6 +601,16 @@ namespace AutoFly
             previousVerticalSpeed = null;
             lastControlSampleTimestamp = 0;
             previousIndicatedAirspeed = null;
+            ResetSmoothThrottleState();
+        }
+
+        private void ResetSmoothThrottleState()
+        {
+            filteredSpeedValid = false;
+            smoothBaseValid = false;
+            filteredVerticalSpeedValid = false;
+            thrustManeuverTicks = 0;
+            Array.Clear(thrustCommand);
         }
 
         private void ReleaseHeadingControl()
@@ -541,7 +686,8 @@ namespace AutoFly
             // Erster Snapshot nach Freigabe/Reset normalerweise neutral; bei Autostart Stellungen halten.
             bool preserveAutostartControls = warmup && preserveHeadingControlsOnWarmup;
             int command = warmup ? 0 : headingController.Calculate(heading, LocalTargetHdgDeg, turnRate, speed,
-                stallSpeed, cruiseSpeed, weight, wingArea, acrobatic, elapsed, bank, headingRollRate);
+                stallSpeed, cruiseSpeed, weight, wingArea, acrobatic, elapsed, bank, headingRollRate,
+                HeadingMaximumBankDegrees);
             if (!headingAxisOwned)
             {
                 // Nur bei der ausdrücklich vorbereiteten Autostart-Übergabe die Quertrimmung erhalten.
@@ -638,6 +784,11 @@ namespace AutoFly
                 double climbSpeed = 0.0;
                 bool climbSpeedValid = designSpeedClimb != null &&
                     TryGetFiniteValue(designSpeedClimb, out climbSpeed) && climbSpeed > 0.0;
+                // Beim AutoLand-Ausrichten gilt die Landegeschwindigkeit als Steiggrenze; die Simulator-Steigfahrt (Jet ca. Vy)
+                // lag dar\u00fcber und sperrte das Steigen auf die Anflugh\u00f6he (Jet blieb ca. 390 ft zu tief).
+                if (climbSpeedValid && AutoThrottleTargetOverrideKnots is > 0.0 &&
+                    AircraftProfile.Active.LandingFinalSpeedKnots > 0.0)
+                    climbSpeed = Math.Min(climbSpeed, AircraftProfile.Active.LandingFinalSpeedKnots);
                 bool climbProtectionRequired = designSpeedClimb != null && ALTControlEnabled &&
                     altitudeValid && localTargetAltDeg > altitude;
                 double rollRate = bankValid && previousBankDegrees.HasValue && elapsedSeconds > 0.0
@@ -703,19 +854,49 @@ namespace AutoFly
                         pitchTrimRadians = measuredPitchTrim;
                         pitchTrimInitialized = true;
                     }
+                    // Fahrtabhängige Gleichgewichtstrimmung vorsteuern, damit der Höhenregler bei Verzögerung/Beschleunigung nicht nachläuft.
+                    double trimBase = pitchTrimRadians;
+                    double feedforwardK = AircraftProfile.Active.PitchTrimSpeedFeedforward;
+                    if (feedforwardK > 0.0 && speedValid && speed > 60.0)
+                    {
+                        if (previousTrimFeedforwardSpeed is double previousSpeed)
+                            trimBase += feedforwardK * (1.0 / (speed * speed) - 1.0 / (previousSpeed * previousSpeed)) * Math.PI / 180.0;
+                        previousTrimFeedforwardSpeed = speed;
+                    }
+                    else
+                        previousTrimFeedforwardSpeed = null;
                     double nextPitchTrim = Math.Clamp(
-                        AltitudeHold.CalculatePitchTrim(vs, vsChange, pitchTrimRadians, upLimit,
+                        AltitudeHold.CalculatePitchTrim(vs, vsChange, trimBase, upLimit,
                             altitudeValid ? altitude : 0.0, ALTControlEnabled ? localTargetAltDeg : null,
-                            climbProtectionRequired ? speed : null, climbProtectionRequired ? climbSpeed : null),
-                        -Math.Abs(downLimit), upLimit);
-                    simconnect.SetDataOnSimObject(WriteDefinitionId.PitchTrim,
-                        SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, nextPitchTrim);
+                            climbProtectionRequired ? speed : null, climbProtectionRequired ? climbSpeed : null,
+                            AircraftProfile.Active.PitchTrimGainScale(speedValid ? speed : 0.0),
+                            AircraftProfile.Active.AltitudeLeadSeconds,
+                            AircraftProfile.Active.PitchTrimRateDamping,
+                            AircraftProfile.Active.PitchTrimFineGain,
+                            AircraftProfile.Active.PitchTrimFarGain,
+                            AircraftProfile.Active.PitchTrimNearAltitudeFeet,
+                            AircraftProfile.Active.PitchTrimFarAltitudeFeet,
+                            AircraftProfile.Active.AltitudeCounterVerticalSpeedFeetPerMinute,
+                            AircraftProfile.Active.AltitudeMaxVerticalSpeedFeetPerMinute),
+                        -Math.Min(Math.Abs(downLimit), AircraftProfile.Active.PitchTrimMinimumDegrees < 0.0
+                            ? -AircraftProfile.Active.PitchTrimMinimumDegrees * Math.PI / 180.0 : double.MaxValue), upLimit);
+                    double axisFullScale = AircraftProfile.Active.PitchTrimAxisFullScaleRadians;
+                    if (axisFullScale > 0.0)
+                    {
+                        int trimAxis = (int)Math.Round(Math.Clamp(nextPitchTrim / axisFullScale, -1.0, 1.0) * 16383.0);
+                        simconnect.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, EVENT_IDS.AXIS_ELEV_TRIM_SET,
+                            unchecked((uint)trimAxis), DummyGroup.Group0, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+                    }
+                    else
+                        simconnect.SetDataOnSimObject(WriteDefinitionId.PitchTrim,
+                            SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, nextPitchTrim);
                     pitchTrimRadians = nextPitchTrim;
                 }
                 else
                 {
                     pitchTrimInitialized = false;
                     previousVerticalSpeed = null;
+                    previousTrimFeedforwardSpeed = null;
                 }
 
                 if (autoThrottleEnabled && speedValid && double.IsFinite(speedChange) && weightValid && altitudeValid &&
@@ -730,31 +911,132 @@ namespace AutoFly
                     for (int engine = 0; engine < throttles.Length; engine++)
                     {
                         if (!TryGetFiniteValue(engineThrottlePositions[engine], out throttles[engine]) ||
-                            throttles[engine] < 0.0 || throttles[engine] > 100.0)
+                            throttles[engine] < 0.0 || throttles[engine] > 105.0)
                             throttlesValid = false;
                     }
                     if (throttlesValid)
                     {
-                        double[] changes = CalculateThrottleChanges(speed, speedChange, cruiseSpeed, weightPounds,
-                            altitude, ALTControlEnabled ? localTargetAltDeg : null);
-                        double minimumThrottle = 25.0;
+                        double throttleTargetSpeed = AircraftProfile.Active.LimitSpeedTarget(
+                            AutoThrottleTargetOverrideKnots is > 0.0 ? AutoThrottleTargetOverrideKnots.Value :
+                            AircraftProfile.Active.AutoThrottleTargetKnots > 0.0
+                                ? AircraftProfile.Active.AutoThrottleTargetKnots : cruiseSpeed);
+                        double? fixedThrust = AutoThrottleTargetOverrideKnots is > 0.0
+                            ? null : FixedManeuverThrustPercent(altitude, speed, throttleTargetSpeed);
+                        long nowTicks = Environment.TickCount64;
+                        AircraftProfile throttleProfile = AircraftProfile.Active;
+                        double throttleDt = thrustManeuverTicks == 0 ? 0.0 : Math.Min(1000L, nowTicks - thrustManeuverTicks) / 1000.0;
+                        double fixedMaxDelta = throttleDt * throttleProfile.AutoThrottleFixedSlewPercentPerSecond;
+                        thrustManeuverTicks = nowTicks;
+                        // Glatte Regelung: Totzone um die Sollgeschwindigkeit, dort bleibt der Schub unverändert; außerhalb steigt er
+                        // proportional zur Abweichung der gefilterten IAS mit begrenzter Rate. Der Filter unterdrückt die Phugoide.
+                        bool smoothThrottle = throttleProfile.AutoThrottleIntegralGain > 0.0 && AutoThrottleTargetOverrideKnots is not > 0.0;
+                        double smoothDelta = 0.0;
+                        double smoothDesired = 0.0;
+                        if (smoothThrottle)
+                        {
+                            filteredSpeed = filteredSpeedValid
+                                ? filteredSpeed + (speed - filteredSpeed) * throttleDt / (throttleProfile.AutoThrottleSpeedFilterSeconds + throttleDt)
+                                : speed;
+                            filteredSpeedValid = true;
+                            if (verticalSpeedValid)
+                            {
+                                filteredVerticalSpeed = filteredVerticalSpeedValid
+                                    ? filteredVerticalSpeed + (vs - filteredVerticalSpeed) * throttleDt / (VerticalSpeedFilterSeconds + throttleDt)
+                                    : vs;
+                                filteredVerticalSpeedValid = true;
+                            }
+                            double speedError = throttleTargetSpeed - filteredSpeed;
+                            double excess = Math.Abs(speedError) - throttleProfile.AutoThrottleDeadbandKnots;
+                            if (excess > 0.0)
+                                smoothDelta = Math.Sign(speedError) * Math.Min(throttleProfile.AutoThrottleIntegralGain * excess,
+                                    throttleProfile.AutoThrottleMaxSlewPercentPerSecond) * throttleDt;
+                            // Schub = Basis + Vorsteuerung*VS; die Basis wird im festen Schub so nachgeführt, dass der Schub am Ende stetig bleibt.
+                            double feedforwardVs = filteredVerticalSpeed;
+                            // Sinken unter der Sollhöhe (bzw. Steigen darüber) darf den Schub nicht weiter in die falsche Richtung ziehen.
+                            if (throttleProfile.AutoThrottleFeedforwardOnlyTowardTarget && ALTControlEnabled &&
+                                Math.Sign(localTargetAltDeg - altitude) * Math.Sign(feedforwardVs) < 0)
+                                feedforwardVs = 0.0;
+                            double feedforward = filteredVerticalSpeedValid
+                                ? feedforwardVs * (feedforwardVs < 0.0 && throttleProfile.AutoThrottleVerticalSpeedFeedforwardDescent > 0.0
+                                    ? throttleProfile.AutoThrottleVerticalSpeedFeedforwardDescent : throttleProfile.AutoThrottleVerticalSpeedFeedforward)
+                                : 0.0;
+                            if (!smoothBaseValid)
+                            {
+                                smoothBase = throttles[0] - feedforward;
+                                smoothBaseValid = true;
+                            }
+                            smoothBase = fixedThrust.HasValue ? fixedThrust.Value - feedforward : Math.Clamp(smoothBase + smoothDelta, throttleProfile.AutoThrottleBaseMinimumPercent, throttleProfile.AutoThrottleBaseMaximumPercent);
+                            smoothDesired = smoothBase + feedforward;
+                        }
+                        double[] changes = CalculateThrottleChanges(speed, speedChange,
+                            throttleTargetSpeed,
+                            weightPounds,
+                            altitude, ALTControlEnabled ? localTargetAltDeg : null,
+                            AircraftProfile.Active.AutoThrottleStepScale,
+                            AutoThrottleTargetOverrideKnots is > 0.0 ? 2.0 : AircraftProfile.Active.AutoThrottleDeadbandKnots);
+                        // Beim AutoLand-Ausrichten (Override) gilt die Landeschubgrenze des Profils, damit der Jet abbremst.
+                        double minimumThrottle = AutoThrottleTargetOverrideKnots is > 0.0
+                            ? AircraftProfile.Active.LandingMinimumThrottlePercent : 25.0;
+                        if (smoothThrottle && throttleProfile.AutoThrottleFixedDescentPercent > 0.0)
+                            minimumThrottle = Math.Min(minimumThrottle, throttleProfile.AutoThrottleFixedDescentPercent);
+                        // Beim Ausrichten mit deutlich zu hoher Fahrt sofort auf die Schubgrenze zurück (kleinster Kurvenradius).
+                        bool immediateIdle = AutoThrottleTargetOverrideKnots is > 0.0 &&
+                            speed - AutoThrottleTargetOverrideKnots.Value > AlignmentImmediateIdleExcessKnots;
+                        // VNE/VMO aus der V-Speeds-Tabelle: oberhalb VNE-5 kt Schub auf Leerlauf, unabhängig vom Sollwert.
+                        bool overspeed = AircraftProfile.Active.IsOverspeed(speed);
                         for (int engine = 0; engine < throttles.Length; engine++)
                         {
                             double throttle = throttles[engine];
-                            foreach (double change in changes)
+                            // Der Messwert folgt der Vorgabe nur ungenau (Hebelverstärkung); mit eigener Vorgabe gibt es keine Rückkopplung.
+                            if (smoothThrottle && thrustCommand[engine] is double lastCommand && Math.Abs(lastCommand - throttle) <= 6.0)
+                                throttle = lastCommand;
+                            if (overspeed)
                             {
-                                if ((change < 0.0 && throttle > minimumThrottle) || (change > 0.0 && throttle < 100.0))
-                                    throttle = Math.Clamp(throttle + change, minimumThrottle, 100.0);
+                                throttle = 0.0;
                             }
-                            if (throttle != throttles[engine])
-                                simconnect.SetDataOnSimObject((WriteDefinitionId)(10101 + engine),
-                                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, throttle);
+                            else if (immediateIdle)
+                            {
+                                throttle = minimumThrottle;
+                            }
+                            else if (fixedThrust.HasValue)
+                            {
+                                throttle += Math.Clamp(fixedThrust.Value - throttle, -fixedMaxDelta, fixedMaxDelta);
+                            }
+                            else if (smoothThrottle)
+                            {
+                                throttle = Math.Clamp(throttle + Math.Clamp(smoothDesired - throttle, -fixedMaxDelta, fixedMaxDelta),
+                                    minimumThrottle, 100.0);
+                            }
+                            else
+                            {
+                                foreach (double change in changes)
+                                {
+                                    if ((change < 0.0 && throttle > minimumThrottle) || (change > 0.0 && throttle < 100.0))
+                                        throttle = Math.Clamp(throttle + change, minimumThrottle, 100.0);
+                                }
+                            }
+                            bool throttleChanged = throttle != throttles[engine];
+                            if (smoothThrottle)
+                            {
+                                // Unveränderte eigene Vorgabe nicht erneut senden.
+                                throttleChanged = throttle != throttles[engine] && thrustCommand[engine] != throttle;
+                                thrustCommand[engine] = throttle;
+                            }
+                            if (throttleChanged)
+                            {
+                                if (ThrottleOutput.UsesEvents)
+                                    ThrottleOutput.SendEvent(simconnect, engine, throttle);
+                                else
+                                    simconnect.SetDataOnSimObject((WriteDefinitionId)(10101 + engine),
+                                        SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, throttle);
+                            }
                         }
                     }
                 }
                 else
                 {
                     previousIndicatedAirspeed = null;
+                    ResetSmoothThrottleState();
                 }
             }
             catch (COMException ex)
@@ -768,6 +1050,8 @@ namespace AutoFly
     /// <summary>HDG-Regelung mit begrenzter Bank und Rollratendämpfung; unabhängig von SimConnect.</summary>
     public sealed class HeadingTurnController
     {
+        public const double DefaultMaximumBankDegrees = 20.0;
+
         private HeadingBankState bankState = new();
         private HeadingHoldState holdState = new();
         private double? previousHoldTarget;
@@ -804,8 +1088,10 @@ namespace AutoFly
             double turnRateDegreesPerSecond, double speedKnots, double stallSpeedKnots,
             double cruiseSpeedKnots, double weightKg, double wingAreaSquareFeet,
             bool isAcrobatic, double elapsedSeconds = 0.5,
-            double bankDegrees = 0.0, double rollRateDegreesPerSecond = 0.0)
+            double bankDegrees = 0.0, double rollRateDegreesPerSecond = 0.0,
+            double maximumBankDegrees = DefaultMaximumBankDegrees)
         {
+            RequireFinite(maximumBankDegrees, nameof(maximumBankDegrees));
             RequireFinite(currentHeadingDegrees, nameof(currentHeadingDegrees));
             RequireFinite(targetHeadingDegrees, nameof(targetHeadingDegrees));
             RequireFinite(turnRateDegreesPerSecond, nameof(turnRateDegreesPerSecond));
@@ -834,10 +1120,17 @@ namespace AutoFly
                 speedKnots, stallSpeedKnots, cruiseSpeedKnots, 0.5, 1.0);
             double headingDiff = AutoPilot.FlightMath.GetCompassDiff(currentHeadingDegrees,
                 targetHeadingDegrees) * speedFactor;
+            double bankLimit = Math.Clamp(maximumBankDegrees, DefaultMaximumBankDegrees, HeadingBankController.AbsoluteMaximumBankDegrees);
             double maxTurnRate = ultralight ? 1.0 : 3.0;
+            // Bei erhöhter Bankgrenze muss auch die Solldrehrate die Standardrate dieser Bank erreichen dürfen.
+            if (!ultralight && bankLimit > DefaultMaximumBankDegrees)
+                maxTurnRate = Math.Max(maxTurnRate, 9.80665 * Math.Tan(bankLimit * Math.PI / 180.0) /
+                    (Math.Max(speedKnots, stallSpeedKnots) * 0.5144444444444445) * 180.0 / Math.PI);
             // 10 s statt 30 s: bewegliche Sollkurse nicht mit fast waagerechten Flügeln verfolgen.
             // Vorhalt aus echter HDG-Änderung bleibt erhalten; die Sollbank begrenzt zusätzlich.
-            double anticipatedTurnRate = headingDiff / 10.0 - 0.5 * turnRateDegreesPerSecond;
+            // Außenschleife: effektive Zeitkonstante 5 s * (1 + 0,6) = 8 s statt 15 s; die Drehratenrückführung
+            // leitet das Ausrollen bei ca. 9 Grad Restfehler (3 Grad/s) ein.
+            double anticipatedTurnRate = headingDiff / 5.0 - 0.6 * turnRateDegreesPerSecond;
             // Jede echte Solländerung verwirft den gelernten Kursvorhalt; Wrap 0/360 bleibt gleich.
             if (!previousHoldTarget.HasValue ||
                 Math.Abs(AutoPilot.FlightMath.GetCompassDiff(previousHoldTarget.Value, targetHeadingDegrees)) > 1e-6)
@@ -850,7 +1143,6 @@ namespace AutoFly
 
             // Querruder steuert die Rollbewegung, nicht unmittelbar die Kursdrehrate.
             // Bankrückführung verhindert weiteres Einrollen bei bereits ausreichender Bank.
-            double bankLimit = 20.0;
             TargetBankDegrees = Math.Clamp(-Math.Atan(speedKnots * 0.5144444444444445 *
                 (TargetTurnRate * Math.PI / 180.0) / 9.80665) * 180.0 / Math.PI, -bankLimit, bankLimit);
             HeadingBankOutput bankOutput = HeadingBankController.Update(bankState,
@@ -921,7 +1213,7 @@ namespace AutoFly
 
     /// <summary>Bank links positiv, Zeit in Sekunden; Gain ist eine vorläufige lokale Auslegung.</summary>
     public sealed record HeadingBankInput(double TargetBankDegrees, double BankDegrees,
-        double RollRateDegreesPerSecond, double ElapsedSeconds, double IntegralGain = 0.005,
+        double RollRateDegreesPerSecond, double ElapsedSeconds, double IntegralGain = 0.02,
         double MaximumBankDegrees = 20.0);
 
     public sealed record HeadingBankOutput(HeadingBankState State, double NormalizedCommand);
@@ -929,12 +1221,14 @@ namespace AutoFly
     /// <summary>Reiner Bank-PI-/Rollratenschritt ohne Simulatorzugriff.</summary>
     public static class HeadingBankController
     {
+        public const double AbsoluteMaximumBankDegrees = 35.0;
+
         public static HeadingBankOutput Update(HeadingBankState state, HeadingBankInput input)
         {
             ArgumentNullException.ThrowIfNull(state);
             ArgumentNullException.ThrowIfNull(input);
             if (!double.IsFinite(state.IntegralCommand) || Math.Abs(state.IntegralCommand) > 1 ||
-                !double.IsFinite(input.MaximumBankDegrees) || input.MaximumBankDegrees < 20 || input.MaximumBankDegrees > 25 ||
+                !double.IsFinite(input.MaximumBankDegrees) || input.MaximumBankDegrees < 20 || input.MaximumBankDegrees > AbsoluteMaximumBankDegrees ||
                 !double.IsFinite(input.TargetBankDegrees) || Math.Abs(input.TargetBankDegrees) > input.MaximumBankDegrees ||
                 !double.IsFinite(input.BankDegrees) || Math.Abs(input.BankDegrees) >= 90 ||
                 !double.IsFinite(input.RollRateDegreesPerSecond) ||

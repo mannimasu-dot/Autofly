@@ -1,0 +1,42 @@
+11424	[Debug] 2026-12-01 14:10:42 - AutoFly startet �
+11424	[Debug] 2026-12-01 14:10:42 - MSFS-Verbindung wird hergestellt �
+11424	[Debug] 2026-12-01 14:10:42 - MSFS-Verbindung: Warte auf Verbindung �
+11424	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+32756	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+11424	[Debug] 2026-12-01 14:10:42 - Verbunden mit MSFS 2024
+11424	[Debug] 2026-12-01 14:10:42 - Alle SimVar-Variablen angemeldet
+11424	[Debug] 2026-12-01 14:10:42 - [Autopilot] alle Events angemeldet
+11424	[Debug] 2026-12-01 14:10:42 - Autopilot initialisiert
+11424	[Debug] 2026-12-01 14:10:42 - [Profil] A310: Airbus A310, Schub per Event=True
+11424	[Debug] 2026-12-01 14:10:42 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+11424	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+40384	[14-10-43][streamline][info][tid:20000][1704s:695ms:461us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+40384	[14-10-43][streamline][warn][tid:20000][1704s:695ms:636us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+40384	[14-10-43][streamline][info][tid:20000][1704s:716ms:198us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+40384	[14-10-43][streamline][info][tid:20000][1704s:750ms:972us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+40384	[14-10-44][streamline][info][tid:20000][1705s:353ms:494us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+4724	[1201/141112.955:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+11424	[Debug] 2026-12-01 14:11:17 - [Autostart] Pr�fe Bereitschaft
+11424	[Debug] 2026-12-01 14:11:17 - [Autopilot] ATT:False
+11424	[Debug] 2026-12-01 14:11:17 - [Autopilot] LVL:False
+11424	[Debug] 2026-12-01 14:11:17 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+11424	[Debug] 2026-12-01 14:11:17 - [AirportFacilities] Flugh�fen werden abgerufen �
+11424	[Debug] 2026-12-01 14:11:17 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+11424	[Debug] 2026-12-01 13:11:17 - [Autostart] Flugzeug am Boden: erf�llt;
+11424	[Debug] 2026-12-01 13:11:17 - [Autostart] Laufende Triebwerke: erf�llt;
+11424	[Debug] 2026-12-01 13:11:17 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+11424	[Debug] 2026-12-01 14:11:17 - [Autostart] Startfreigabe liegt vor
+11424	[Debug] 2026-12-01 14:11:17 - [Autostart] Startablauf beginnt
+11424	[Debug] 2026-12-01 13:11:17 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+40384	[14-11-25][streamline][warn][tid:20000][1746s:328ms:052us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+40384	[14-11-25][streamline][info][tid:20000][1746s:348ms:107us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+40384	[14-11-25][streamline][info][tid:20000][1746s:971ms:088us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+11424	[Debug] 2026-12-01 13:12:10 - [Autostart] GEAR_UP angefordert
+11424	[Debug] 2026-12-01 14:12:15 - [Autopilot] LVL:True
+11424	[Debug] 2026-12-01 14:12:15 - [Autopilot] Lokal Autopilot:True
+11424	[Debug] 2026-12-01 14:12:15 - [Autopilot] ALT H�hen-Regelung:True
+11424	[Debug] 2026-12-01 14:12:15 - [Autopilot] Autostart-�bergabe: Quertrimmung und Querruderstellung unver�ndert
+11424	[Debug] 2026-12-01 13:12:22 - [Autostart] FLAPS_UP angefordert
+11424	[Debug] 2026-12-01 14:12:35 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=False Instrumente=True
+37064	[1201/141426.468:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)
+11864	qt.qpa.mime   2026.12.01 14:15:45.200 13740 W (:0)                                                                       : Retrying to obtain clipboard.

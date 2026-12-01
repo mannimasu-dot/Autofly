@@ -1,0 +1,3 @@
+6548	[Debug] 2026-12-01 13:44:23 - AutoFly startet �
+6548	[Debug] 2026-12-01 13:44:23 - MSFS-Verbindung wird hergestellt �
+6548	[Debug] 2026-12-01 13:44:24 - MSFS nicht gestartet. Bitte zuerst MSFS starten, dann Panel �ffnen.

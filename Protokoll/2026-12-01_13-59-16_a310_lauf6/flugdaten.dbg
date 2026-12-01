@@ -1,0 +1,20 @@
+14:00:10.236 [8228] [Debug] 2026-12-01 14:00:10 - [Autostart] Pr�fe Bereitschaft
+14:00:10.244 [8228] [Debug] 2026-12-01 14:00:10 - [Autopilot] ATT:False
+14:00:10.245 [8228] [Debug] 2026-12-01 14:00:10 - [Autopilot] LVL:False
+14:00:10.245 [8228] [Debug] 2026-12-01 14:00:10 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+14:00:10.363 [8228] [Debug] 2026-12-01 14:00:10 - [AirportFacilities] Flugh�fen werden abgerufen �
+14:00:10.423 [8228] [Debug] 2026-12-01 14:00:10 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+14:00:10.476 [8228] [Debug] 2026-12-01 13:00:10 - [Autostart] Flugzeug am Boden: erf�llt;
+14:00:10.477 [8228] [Debug] 2026-12-01 13:00:10 - [Autostart] Laufende Triebwerke: erf�llt;
+14:00:10.477 [8228] [Debug] 2026-12-01 13:00:10 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+14:00:10.481 [8228] [Debug] 2026-12-01 14:00:10 - [Autostart] Startfreigabe liegt vor
+14:00:10.494 [8228] [Debug] 2026-12-01 14:00:10 - [Autostart] Startablauf beginnt
+14:00:10.499 [8228] [Debug] 2026-12-01 13:00:10 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+14:00:17.814 [40384] [14-00-17][streamline][warn][tid:20000][1079s:108ms:186us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+14:00:17.835 [40384] [14-00-17][streamline][info][tid:20000][1079s:129ms:573us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+14:00:18.420 [40384] [14-00-18][streamline][info][tid:20000][1079s:714ms:713us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+14:01:09.442 [8228] [Debug] 2026-12-01 14:01:09 - [Autopilot] LVL:True
+14:01:09.443 [8228] [Debug] 2026-12-01 14:01:09 - [Autopilot] Lokal Autopilot:True
+14:01:09.450 [8228] [Debug] 2026-12-01 14:01:09 - [Autopilot] ALT H�hen-Regelung:True
+14:01:29.458 [8228] [Debug] 2026-12-01 13:01:29 - [Autostart] Nachlauf�berwachung beendet: Klappen eingefahren, H�henruder neutral: ALT aktiv, Sollh�he 2000 ft angezeigte H�he. AP/HDG/LVL bleiben aktiv.
+14:06:21.385 [20108] Aborting pending request "3" because the connection was lost.

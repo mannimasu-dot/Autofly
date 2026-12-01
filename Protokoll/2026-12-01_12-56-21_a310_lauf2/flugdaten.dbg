@@ -1,0 +1,28 @@
+12:57:14.388 [31748] [Debug] 2026-12-01 12:57:14 - [Autostart] Auto-Start Click
+12:57:14.408 [31748] [Debug] 2026-12-01 12:57:14 - [Autopilot] ALT H�hen-Regelung:False
+12:57:14.409 [31748] [Debug] 2026-12-01 12:57:14 - [Autopilot] HDG Kurs Regelung:False
+12:57:14.409 [31748] [Debug] 2026-12-01 12:57:14 - [Autopilot] Lokal Autopilot:False
+12:57:14.410 [31748] [Debug] 2026-12-01 12:57:14 - [AirportFacilities] Warte auf eine neue g�ltige Position �
+12:57:14.514 [31748] [Debug] 2026-12-01 11:57:14 - [Autostart] Sperren aufgehoben
+12:57:14.586 [31748] [Debug] 2026-12-01 12:57:14 - [AirportFacilities] Complete: ETNT, runways=1
+12:57:14.628 [31748] [Debug] 2026-12-01 11:57:14 - [Autostart] Aktuelle Telemetrie: erf�llt;
+12:57:14.628 [31748] [Debug] 2026-12-01 11:57:14 - [Autostart] G�ltiges vorl�ufiges Startprofil: erf�llt;
+12:57:14.628 [31748] [Debug] 2026-12-01 11:57:14 - [Autostart] Wahre Richtung derselben Startbahn: erf�llt;
+12:57:14.637 [31748] [Debug] 2026-12-01 11:57:14 - [Autostart] FLAPS_1 angefordert
+12:57:14.646 [31748] [Debug] 2026-12-01 12:57:14 - [Lichter] Position=True Beacon=True Strobe=True Landelicht=True Instrumente=True
+12:57:54.566 [31748] [Debug] 2026-12-01 11:57:54 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+12:57:59.262 [31748] [Debug] 2026-12-01 11:57:59 - [Autostart] Flug-, Triebwerks- oder Modelldaten ung�ltig beziehungsweise veraltet. Am Boden: Startabbruch mit Leerlauf und Vollbremsen. Im Flug: sofort manuell �bernehmen, keine automatische Schubr�cknahme oder Vollbremsung.
+12:57:59.377 [18464] [12-57-59][streamline][info][tid:18468][17262s:600ms:546us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+12:57:59.400 [18464] [12-57-59][streamline][info][tid:18468][17262s:623ms:353us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+12:58:01.883 [31748] [Debug] 2026-12-01 11:58:01 - [Autostart] Aktuelle Telemetrie: erf�llt;
+12:58:08.451 [31748] [Debug] 2026-12-01 11:58:08 - [Autostart] Wahre Richtung derselben Startbahn: nicht erf�llt; RUNWAY_TRUE_HEADING:RunwayHeadingRequiresPosition
+12:58:32.884 [31748] [Debug] 2026-12-01 12:58:32 - [Autopilot] ALT H�hen-Regelung:False
+12:58:32.884 [31748] [Debug] 2026-12-01 12:58:32 - [Autopilot] ATT:False
+12:58:32.884 [31748] [Debug] 2026-12-01 12:58:32 - [Autopilot] HDG Kurs Regelung:False
+12:58:32.884 [31748] [Debug] 2026-12-01 12:58:32 - [Autopilot] LVL:False
+12:58:32.884 [31748] [Debug] 2026-12-01 12:58:32 - [Autopilot] Lokal Autopilot:False
+12:58:32.896 [31748] [Debug] 2026-12-01 12:58:32 - [Autostart] Phase=Aborted, ManualTakeover, Reason=FlightManualTakeover
+12:58:32.971 [18464] [12-58-32][streamline][warn][tid:18468][17296s:194ms:718us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+12:58:32.993 [18464] [12-58-32][streamline][info][tid:18468][17296s:216ms:994us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+12:58:39.330 [18464] [12-58-39][streamline][warn][tid:18468][17302s:553ms:796us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+12:58:39.353 [18464] [12-58-39][streamline][info][tid:18468][17302s:576ms:249us]rsync.cpp:746[flushLocked] RSYNC: Flush.

@@ -160,14 +160,17 @@ public static class AutoLand
         // Alle Punkte verwenden denselben Großkreis durch die Bahnmitte, auch bei hohen Breitengraden.
         // Die Abfangkurve muss bis 20 % Bahnlänge stetig flacher werden können.
         double glideSlope = Math.Tan(3.0 * Math.PI / 180.0);
-        double touchdown = runway.LengthMeters * 0.2;
-        double p3 = Math.Min((500.0 - 60.0) * 0.3048 / glideSlope, 440.0 * touchdown / 120.0);
+        double touchdown = AutoLandDescentCurve.TouchdownAlongMeters(runway.LengthMeters);
+        // P4 (Bahnschwelle) liegt auf 60 ft; auf kurzen Bahnen niedriger, damit der Endanflug P3-P4 nicht übermäßig versteilt.
+        double thresholdHeight = Math.Min(60.0, 0.12 * touchdown);
+        double p3 = (500.0 - thresholdHeight) * 0.3048 / glideSlope;
         double p2 = p3 + (1500.0 - 500.0) * 0.3048 / glideSlope;
         double p1 = p2 + 1.4 * MetersPerNauticalMile;
         double pa = p1 + MetersPerNauticalMile;
         double height = runway.AltitudeMeters / 0.3048;
+        // Alle Punkte liegen relativ zu P4 (Bahnschwelle).
         AutoLandPosition before(double distance) => Destination(runway.Center, course + 180.0,
-            runway.LengthMeters / 2.0 + distance);
+            runway.LengthMeters / 2.0 + distance - AutoLandDescentCurve.P4DistanceBehindThresholdMeters);
         AutoLandPosition first = before(p1);
         AutoLandPoint[] points =
         [
@@ -175,8 +178,8 @@ public static class AutoLand
             new("P1", first, height + 1500.0, p1),
             new("P2", before(p2), height + 1500.0 - 1000.0 * (p1 - p2) / (p1 - p3), p2),
             new("P3", before(p3), height + 500.0, p3),
-            new("P4", before(0.0), height + 60.0, 0.0),
-            new("P5", Destination(runway.Center, course, runway.LengthMeters / 2.0), height, -runway.LengthMeters)
+            new("P4", before(0.0), height + thresholdHeight, 0.0),
+            new("P5", Destination(runway.Center, course, runway.LengthMeters / 2.0), height, -(runway.LengthMeters - AutoLandDescentCurve.P4DistanceBehindThresholdMeters))
         ];
         return new(input.Airport, runway,
             direction == 0 ? runway.PrimaryIdentifier : runway.SecondaryIdentifier,
@@ -239,11 +242,29 @@ public sealed record AutoLandCurveInput(AutoLandPlan Plan, double AlongMeters,
 
 /// <summary>Bahrelative Höhe, analytische Steigung in ft/m und gestaffelter IAS-Sollwert.</summary>
 public sealed record AutoLandCurveOutput(double HeightAboveRunwayFeet, double SlopeFeetPerMeter,
-    double TargetSpeedKnots, double TouchdownAlongMeters);
+    double TargetSpeedKnots, double TouchdownAlongMeters, double FlareStartAlongMeters = double.PositiveInfinity);
 
 /// <summary>Lineare Sinksegmente und tangential anschließende, monoton abflachende Aufsetzkurve.</summary>
 public static class AutoLandDescentCurve
 {
+    /// <summary>Obergrenze des Soll-Aufsetzpunkts hinter P4 (Bahnanfang) auf langen Bahnen.</summary>
+    public const double MaximumTouchdownAfterThresholdMeters = 600.0;
+
+    /// <summary>Anteil der Bahnlänge hinter P4, an dem die Anflugkurve den Boden berührt (Vorgabe-Kurve: ca. 20 %).</summary>
+    public const double TouchdownRunwayFraction = 0.2;
+
+    /// <summary>P4 liegt auf der Bahnschwelle.</summary>
+    public const double P4DistanceBehindThresholdMeters = 0.0;
+
+    /// <summary>Soll-Aufsetzpunkt der Kurve hinter P4 für die gegebene Bahnlänge.</summary>
+    public static double TouchdownAlongMeters(double runwayLengthMeters) =>
+        Math.Min(runwayLengthMeters * TouchdownRunwayFraction, MaximumTouchdownAfterThresholdMeters);
+
+    // Abfangstrecke = Zeitkonstante * Bahngeschwindigkeit: Die Höhe nimmt im Abfangen mit exp(-s/Strecke) ab.
+    private const double FlareTimeConstantSeconds = 1.5;
+    // Sinkgeschwindigkeit der Kurve beim Aufsetzen in ft/s.
+    private const double TouchdownSinkFeetPerSecond = 0.6;
+
     /// <summary>Wertet PA–Aufsetzen aus; nach dem Aufsetzpunkt bleiben Höhe und Steigung null.</summary>
     public static AutoLandCurveOutput Evaluate(AutoLandCurveInput input)
     {
@@ -261,36 +282,78 @@ public static class AutoLandDescentCurve
         double pa = -points[0].DistanceBeforeThresholdMeters;
         double p1 = -points[1].DistanceBeforeThresholdMeters;
         double p3 = -points[3].DistanceBeforeThresholdMeters;
-        double touchdown = input.Plan.Runway.LengthMeters * 0.2;
+        double touchdown = TouchdownAlongMeters(input.Plan.Runway.LengthMeters);
         if (!(pa < p1 && p1 < p3 && p3 < 0))
+            throw new ArgumentException(null, nameof(input));
+
+        double runwayFeet = points[5].AltitudeFeet;
+        double h1 = points[1].AltitudeFeet - runwayFeet;
+        double h3 = points[3].AltitudeFeet - runwayFeet;
+        double h4 = points[4].AltitudeFeet - runwayFeet;
+        if (!(h1 > h3 && h3 > h4 && h4 > 0))
             throw new ArgumentException(null, nameof(input));
 
         double x = input.AlongMeters;
         double height, slope;
-        if (x <= p1)
+        double lineSlope = -(h1 - h3) / (p3 - p1);
+        // Der Knick bei P1 (Steigung 0 -> Sinkpfad) wird symmetrisch um P1 parabolisch verrundet. Ein
+        // Steigungssprung würde als Sollpfad-Ratenspitze einen Höhenruder-Stoß (Hüpfer) auslösen.
+        double blend = Math.Min(600.0, 0.5 * (p3 - p1));
+        // Gleiches Prinzip beim Übergang in den 3°-Endanflug bei P3.
+        // Endanflug und Abfangen: Gerade vom P3 zum Bodenpunkt xg, davor beginnt bei x0 das Abfangen
+        // h = a*exp(-(x-x0)/lambda) - b (tangential zur Geraden, Steigung a/lambda = Gleitwinkel) mit Bodenberührung
+        // bei x = touchdown und der Restsinkrate b/lambda. Die Abfangstrecke lambda wächst mit der Bahngeschwindigkeit,
+        // der Bodenpunkt xg liegt deshalb vor P4 und das Flugzeug setzt trotz Abfangen etwa bei touchdown auf.
+        double lambda = FlareTimeConstantSeconds * input.ClimbSpeedKnots * 0.5144444444444445;
+        double sinkB = TouchdownSinkFeetPerSecond * FlareTimeConstantSeconds;
+        double glide = (h3 - h4) / -p3;
+        double flareA = 0, flareStart = 0, groundPoint = 0;
+        for (int iteration = 0; iteration < 6; iteration++)
         {
-            height = 1500;
+            flareA = glide * lambda;
+            double flareHeight = flareA - sinkB;
+            if (flareHeight <= 0)
+                throw new ArgumentException(null, nameof(input));
+            flareStart = touchdown - lambda * Math.Log(flareA / sinkB);
+            groundPoint = flareStart + flareHeight / glide;
+            glide = h3 / (groundPoint - p3);
+        }
+        double finalSlope = -glide;
+        double finalBlend = Math.Min(400.0, Math.Min(0.5 * (p3 - p1 - blend / 2), -p3));
+        if (flareStart <= p3 + finalBlend / 2)
+            throw new ArgumentException(null, nameof(input));
+        if (x <= p1 - blend / 2)
+        {
+            height = h1;
             slope = 0;
         }
-        else if (x <= p3)
+        else if (x < p1 + blend / 2)
         {
-            slope = -1000 / (p3 - p1);
-            height = 1500 + slope * (x - p1);
+            double u = x - p1 + blend / 2;
+            height = h1 + lineSlope * u * u / (2 * blend);
+            slope = lineSlope * u / blend;
         }
-        else if (x <= 0)
+        else if (x <= p3 - finalBlend / 2)
         {
-            slope = 440 / p3;
-            height = 60 + slope * x;
+            slope = lineSlope;
+            height = h1 + slope * (x - p1);
+        }
+        else if (x < p3 + finalBlend / 2)
+        {
+            double u = x - p3 + finalBlend / 2;
+            slope = lineSlope + (finalSlope - lineSlope) * u / finalBlend;
+            height = h3 + lineSlope * (x - p3) + (finalSlope - lineSlope) * u * u / (2 * finalBlend);
+        }
+        else if (x < flareStart)
+        {
+            slope = finalSlope;
+            height = glide * (groundPoint - x);
         }
         else if (x < touchdown)
         {
-            // n >= 2 sichert abnehmenden Sinkgradienten und Steigung null am Boden.
-            double exponent = -440 / p3 * touchdown / 60;
-            if (exponent < 2 - 1e-12)
-                throw new ArgumentException(null, nameof(input));
-            double remaining = 1 - x / touchdown;
-            height = 60 * Math.Pow(remaining, exponent);
-            slope = -60 * exponent / touchdown * Math.Pow(remaining, exponent - 1);
+            double decay = Math.Exp(-(x - flareStart) / lambda);
+            height = flareA * decay - sinkB;
+            slope = -flareA / lambda * decay;
         }
         else
         {
@@ -299,7 +362,7 @@ public static class AutoLandDescentCurve
         double speed = x >= p3 ? input.ClimbSpeedKnots :
             x >= p1 ? input.ClimbSpeedKnots + 20 : input.PaEntrySpeedKnots;
 
-        return new(height, slope, speed, touchdown);
+        return new(height, slope, speed, touchdown, flareStart);
     }
 }
 
@@ -331,7 +394,7 @@ public sealed record AutoLandLandingInput(AutoLandPlan Plan, AutoLandPosition Po
     IReadOnlyList<double> ThrottlePositionsPercent, double ApproachSpeedKnots, double ClimbSpeedKnots,
     bool OnGround, DateTime SampleUtc, DateTime NowUtc,
     double PitchDegrees = double.NaN, double SimulationSeconds = double.NaN,
-    double TrueAirspeedKnots = double.NaN, double WeightPounds = double.NaN);
+    double TrueAirspeedKnots = double.NaN, double WeightPounds = double.NaN, double GearHeightFeet = double.NaN);
 
 /// <summary>Absolute Aktuatorausgabe; FlapsIndex fordert einmalig 0=Einfahren, 1=Stufe 1, 2=Stufe 2, 3=voll an,
 /// nicht den tatsächlichen Flugzeug-Hebelindex. Klappen und Fahrwerk sind keine Positionsbestätigung.</summary>
@@ -400,7 +463,8 @@ public static class AutoLandLandingController
             state.PreviousSpeedKnots.HasValue && state.PreviousPitchNoseUpDegrees.HasValue;
         (double along, double cross) = AutoLandDirectController.GetOffsetsMeters(input.Plan.Points[4].Position,
             input.Plan.CourseTrueDegrees, input.Position);
-        bool insideRunway = along >= 0 && along <= input.Plan.Runway.LengthMeters &&
+        bool insideRunway = along >= -AutoLandDescentCurve.P4DistanceBehindThresholdMeters &&
+            along <= input.Plan.Runway.LengthMeters - AutoLandDescentCurve.P4DistanceBehindThresholdMeters &&
             Math.Abs(cross) <= input.Plan.Runway.WidthMeters / 2;
         double paEntrySpeed = state.PaEntrySpeedKnots ?? input.IndicatedAirspeedKnots;
         bool passedP3 = state.PassedP3 || along >= -input.Plan.Points[3].DistanceBeforeThresholdMeters;
@@ -415,7 +479,8 @@ public static class AutoLandLandingController
         int runwayContacts = input.OnGround && airborne && insideRunway
             ? (continuous ? state.RunwayContactSamples : 0) + 1 : 0;
         bool runwayTouchdown = state.RunwayTouchdownConfirmed || runwayContacts >= 2;
-        bool cut = state.ThrottleCut || input.AltitudeAboveGroundFeet <= 5 || touchdown;
+        // Ab Beginn des Abfangens immer Leerlauf, damit das Flugzeug nicht mit Restschub über die Bahn schwebt.
+        bool cut = state.ThrottleCut || along >= curve.FlareStartAlongMeters || input.AltitudeAboveGroundFeet <= AircraftProfile.Active.LandingThrottleCutAglFeet || touchdown;
         if (!cut && (!double.IsFinite(input.WeightPounds) || input.WeightPounds <= 0))
             return new(state with { PreviousVerticalSpeedFeetPerSecond = null,
                 PreviousSpeedKnots = null, PreviousPitchNoseUpDegrees = null,
@@ -434,35 +499,45 @@ public static class AutoLandLandingController
         if (!completed)
         {
             if (requestedFlapsStage == 0 && along >= p2 &&
-                Math.Abs(input.IndicatedAirspeedKnots - flapsGateSpeed) <= 2)
+                Math.Abs(input.IndicatedAirspeedKnots - flapsGateSpeed) <= 2 &&
+                AircraftProfile.Active.LandingFlapSpeedAllowed(1, input.IndicatedAirspeedKnots))
             {
                 requestedFlapsStage = 1;
                 releaseAlong ??= along;
             }
             else if (requestedFlapsStage == 1 && releaseAlong is { } released &&
-                along >= (released + p3) / 2)
+                along >= (released + p3) / 2 &&
+                AircraftProfile.Active.LandingFlapSpeedAllowed(2, input.IndicatedAirspeedKnots))
                 requestedFlapsStage = 2;
-            else if (requestedFlapsStage == 2 && passedP3)
+            else if (requestedFlapsStage == 2 && passedP3 &&
+                AircraftProfile.Active.LandingFlapSpeedAllowed(3, input.IndicatedAirspeedKnots))
                 requestedFlapsStage = 3;
         }
         bool flaps = state.FlapsStageOne || requestedFlapsStage >= 1;
         int? flapsIndex = completed ? 0 : requestedFlapsStage > state.RequestedFlapsStage ? requestedFlapsStage : null;
-        bool requestGearDown = passedP3 && !state.GearDownRequested;
+        // Ab P1 zu schnell fuer die Klappenfreigabe: Das Fahrwerk bremst (Einziehfahrwerk, IAS <= VLO aus), statt dass die
+        // Klappen erst im Abfangen freigegeben werden.
+        bool gearBrake = passedP1 && requestedFlapsStage == 0 &&
+            input.IndicatedAirspeedKnots > flapsGateSpeed + 2 &&
+            AircraftProfile.Active.GearBrakeAllowed(input.IndicatedAirspeedKnots);
+        bool requestGearDown = (passedP3 || gearBrake) && !state.GearDownRequested &&
+            AircraftProfile.Active.GearExtensionAllowed(input.IndicatedAirspeedKnots);
         double targetAltitude = input.Plan.Runway.AltitudeMeters / 0.3048 + curve.HeightAboveRunwayFeet;
         double heightFeedbackRate = 0.2;
-        if (along >= 0)
+        double heightError = targetAltitude - input.AltitudeMslFeet;
+        // Die Bahnhöhe aus der Flughafendatenbank liegt einige Fuß neben dem simulierten Boden (C152 ETNJ: ~5 ft);
+        // die Kurve verlangte beim Radkontakt noch Sinken (-143 ft/min) und das Flugzeug hüpfte. Ab 300 m vor dem Abfangen
+        // wird die Abweichung ab 40 ft Radhöhe weich (voll unter 20 ft) auf die gemessene Höhe der Räder über Grund umgestellt.
+        if (along >= curve.FlareStartAlongMeters - 300 && !input.OnGround && double.IsFinite(input.GearHeightFeet) &&
+            input.GearHeightFeet is >= -1 and <= 200)
         {
-            // Relative statt absolute Resthöhenrückführung: h' = -n*h/(D-x).
-            // Der Abtasthorizont vermeidet die Singularität und den Rückführungssprung am Zielpunkt.
-            double exponent = 440 * curve.TouchdownAlongMeters /
-                (60 * input.Plan.Points[3].DistanceBeforeThresholdMeters);
-            double remainingDistance = Math.Max(curve.TouchdownAlongMeters - along,
-                input.GroundSpeedMetersPerSecond * dt);
-            if (remainingDistance > 0)
-                heightFeedbackRate += exponent * input.GroundSpeedMetersPerSecond / remainingDistance;
+            double radarWeight = Math.Clamp((40 - input.GearHeightFeet) / 20, 0, 1);
+            double radarError = (curve.HeightAboveRunwayFeet - Math.Max(0, input.GearHeightFeet)) *
+                Math.Min(heightFeedbackRate, 0.5) / heightFeedbackRate;
+            heightError = (1 - radarWeight) * heightError + radarWeight * radarError;
         }
         double targetVs = curve.SlopeFeetPerMeter * input.GroundSpeedMetersPerSecond +
-            (targetAltitude - input.AltitudeMslFeet) * heightFeedbackRate;
+            heightError * heightFeedbackRate;
         double pitch = -input.PitchDegrees;
         // Nur Istwerte schätzen den aerodynamischen Versatz; Sollabweichungen dürfen nicht darin verschwinden.
         // Der Tiefpass trennt die langsame Anpassung von der unmittelbaren Pitch-/Ratendämpfung.
@@ -488,22 +563,30 @@ public static class AutoLandLandingController
         double flightPathRate = continuous && state.PreviousFlightPathDegrees is { } previousFlightPath
             ? (flightPath - previousFlightPath) / dt : 0;
         double[] pathDynamics = state.FlightPathDynamics?.ToArray() ?? [measuredOffset, 0, 0, 0];
+        // Der Klappenterm ist beim ersten Setzen unbeobachtet. Mit unendlicher Priorvarianz übernähme er beim
+        // Umschalten sofort das gesamte Prädiktionsresiduum und erzeugte einen Sprung der Sollnase (Hüpfer).
         double[] pathCovariance = state.FlightPathCovariance?.ToArray() ??
-            [1e6, 0, 0, 0, 0, 1e6, 0, 0, 0, 0, 1e6, 0, 0, 0, 0, 1e6];
+            [1e6, 0, 0, 0, 0, 1e6, 0, 0, 0, 0, 0.05, 0, 0, 0, 0, 1e6];
         if (continuous && !input.OnGround)
             Identify(pathDynamics, pathCovariance,
                 [1, input.IndicatedAirspeedKnots - input.ApproachSpeedKnots,
                     state.FlapsStageOne ? 1 : 0, flightPathRate], measuredOffset, dt);
         // Lokal linearisierter Anstellwinkel über IAS/Klappen und identifizierter Flugbahnverzug.
         // Die Vorsteuerung verwendet ausschließlich Istwerte, nicht die Sollhöhenabweichung.
-        bool pathIdentified = pathDynamics[3] > 0 && pathCovariance[15] < 0.01 * pathDynamics[3] * pathDynamics[3];
+        // Die Identifikation wird stetig eingeblendet (volles Gewicht ab Relativvarianz 0,01, kein Gewicht ab 0,04).
+        // Eine harte Schwelle schaltete Verstärkung, Vorsteuerung und Versatzmodell gleichzeitig um und erzeugte
+        // einen Höhenruderstoss mit anschließendem Nicken.
+        double pathWeight = pathDynamics[3] > 0
+            ? Math.Clamp((0.04 * pathDynamics[3] * pathDynamics[3] - pathCovariance[15]) /
+                (0.03 * pathDynamics[3] * pathDynamics[3]), 0, 1) : 0;
+        bool pathIdentified = pathWeight > 0;
         double targetPath = PathAngle(targetVs, input.TrueAirspeedKnots);
         double targetPathRate = continuous && state.PreviousTargetPathDegrees is { } previousTargetPath
             ? state.TargetPathRateDegreesPerSecond + rateWeight *
                 ((targetPath - previousTargetPath) / dt - state.TargetPathRateDegreesPerSecond) : 0;
         double predictedOffset = pathIdentified
-            ? pathDynamics[0] + pathDynamics[1] * (input.IndicatedAirspeedKnots - input.ApproachSpeedKnots) +
-                pathDynamics[2] * (state.FlapsStageOne ? 1 : 0) + pathDynamics[3] * targetPathRate : pathOffset;
+            ? pathOffset + pathWeight * (pathDynamics[0] + pathDynamics[1] * (input.IndicatedAirspeedKnots - input.ApproachSpeedKnots) +
+                pathDynamics[2] * (state.FlapsStageOne ? 1 : 0) + pathDynamics[3] * targetPathRate - pathOffset) : pathOffset;
         double targetPitch = predictedOffset + targetPath;
         double pitchError = targetPitch - pitch;
         double feedforwardPitch = targetPitch;
@@ -521,12 +604,16 @@ public static class AutoLandLandingController
                 (rawPitchRate - previousRawRate) / dt, dt);
         // q' = A*u - B*q + C wird nur aus gemessenen Bewegungen und eigenen Befehlen gelernt.
         // Keine Flugzeugautorität oder Dämpfung aus den synthetischen Tests übernehmen.
-        bool pitchIdentified = dynamics[0] > 0 && dynamics[1] >= 0 && covariance[0] < 0.01 * dynamics[0] * dynamics[0];
+        double pitchWeight = dynamics[0] > 0 && dynamics[1] >= 0
+            ? Math.Clamp((0.04 * dynamics[0] * dynamics[0] - covariance[0]) / (0.03 * dynamics[0] * dynamics[0]), 0, 1) : 0;
+        bool pitchIdentified = pitchWeight > 0;
         double feedforward = pitchIdentified
-            ? (dynamics[1] * desiredPitchRate + desiredPitchAcceleration) / dynamics[0] : 0;
+            ? pitchWeight * (dynamics[1] * desiredPitchRate + desiredPitchAcceleration) / dynamics[0] : 0;
         // Gemessene Dämpfung/Autorität ergeben die gleiche Fehlerabklingzeit statt modellabhängiger Verzögerung.
-        double pitchGain = 0.5 * (pitchIdentified ? (PitchGain + dynamics[1] / dynamics[0]) /
-            PitchPathOffsetTimeConstantSeconds : PitchGain);
+        double pitchGain = pitchIdentified
+            ? 0.5 * (PitchGain + pitchWeight * ((PitchGain + dynamics[1] / dynamics[0]) /
+                PitchPathOffsetTimeConstantSeconds - PitchGain))
+            : 0.5 * PitchGain;
         double pitchFeedback = pitchGain * pitchError - PitchRateGain * (pitchRate - desiredPitchRate) + feedforward;
         double elevatorBias = state.PitchPathOffsetDegrees.HasValue ? state.ElevatorBias :
             input.ElevatorPosition - pitchFeedback;
@@ -544,23 +631,24 @@ public static class AutoLandLandingController
             (input.IndicatedAirspeedKnots - state.PreviousSpeedKnots.GetValueOrDefault()) / dt,
             targetSpeed, input.WeightPounds, input.AltitudeMslFeet) : [];
         throttleElapsed = Math.Max(0, throttleElapsed - throttleSteps * ThrottlePeriodSeconds);
+        double minimumThrottle = AircraftProfile.Active.LandingMinimumThrottlePercent;
         double[] throttles = state.ThrottleCommandsPercent is { } held &&
             held.Count == input.ThrottlePositionsPercent.Count ? [.. held] : [.. input.ThrottlePositionsPercent];
         for (int engine = 0; engine < throttles.Length; engine++)
         {
             if (cut)
             {
-                throttles[engine] = 0;
+                throttles[engine] = AircraftProfile.Active.LandingCutThrottlePercent;
                 continue;
             }
             if (reduceForFlaps)
             {
-                throttles[engine] = 25;
+                throttles[engine] = minimumThrottle;
                 continue;
             }
             foreach (double change in changes)
-                if ((change < 0 && throttles[engine] > 25) || (change > 0 && throttles[engine] < 100))
-                    throttles[engine] = Math.Clamp(throttles[engine] + change * throttleSteps, 25, 100);
+                if ((change < 0 && throttles[engine] > minimumThrottle) || (change > 0 && throttles[engine] < 100))
+                    throttles[engine] = Math.Clamp(throttles[engine] + change * throttleSteps, minimumThrottle, 100);
         }
         AutoLandLandingState updated = state with
         {
@@ -901,6 +989,9 @@ public static class AutoLandAlignment
     // 10-s-HDG-Nachführung plus 0,5-Drehratenvorhalt des vorhandenen HeadingTurnController.
     // Dies ist eine Führungsannahme, kein zusätzliches Bank-, Geschwindigkeits- oder Abbruchlimit.
     private const double HeadingResponseSeconds = 15;
+    // Der HDG-Regler folgt einem Kurssollwert mit einer Verzögerung von rund 6 s (Drehratensoll = Fehler/5 s mit
+    // Drehratendämpfung). Ein längerer Vorhalt lässt das Flugzeug in der Kurve enger als die Sollkurve fliegen.
+    private const double PreviewSeconds = 6;
 
     public static AutoLandAlignmentOutput Update(AutoLandAlignmentState state, AutoLandAlignmentInput input)
     {
@@ -954,7 +1045,7 @@ public static class AutoLandAlignment
         // statt die lokale Krümmung über Kurvenende/Krümmungswechsel hinaus fortzusetzen.
         // Bei konstanter Krümmung bleibt der bisherige Vorhalt unverändert.
         double previewHeading = PreviewHeading(points, segment, fraction,
-            groundSpeed * HeadingResponseSeconds / speedFactor);
+            groundSpeed * PreviewSeconds / speedFactor);
         double target = Normalize(previewHeading + correction + windCorrection);
         // Auch am letzten Segment tangential führen: direktes Zurückpeilen auf PA
         // würde bei seitlichem Vorbeiflug einen unnötigen Vollkreis verlangen.

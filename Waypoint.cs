@@ -69,6 +69,9 @@ public record WaypointNavigation(double MagneticHeadingDegrees, double? Altitude
 public sealed class WaypointManager
 {
     private const double EarthRadiusKilometers = 6371.0;
+    private const double FlyByDesignBankDegrees = 27.0;
+    private const double FlyByControllerLagSeconds = 8.0;
+    private const double AltitudePassedMarginKilometers = 0.05;
     private const string Channel = "autoFly.waypoints";
     private readonly List<WaypointSnapshot> waypoints = [];
     private double? routeHeightAboveGroundFeet;
@@ -82,6 +85,7 @@ public sealed class WaypointManager
     private bool navigationRepeating;
     private (double Latitude, double Longitude)? initialLegStart;
     private (double Latitude, double Longitude, double Radius)? previousTransition;
+    private (WaypointSnapshot Point, double MinimumDistance)? altitudeHold;
 
     /// <summary>Wird synchron nach einer tatsächlichen Zustandsänderung ausgelöst.</summary>
     public event EventHandler? Changed;
@@ -393,6 +397,7 @@ public sealed class WaypointManager
             {
                 initialLegStart = null;
                 previousTransition = null;
+                altitudeHold = null;
             }
             navigationRoute = [.. waypoints];
             navigationTargetId = waypoints[index].Id;
@@ -411,9 +416,15 @@ public sealed class WaypointManager
         double turn = next < 0 || incomingLength < 1e-9 ? 0.0 : Math.Abs(SignedHeadingDifference(
             Bearing(target.Latitude, target.Longitude, startLatitude, startLongitude) + 180.0,
             Bearing(target.Latitude, target.Longitude, waypoints[next].Latitude, waypoints[next].Longitude)));
-        double speedScale = 0.1 + 0.9 * Math.Clamp(
-            (speedKnots - stallSpeedKnots) / (cruiseSpeedKnots - stallSpeedKnots), 0.0, 1.0);
-        double radius = speedKilometersPerSecond * Math.Max(20.0, turn / 3.0 * speedScale);
+        // Fly-by: Die Kurve beginnt vor dem Ziel, sodass das Flugzeug beim Passieren bereits auf dem Folgeleg liegt.
+        // Vorhaltstrecke = R*tan(Kursänderung/2) mit dem Kurvenradius R bei der Entwurfsquerneigung (knapp unter der
+        // Bankgrenze der Wegpunktfolge von 30 Grad, also die engste Kurve) plus Reglerverzögerung; mindestens 20 Flugsekunden für die Spurkorrektur.
+        double speedMetersPerSecond = speedKnots * 0.514444;
+        double turnRadiusKilometers = speedMetersPerSecond * speedMetersPerSecond /
+            (9.80665 * Math.Tan(FlyByDesignBankDegrees * Math.PI / 180.0)) / 1000.0;
+        double flyByLead = turnRadiusKilometers * Math.Tan(Math.Min(turn, 165.0) / 2.0 * Math.PI / 180.0) +
+            speedKilometersPerSecond * FlyByControllerLagSeconds;
+        double radius = Math.Max(speedKilometersPerSecond * 20.0, flyByLead);
         // Disjunkte Übergangsbereiche verhindern radiusbedingtes Überspringen dichter Ziele.
         radius = Math.Min(radius, incomingLength * 0.45);
         if (next >= 0)
@@ -460,21 +471,32 @@ public sealed class WaypointManager
             Commit();
             navigationRevision = expectedRevision;
             previousTransition = (target.Latitude, target.Longitude, radius);
+            altitudeHold = next >= 0 ? (target, distance) : null;
         }
         int activeIndex = waypoints.FindIndex(IsActive);
         if (activeIndex < 0 || !double.IsFinite(trueHeading))
             return null;
         WaypointSnapshot active = waypoints[activeIndex];
-        double? altitude = active.TargetAltitudeFeet;
-        int following = activeIndex + 1 < waypoints.Count ? activeIndex + 1 : repeating ? 0 : -1;
-        if (!active.HeightAboveGroundFeet.HasValue && following >= 0 &&
-            waypoints[following].AltitudeFeet is double nextAltitude && (!altitude.HasValue || nextAltitude > altitude.Value))
-            altitude = nextAltitude;
+        // Die Höhe des Folgepunkts gilt erst, nachdem der Vorgänger passiert ist (Abstand wächst wieder); bis dahin
+        // bleibt die Höhe des soeben angeflogenen Wegpunkts. Ohne Höhenangabe bleibt die bisherige Sollhöhe bestehen.
+        WaypointSnapshot heightSource = active;
+        if (altitudeHold is { } hold)
+        {
+            double holdDistance = DistanceKilometers(latitude, longitude, hold.Point.Latitude, hold.Point.Longitude);
+            if (holdDistance > hold.MinimumDistance + AltitudePassedMarginKilometers)
+                altitudeHold = null;
+            else
+            {
+                altitudeHold = (hold.Point, Math.Min(hold.MinimumDistance, holdDistance));
+                heightSource = hold.Point;
+            }
+        }
+        double? altitude = heightSource.TargetAltitudeFeet;
 
         return new WaypointNavigation(NormalizeHeading(Math.Round(NormalizeHeading(
             trueHeading - NormalizeHeading(declination)), 2)), altitude)
         {
-            HeightAboveGroundFeet = active.HeightAboveGroundFeet,
+            HeightAboveGroundFeet = heightSource.HeightAboveGroundFeet,
             TransitionRadiusKilometers = radius
         };
     }
@@ -737,6 +759,8 @@ public partial class AutoflyMain
     private bool waypointClientInstalling;
     private bool waypointCommandInProgress;
     private ulong waypointNavigationId;
+    private const double WaypointMaximumBankDegrees = 30.0;
+    private bool waypointBankLimitApplied;
 
     private void InitializeWaypointControls()
     {
@@ -751,6 +775,17 @@ public partial class AutoflyMain
         enabled = enabled && !IsAutostartActive;
         _isWayPointFollow = enabled;
         TsbFollow.BackColor = enabled ? System.Drawing.Color.LightGreen : System.Drawing.Color.LightGray;
+        // Engste Kurve: Die Wegpunktfolge darf bis 30 Grad Bank fliegen; das übrige HDG-Tuning bleibt unverändert.
+        if (autopilot != null && enabled)
+        {
+            autopilot.HeadingMaximumBankDegrees = WaypointMaximumBankDegrees;
+            waypointBankLimitApplied = true;
+        }
+        else if (autopilot != null && waypointBankLimitApplied)
+        {
+            autopilot.HeadingMaximumBankDegrees = HeadingTurnController.DefaultMaximumBankDegrees;
+            waypointBankLimitApplied = false;
+        }
     }
 
     private void TsbFollow_Click(object? sender, EventArgs e)

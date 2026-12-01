@@ -48,11 +48,18 @@ public static class AutostartControlOutput
         return Math.Clamp(measuredRudderPercent / 100.0 + update * elapsed / 0.1, -1.0, 1.0);
     }
 
-    public static double CalculateThrottle(double measuredThrottlePercent, double elapsedSeconds, bool enabled)
+    public static double CalculateThrottle(double measuredThrottlePercent, double elapsedSeconds, bool enabled,
+        double? commandRampPercentPerSecond = null, double previousCommandPercent = 0.0)
     {
         if (!enabled || !double.IsFinite(measuredThrottlePercent) || measuredThrottlePercent < 0.0 ||
-            measuredThrottlePercent > 100.0 || !double.IsFinite(elapsedSeconds) || elapsedSeconds <= 0.0)
+            measuredThrottlePercent > 105.0 || !double.IsFinite(elapsedSeconds) || elapsedSeconds <= 0.0)
             return 0.0;
+
+        // Hebel mit langer Verzögerung (A310): Rampe vom letzten Befehl, nicht vom nachlaufenden Istwert.
+        // Obergrenze 97 %: ein Istwert über 100 % wird oben als ungültig verworfen (A310-Hebel läuft bis 101,9 %).
+        if (commandRampPercentPerSecond is double ramp)
+            return Math.Min(97.0, Math.Max(measuredThrottlePercent, previousCommandPercent) +
+                ramp * Math.Min(elapsedSeconds, 0.25));
 
         // Pomax: ein Prozentpunkt je 100 ms, bezogen auf den jeweiligen Motor-Istwert.
         return Math.Min(100.0, measuredThrottlePercent + 10.0 * Math.Min(elapsedSeconds, 0.25));
@@ -106,6 +113,7 @@ public sealed record AutostartFlightInput(
     public double? TrueHeadingDegrees { get; init; }
     public double? RunwayTrueHeadingDegrees { get; init; }
     public double AileronPercent { get; init; }
+    public double RudderPercent { get; init; }
 }
 
 /// <summary>Normierte Achssollwerte, keine Bestätigung ihrer Wirkung; Duplikate erlauben kein Senden.</summary>
@@ -121,6 +129,8 @@ public sealed record AutostartFlightOutput(AutostartFlightStage Stage, bool IsNe
     public double RollRateDegreesPerSecond { get; init; }
     /// <summary>Querrudertrimmung normiert (percent over 100), rechts positiv.</summary>
     public double AileronTrimPosition { get; init; }
+    /// <summary>Seitenruder normiert, rechts positiv; nur im Anfangssteigflug.</summary>
+    public double RudderPosition { get; init; }
     public bool SpeedLimited { get; init; }
     public bool PitchLimited { get; init; }
 }
@@ -133,9 +143,13 @@ public sealed class AutostartFlightController
     // Lokale, vorläufige Toleranzen und Dämpfungszeiten; keine ALT-/HDG-Abstimmung.
     public const double VerticalSpeedToleranceFeetPerMinute = 50.0;
     public const double HeadingToleranceDegrees = 2.0;
-    private const double RateDampingSeconds = 1.0;
     private const double MaximumNoseUpDegrees = 10.0;
+    // Rotation auf eine feste Sollnase statt offener Höhenruderrampe: die Rampe überrotierte bis 17 Grad.
+    public const double RotationTargetNoseUpDegrees = 8.0;
+    public const double PitchIntegralGainPerDegreeSecond = 0.005;
+    public const double PitchLeadSeconds = 2.0;
     private double? previousVerticalSpeed;
+    private double? previousNoseUp;
     private double? previousBank;
     private DateTime lastSampleUtc;
     private DateTime rotationStartedUtc;
@@ -192,8 +206,6 @@ public sealed class AutostartFlightController
         climbSpeed = input.ClimbSpeedKnots;
         double gap = lastSampleUtc == default ? 0.1 : (input.SampleUtc - lastSampleUtc).TotalSeconds;
         lastSampleUtc = input.SampleUtc;
-        // Unveränderter Zeitbezug der Rotation, dt maximal 250 ms.
-        double scale = Math.Min(gap, 0.25) / 0.1;
         bool initial = output.Stage == AutostartFlightStage.WaitingForVr;
         if (initial && input.IndicatedAirspeedKnots < rotationSpeed)
         {
@@ -220,22 +232,15 @@ public sealed class AutostartFlightController
         previousVerticalSpeed = input.VerticalSpeedFeetPerMinute;
         previousBank = input.BankDegrees;
         double error = TargetVerticalSpeedFeetPerMinute - input.VerticalSpeedFeetPerMinute;
-        double damping = Math.Clamp(verticalSpeedRate * RateDampingSeconds,
-            -TargetVerticalSpeedFeetPerMinute, TargetVerticalSpeedFeetPerMinute);
-        // Vorzeichen des Regelfehlers erhalten: stärkeres Sinken darf die
-        // Hochziehkorrektur nicht auf null reduzieren. VS-Trend wirkt vorausschauend.
-        double elevatorCorrection = step * Math.Clamp(
-            (error - damping) / TargetVerticalSpeedFeetPerMinute, -1, 1) * scale;
-        bool pitchLimited = input.PitchDegrees <= -MaximumNoseUpDegrees;
-        if (pitchLimited)
-        {
-            // Kein Sprung auf Neutral: nur den begrenzten Korrekturschritt ändern.
-            double excess = (-input.PitchDegrees - MaximumNoseUpDegrees) / MaximumNoseUpDegrees;
-            elevatorCorrection = Math.Min(elevatorCorrection, -step * Math.Clamp(excess, 0, 1) * scale);
-        }
+        // Pitch ist Nase-hoch negativ. PI auf die Sollnase mit Vorhalt aus der Nickrate (Geschwindigkeitsform).
+        double noseUp = -input.PitchDegrees;
+        double noseUpRate = ratesAvailable && previousNoseUp.HasValue ? (noseUp - previousNoseUp.Value) / gap : 0;
+        previousNoseUp = noseUp;
+        double pitchError = RotationTargetNoseUpDegrees - noseUp;
+        double elevatorCorrection = PitchIntegralGainPerDegreeSecond *
+            (pitchError - PitchLeadSeconds * noseUpRate) * Math.Min(gap, 0.25);
+        bool pitchLimited = noseUp >= MaximumNoseUpDegrees;
         double elevator = initial ? 5 * step : input.ElevatorPercent / 100.0 + elevatorCorrection;
-        if (initial && pitchLimited)
-            elevator = input.ElevatorPercent / 100.0 + elevatorCorrection;
         double? headingError = input.TrueHeadingDegrees.HasValue
             ? (input.RunwayTrueHeadingDegrees!.Value - input.TrueHeadingDegrees.Value + 540.0) % 360.0 - 180.0
             : null;
@@ -266,7 +271,13 @@ public sealed class AutostartFlightController
 /// <summary>Isolierter Anfangssteigflug; lokale vorläufige Grenzen, keine ALT-/HDG-Abstimmung.</summary>
 public sealed class AutostartInitialClimbController
 {
+    // Übergabe an AP/HDG/LVL und ALT bei 200 ft; der Nickregler per Höhenruder schwang im Steigflug mit der Phugoide.
     public const double HandoverAboveGroundFeet = 200.0;
+    // Sollnase im Steigflug: 8 Grad bei Vy+5 kt, je kt Abweichung 0,4 Grad, begrenzt auf 4..11 Grad.
+    private const double ClimbSpeedMarginKnots = 5.0;
+    // Je Flugzeugtyp (AircraftProfile): Sollnase je kt, I-Verstärkung und Nickraten-Vorhalt im Steigflug.
+    // Der Standard (C172) ist langsamer als die Rotation, weil 0,005 im Steigflug aufschwang.
+    private AircraftProfile profile = AircraftProfile.Default;
     // Vorläufige lokale Grenzen, nicht aus Pomax oder den Joystick-Prozenten abgeleitet:
     // maximal +/-5 % Quertrimmung und maximal 0,5 Prozentpunkte Änderung je Sekunde.
     public const double MaximumAileronTrimPosition = 0.05;
@@ -278,7 +289,12 @@ public sealed class AutostartInitialClimbController
     private uint sessionId;
     private string? aircraftTitle;
     private double? previousBank;
-    private double highestAboveGroundFeet;
+    private double? previousNoseUp;
+    private double? windowNoseUp;
+    private DateTime windowUtc;
+    private double windowRate;
+    private double? previousHeadingError;
+    private double lastElevator = double.NaN;
     private AutostartFlightOutput output = new(AutostartFlightStage.InitialClimb, false, 0, 0, true, null);
 
     public AutostartFlightOutput Update(AutostartFlightInput input, DateTime nowUtc)
@@ -327,26 +343,60 @@ public sealed class AutostartInitialClimbController
             startedUtc = input.SampleUtc;
             sessionId = input.SessionId;
             aircraftTitle = input.AircraftTitle;
+            profile = AircraftProfile.Resolve(input.AircraftTitle);
         }
         lastSampleUtc = input.SampleUtc;
         // Lokale Überwachungsgrenze: kein unbegrenzt fortgesetzter Steigversuch.
         if ((input.SampleUtc - startedUtc).TotalSeconds > 180)
             return Fail("FlightTimeout");
-        highestAboveGroundFeet = Math.Max(highestAboveGroundFeet, input.AboveGroundFeet);
-        // Höhenabhängige Rampe: bis 100 ft 15 %, bei 200 ft 10 %.
-        // Ein späterer Höhenverlust darf den Ausschlag nicht wieder erhöhen.
-        double elevator = 0.15 - 0.05 * Math.Clamp(
-            (highestAboveGroundFeet - 100.0) / (HandoverAboveGroundFeet - 100.0), 0.0, 1.0);
+        // Nase-hoch ist negativer Pitch. PI mit Nickratenvorhalt auf eine IAS-abhängige Sollnase;
+        // die frühere offene Rampe (15 -> 10 %) ließ die Nase bis 17 Grad steigen und IAS auf 60 kt fallen.
+        double noseUp = -input.PitchDegrees;
+        bool ratesAvailable = !first && gap >= 0.05 && gap <= 0.25;
+        double noseUpRate = ratesAvailable && previousNoseUp.HasValue ? (noseUp - previousNoseUp.Value) / gap : 0;
+        previousNoseUp = noseUp;
+        if (profile.ClimbPitchRateWindowSeconds > 0)
+        {
+            // Über ein Zeitfenster differenzieren und den Wert bis zum nächsten Fenster halten.
+            if (first || !windowNoseUp.HasValue)
+            {
+                windowNoseUp = noseUp;
+                windowUtc = input.SampleUtc;
+                windowRate = 0;
+            }
+            else
+            {
+                double span = (input.SampleUtc - windowUtc).TotalSeconds;
+                if (span >= profile.ClimbPitchRateWindowSeconds)
+                {
+                    windowRate = span <= 0.5 ? (noseUp - windowNoseUp.Value) / span : 0;
+                    windowNoseUp = noseUp;
+                    windowUtc = input.SampleUtc;
+                }
+            }
+            noseUpRate = windowRate;
+        }
+        double targetNoseUp = Math.Clamp(AutostartFlightController.RotationTargetNoseUpDegrees +
+            profile.ClimbPitchPerKnotDegrees * (input.IndicatedAirspeedKnots - (input.ClimbSpeedKnots + ClimbSpeedMarginKnots)),
+            4.0, 11.0);
+        double elevatorBase = double.IsNaN(lastElevator) ? input.ElevatorPercent / 100.0 : lastElevator;
+        double elevator = Math.Clamp(elevatorBase + profile.ClimbPitchIntegralGain *
+            ((targetNoseUp - noseUp) - profile.ClimbPitchLeadSeconds * noseUpRate) * Math.Min(gap, 0.25),
+            -1.0, 1.0);
+        lastElevator = elevator;
         if (input.AboveGroundFeet >= HandoverAboveGroundFeet)
             return output = output with { Stage = AutostartFlightStage.ReadyForHandover, IsNewSample = true,
-                ElevatorPosition = 0.10,
-                ElevatorCorrection = 0.10 - input.ElevatorPercent / 100.0, SampleIntervalSeconds = gap };
+                ElevatorPosition = elevator,
+                ElevatorCorrection = elevator - input.ElevatorPercent / 100.0, SampleIntervalSeconds = gap };
 
-        bool ratesAvailable = !first && gap >= 0.05 && gap <= 0.25;
         double rollRate = ratesAvailable && previousBank.HasValue
             ? (input.BankDegrees - previousBank.Value) / gap : 0;
         previousBank = input.BankDegrees;
         double headingError = Math.IEEERemainder(runway - heading, 360);
+        // Ohne Seitenruder gierte die Cessna bei Vollgas und geringer Fahrt um bis zu 14 Grad nach links.
+        double rudder = AutostartControlOutput.CalculateRudderPosition(input.RudderPercent, headingError,
+            previousHeadingError, gap, true);
+        previousHeadingError = headingError;
         // SimConnect: Rechtsbank negativ; positive Querruderausgabe baut Rechtsbank auf.
         double targetBank = -Math.Clamp(headingError * 0.5, -5, 5);
         double aileron = Math.Clamp((input.BankDegrees - targetBank) * 0.02 + rollRate * 0.01, -0.15, 0.15);
@@ -362,6 +412,7 @@ public sealed class AutostartInitialClimbController
         {
             IsNewSample = true, ElevatorPosition = elevator,
             AileronPosition = aileron, AileronTrimPosition = trim, SampleIntervalSeconds = gap,
+            RudderPosition = rudder,
             ElevatorCorrection = elevator - input.ElevatorPercent / 100, HeadingErrorDegrees = headingError,
             TargetBankDegrees = targetBank, RollRateDegreesPerSecond = rollRate
         };
@@ -843,7 +894,8 @@ internal sealed class Autostart
             for (int engine = 0; engine < throttlePercents.Length; engine++)
                 throttlePercents[engine] = AutostartControlOutput.CalculateThrottle(
                     snapshot.EngineThrottles[engine].Value, elapsed,
-                    Phase is AutostartPhase.StartRoll or AutostartPhase.Rotation);
+                    Phase is AutostartPhase.StartRoll or AutostartPhase.Rotation,
+                    AircraftProfile.Active.AutostartThrottleRampPercentPerSecond, throttlePercents[engine]);
             previousHeadingError = headingError;
             lastRollSampleUtc = snapshot.TrueHeadingDegrees.LastUpdatedUtc;
             lastControlUtc = snapshot.OnGround.LastUpdatedUtc;
@@ -967,7 +1019,7 @@ internal sealed class Autostart
                 AutostartValue<double> throttle = engine < snapshot.EngineThrottles.Length
                     ? snapshot.EngineThrottles[engine] : default;
                 ValidateNumber(throttle, $"GENERAL ENG THROTTLE LEVER POSITION:{engine + 1}", nowUtc, true,
-                    value => value >= 0.0 && value <= 100.0, telemetry);
+                    value => value >= 0.0 && value <= 105.0, telemetry);
             }
         }
         ValidateNumber(snapshot.RotationSpeedKnots, "DESIGN SPEED MIN ROTATION", nowUtc, false, value => value > 0.0, model);
@@ -988,7 +1040,9 @@ internal sealed class Autostart
             if (vs0 > vs1 || vr <= vs0 || vr > vy || vy <= vs1 || vy > vc)
                 model.Add(new(AutostartCheckCode.InconsistentProfile, "VS0/VS1/VR/VY/VC"));
             else
+            {
                 profile = new(snapshot.Title.Value!, (int)snapshot.NumberOfEngines.Value, vr, vy, vs0, vs1, vc);
+            }
             if (Phase == AutostartPhase.Readiness && snapshot.IndicatedAirspeedKnots.Value >= vr)
                 telemetry.Add(new(AutostartCheckCode.InvalidValue, "AIRSPEED INDICATED"));
         }
@@ -1149,7 +1203,8 @@ public partial class AutoflyMain
         PARKING_BRAKE_SET = 12004,
         FLAPS_UP = 12005,
         GEAR_UP = 12006,
-        FLAPS_1 = 12007
+        FLAPS_1 = 12007,
+        FLAPS_2 = 12008
     }
     private enum AutostartPriority : uint { Highest = 1 }
 
@@ -1261,6 +1316,15 @@ public partial class AutoflyMain
     private bool AutostartRetractionPending => autostartGearCheck.Pending || autostartFlapsCheck.Pending;
     private bool autostartHandoverMonitoring;
     private string? autostartHandoverTitle;
+    // Höhenruder nach der ALT-Übernahme über einige Sekunden auf 0 führen statt als Sprung.
+    private const double AutostartElevatorReleaseSeconds = 5.0;
+    // Bei Vollgas braucht die Cessna im Steigflug weiter Rechtsruder; ein Sprung auf 0 ließ den Kurs um ca. 4 Grad nach links laufen.
+    private const double AutostartRudderReleaseSeconds = 20.0;
+    private double autostartRudderReleaseStartValue;
+    private bool autostartRudderReleased;
+    private DateTime autostartElevatorReleaseStartUtc;
+    private bool autostartElevatorReleased;
+    private double autostartElevatorReleaseStartValue;
     private bool autostartGroundProbePending;                           // Wird auf true gesetzt, wenn die letzte Flugdiagnose noch nicht bestätigt wurde.
     private DateTime autostartGroundProbeDeadlineUtc;
     private DateTime autostartLastFlightDiagnosticUtc;
@@ -1450,17 +1514,30 @@ public partial class AutoflyMain
                 continue;
             AutostartDefinitionId definition = (AutostartDefinitionId)((uint)AutostartDefinitionId.Throttle1 + engine);
             double throttle = engine < throttles.Count ? throttles[engine] : 0.0;
+            if (ThrottleOutput.UsesEvents)
+            {
+                int engineIndex = engine;
+                send(() => ThrottleOutput.SendEvent(connection, engineIndex,
+                    autostartIntegrationError == null ? throttle : 0.0));
+                continue;
+            }
             send(() => connection.SetDataOnSimObject(definition, SimConnect.SIMCONNECT_OBJECT_ID_USER,
                 SIMCONNECT_DATA_SET_FLAG.DEFAULT, autostartIntegrationError == null ? throttle : 0.0));
         }
-        foreach ((AutostartDefinitionId definition, double value) in new[]
+        foreach ((AutostartDefinitionId definition, ControlSurface surface, double value) in new[]
         {
-            (AutostartDefinitionId.ElevatorPosition, elevatorPosition),
-            (AutostartDefinitionId.AileronPosition, aileronPosition)
+            (AutostartDefinitionId.ElevatorPosition, ControlSurface.Elevator, elevatorPosition),
+            (AutostartDefinitionId.AileronPosition, ControlSurface.Aileron, aileronPosition)
         })
-            send(() => connection.SetDataOnSimObject(definition, SimConnect.SIMCONNECT_OBJECT_ID_USER,
-                SIMCONNECT_DATA_SET_FLAG.DEFAULT,
-                AutostartControlOutput.RudderPositionForSend(value, autostartIntegrationError != null)));
+        {
+            double sendValue = AutostartControlOutput.RudderPositionForSend(value, autostartIntegrationError != null);
+            send(() =>
+            {
+                if (!ControlSurfaceOutput.TrySend(connection, surface, sendValue))
+                    connection.SetDataOnSimObject(definition, SimConnect.SIMCONNECT_OBJECT_ID_USER,
+                        SIMCONNECT_DATA_SET_FLAG.DEFAULT, sendValue);
+            });
+        }
         if (aileronTrimPosition.HasValue || autostartRollTrimOwned)
         {
             // Auch bei Abbruch/Sendefehler nur die von Autostart übernommene Quertrimmung lösen.
@@ -1477,13 +1554,28 @@ public partial class AutoflyMain
             });
         }
         // Ausschließlich Pomax' SimVar-Ausgabe; keine zweite Lenkachse mit unbekannter Einzelwirkung.
-        send(() => connection.SetDataOnSimObject(AutostartDefinitionId.RudderPosition,
-            SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT,
-            AutostartControlOutput.RudderPositionForSend(rudderPosition, autostartIntegrationError != null)));
+        double rudderSendValue = AutostartControlOutput.RudderPositionForSend(rudderPosition, autostartIntegrationError != null);
+        send(() =>
+        {
+            if (!ControlSurfaceOutput.TrySend(connection, ControlSurface.Rudder, rudderSendValue))
+                connection.SetDataOnSimObject(AutostartDefinitionId.RudderPosition,
+                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, rudderSendValue);
+        });
         foreach (AutostartEventId eventId in Enum.GetValues<AutostartEventId>())
         {
-            if (eventId is AutostartEventId.FLAPS_UP or AutostartEventId.GEAR_UP or AutostartEventId.FLAPS_1)
+            if (eventId is AutostartEventId.FLAPS_UP or AutostartEventId.GEAR_UP or AutostartEventId.FLAPS_1 or AutostartEventId.FLAPS_2)
                 continue; // Einmalbefehle niemals zusammen mit den Bremsen senden.
+            // Vision Jet: PARKING_BRAKE_SET kippt die Parkbremse nur ~50 ms; dort wirkt nur das Eingabeereignis.
+            if (eventId == AutostartEventId.PARKING_BRAKE_SET &&
+                AutostartInputEvent(eventId) is (string parkingInputEvent, double parkingValue))
+            {
+                send(() =>
+                {
+                    if (!InputEventOutput.TrySet(connection, parkingInputEvent, parkingValue))
+                        InputEventOutput.Refresh(connection);
+                });
+                continue;
+            }
             // Fehlerzustand für jeden Aktor neu lesen: der vorige send-Aufruf kann
             // ihn gesetzt haben. Dann keine Bremse mehr lösen und nicht weiter lenken.
             uint value = eventId switch
@@ -1617,6 +1709,10 @@ public partial class AutoflyMain
         if (autostartGearUpSent || s.SessionId != autostartExpectedRequest ||
             !fresh(s.AboveGroundFeet) || !fresh(s.IsGearRetractable))
             return;
+        // VLO einfahren aus der V-Speeds-Tabelle: erst bei zulässiger Fahrt einfahren.
+        if (fresh(s.IndicatedAirspeedKnots) &&
+            !AircraftProfile.Active.GearRetractionAllowed(s.IndicatedAirspeedKnots.Value))
+            return;
         AutostartGearRetractionOutput gear = AutostartControlOutput.CalculateGearRetraction(new(
             autostart.AirborneObserved, autostartGearUpSent, s.AboveGroundFeet.Value, s.IsGearRetractable.Value));
         if (!gear.RequestGearUp)
@@ -1625,10 +1721,32 @@ public partial class AutoflyMain
         SendAutostartRetraction(autostartGearCheck, AutostartEventId.GEAR_UP, nowUtc);
     }
 
+    private static (string Name, double Value)? AutostartInputEvent(AutostartEventId eventId)
+    {
+        AircraftProfile profile = AircraftProfile.Active;
+        (string? name, double value) = eventId switch
+        {
+            AutostartEventId.FLAPS_UP => (profile.FlapSelectorInputEvent, 0.0),
+            AutostartEventId.FLAPS_1 => (profile.FlapSelectorInputEvent, 1.0),
+            AutostartEventId.GEAR_UP => (profile.GearLeverInputEvent, 0.0),
+            AutostartEventId.PARKING_BRAKE_SET => (profile.ParkingBrakeInputEvent, 0.0),
+            _ => ((string?)null, 0.0)
+        };
+        return name == null ? null : (name, value);
+    }
+
     private void SendAutostartRetraction(AutostartRetractionCheck check, AutostartEventId eventId, DateTime nowUtc)
     {
         if (check.Attempts >= 2 || check.Finished)
             return;
+        (string Name, double Value)? inputEvent = AutostartInputEvent(eventId);
+        if (inputEvent != null && simconnect is SimConnect inputConnection &&
+            !InputEventOutput.IsKnown(inputConnection, inputEvent.Value.Name))
+        {
+            // Hashwert noch nicht bekannt: erneut anfordern, der Versuch zählt nicht.
+            InputEventOutput.Refresh(inputConnection);
+            return;
+        }
         autostartRetractionMonitoring = true;
         // Vor dem Senden zählen: Auch ein Übertragungsfehler darf keine Sendeschleife erzeugen.
         check.Attempts++;
@@ -1636,8 +1754,11 @@ public partial class AutoflyMain
         try
         {
             SimConnect connection = simconnect ?? throw new InvalidOperationException("Disconnected");
-            connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, eventId,
-                0u, AutostartPriority.Highest, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+            if (inputEvent != null)
+                InputEventOutput.TrySet(connection, inputEvent.Value.Name, inputEvent.Value.Value);
+            else
+                connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, eventId,
+                    0u, AutostartPriority.Highest, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
             TrackAutostartPacket(connection, eventId == AutostartEventId.GEAR_UP
                 ? AutostartPacketKind.GearRetraction : AutostartPacketKind.FlapsRetraction, autostartExpectedRequest);
             if (check.Attempts == 1)
@@ -1744,7 +1865,8 @@ public partial class AutoflyMain
         {
             TrueHeadingDegrees = s.TrueHeadingDegrees.Value,
             RunwayTrueHeadingDegrees = autostart.RunwayTrueHeading,
-            AileronPercent = s.AileronPercent.Value
+            AileronPercent = s.AileronPercent.Value,
+            RudderPercent = s.RudderPercent.Value
         }, nowUtc);
         if (climb.FailureKey != null)
         {
@@ -1780,7 +1902,7 @@ public partial class AutoflyMain
         }
         if (climb.Stage != AutostartFlightStage.ReadyForHandover)
         {
-            SendAutostartControls([], false, 0, release: true,
+            SendAutostartControls([], false, climb.RudderPosition, release: true,
                 elevatorPosition: climb.ElevatorPosition, aileronPosition: climb.AileronPosition,
                 preserveThrottle: true, allowInitialClimb: true, aileronTrimPosition: climb.AileronTrimPosition);
             if ((nowUtc - autostartLastInitialClimbLogUtc).TotalSeconds >= 1)
@@ -1793,7 +1915,7 @@ public partial class AutoflyMain
             return true;
         }
 
-        // Bei 200 ft AGL ohne Neutralisierung übergeben; bis 500 ft 10 % Höhenruder.
+        // Bei 200 ft AGL AP/HDG/LVL und ALT übergeben; das Höhenruder läuft danach auf neutral.
         try
         {
             SimConnect connection = simconnect ?? throw new InvalidOperationException("Disconnected");
@@ -1803,8 +1925,13 @@ public partial class AutoflyMain
             int heading = AutostartControlOutput.CalculateHandoverTargets(0,
                 autostart.RunwayTrueHeading, s.TrueHeadingDegrees.Value, s.MagneticHeadingDegrees.Value,
                 targetAltitudeFeet: 2000).MagneticHeadingDegrees;
-            connection.SetDataOnSimObject(AutostartDefinitionId.ElevatorPosition,
-                SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, climb.ElevatorPosition);
+            if (!ControlSurfaceOutput.TrySend(connection, ControlSurface.Elevator, climb.ElevatorPosition))
+                connection.SetDataOnSimObject(AutostartDefinitionId.ElevatorPosition,
+                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, climb.ElevatorPosition);
+            TrackAutostartPacket(connection, AutostartPacketKind.Control, autostartExpectedRequest);
+            if (!ControlSurfaceOutput.TrySend(connection, ControlSurface.Rudder, climb.RudderPosition))
+                connection.SetDataOnSimObject(AutostartDefinitionId.RudderPosition,
+                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, climb.RudderPosition);
             TrackAutostartPacket(connection, AutostartPacketKind.Control, autostartExpectedRequest);
             _targetHeading = heading;
             tstbHeading.Text = heading.ToString(CultureInfo.CurrentCulture);
@@ -1816,8 +1943,19 @@ public partial class AutoflyMain
                 throw new InvalidOperationException("Aircraft title unavailable"));
             _isLocalAutopilotActive = _isHDGActive = _isLVLActive = true;
             tsbAP.BackColor = tsbHDG.BackColor = TsbLVL.BackColor = System.Drawing.Color.LightGreen;
+            if (AircraftProfile.Active.AutoThrottleAfterHandover)
+            {
+                controller.AutoThrottleOnOff(true);
+                _isAutoThrottleActive = true;
+                tsbAutoThrottle.BackColor = System.Drawing.Color.LightGreen;
+            }
             autostartHandoverTitle = s.Title.Value;
             autostartHandoverMonitoring = true;
+            autostartElevatorReleaseStartUtc = default;
+            autostartElevatorReleased = false;
+            autostartElevatorReleaseStartValue = climb.ElevatorPosition;
+            autostartRudderReleaseStartValue = climb.RudderPosition;
+            autostartRudderReleased = false;
             // Eigentum abgeben, aber den übergebenen Trimmwert nicht zurücksetzen.
             autostartRollTrimOwned = false;
         }
@@ -1834,9 +1972,30 @@ public partial class AutoflyMain
         autostart.Complete();
         FinishAutostartUi();
         //Debug.WriteLine($"[Debug] {nowUtc:yyyy-MM-dd HH:mm:ss} - [Autostart] Phase=Completed, ManualControl, AP/ALT/HDG/LVL/AutoThrottle bleiben OFF.");
-        Debug.WriteLine($"[Debug] {nowUtc:yyyy-MM-dd HH:mm:ss} - [Autostart] 200 ft Höhe erreicht: AP/HDG/LVL ON, Kurs={_targetHeading}°. Quertrimmung und Quer-/Seitenruder unverändert. Höhenruder 10 %");
+        Debug.WriteLine($"[Debug] {nowUtc:yyyy-MM-dd HH:mm:ss} - [Autostart] 200 ft Höhe erreicht: AP/HDG/LVL ON, Kurs={_targetHeading}°. Quertrimmung und Querruder unverändert, Seitenruder neutral.");
         UpdateAutostartHandoverMonitoring(nowUtc);
         return true;
+    }
+
+    // Zielhöhe/-kurs des Autostarts sind dieselben Werte wie bei der Übergabe in 200 ft; sie stehen schon ab dem Start in der Anzeige.
+    private void ShowAutostartTargets()
+    {
+        AutostartSnapshot s = autostartSnapshot;
+        if (!s.TrueHeadingDegrees.HasValue || !s.MagneticHeadingDegrees.HasValue)
+            return;
+        try
+        {
+            (int altitude, int heading) = AutostartControlOutput.CalculateHandoverTargets(0,
+                autostart.RunwayTrueHeading, s.TrueHeadingDegrees.Value, s.MagneticHeadingDegrees.Value,
+                targetAltitudeFeet: 2000);
+            _targetAltitude = altitude;
+            _targetHeading = heading;
+            tstbAltitude.Text = altitude.ToString(CultureInfo.InvariantCulture);
+            tstbHeading.Text = heading.ToString(CultureInfo.InvariantCulture);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+        }
     }
 
     private void StopAutostartHandoverMonitoring(string reason, bool preserveRetractionChecks = false)
@@ -1859,7 +2018,7 @@ public partial class AutoflyMain
             return;
         AutostartSnapshot s = autostartSnapshot;
         if (GetAutostartBlock(nowUtc) != null || !_isLocalAutopilotActive || !_isHDGActive || !_isLVLActive ||
-            _isALTActive || _isWayPointFollow || terrainFollow.Enabled ||
+            (_isALTActive && autostartElevatorReleaseStartUtc == default) || _isWayPointFollow || terrainFollow.Enabled ||
             s.SessionId != autostartExpectedRequest || s.Title.Value != autostartHandoverTitle ||
             !s.OnGround.HasValue || !autostart.AirborneObserved || !s.AboveGroundFeet.HasValue ||
             !double.IsFinite(s.AboveGroundFeet.Value) || s.AboveGroundFeet.Value < 0 ||
@@ -1878,20 +2037,44 @@ public partial class AutoflyMain
                 autostartFlapsUpSent = true;
                 SendAutostartRetraction(autostartFlapsCheck, AutostartEventId.FLAPS_UP, nowUtc);
             }
-            if (s.AboveGroundFeet.Value >= 500)
+            AutoPilot controller = autopilot ?? throw new InvalidOperationException("Autopilot unavailable");
+            if (autostartElevatorReleaseStartUtc == default)
             {
-                AutoPilot controller = autopilot ?? throw new InvalidOperationException("Autopilot unavailable");
-                // Erst jetzt den festen Höhenruderausschlag lösen, dann ALT übernehmen lassen.
-                connection.SetDataOnSimObject(AutostartDefinitionId.ElevatorPosition,
-                    SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 0.0);
-                TrackAutostartPacket(connection, AutostartPacketKind.Control, autostartExpectedRequest);
+                autostartElevatorReleaseStartUtc = nowUtc;
                 _targetAltitude = 2000;
                 tstbAltitude.Text = _targetAltitude.ToString(CultureInfo.CurrentCulture);
                 controller.localTargetAltDeg = _targetAltitude;
                 controller.AltOnOff(true);
                 _isALTActive = true;
                 tsbALT.BackColor = System.Drawing.Color.LightGreen;
-                StopAutostartHandoverMonitoring("500 ft AGL erreicht: ALT aktiv, Sollhöhe 2000 ft angezeigte Höhe. AP/HDG/LVL bleiben aktiv.", preserveRetractionChecks: true);
+            }
+            // ALT trimmt bereits; das Höhenruder läuft linear auf neutral, damit kein Nickstoß entsteht.
+            double released = Math.Clamp((nowUtc - autostartElevatorReleaseStartUtc).TotalSeconds /
+                AutostartElevatorReleaseSeconds, 0.0, 1.0);
+            if (!autostartElevatorReleased)
+            {
+                double elevatorReleaseValue = autostartElevatorReleaseStartValue * (1.0 - released);
+                if (!ControlSurfaceOutput.TrySend(connection, ControlSurface.Elevator, elevatorReleaseValue))
+                    connection.SetDataOnSimObject(AutostartDefinitionId.ElevatorPosition,
+                        SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, elevatorReleaseValue);
+                TrackAutostartPacket(connection, AutostartPacketKind.Control, autostartExpectedRequest);
+                autostartElevatorReleased = released >= 1.0;
+            }
+            if (!autostartRudderReleased)
+            {
+                double rudderReleased = Math.Clamp((nowUtc - autostartElevatorReleaseStartUtc).TotalSeconds /
+                    AutostartRudderReleaseSeconds, 0.0, 1.0);
+                double rudderReleaseValue = autostartRudderReleaseStartValue * (1.0 - rudderReleased);
+                if (!ControlSurfaceOutput.TrySend(connection, ControlSurface.Rudder, rudderReleaseValue))
+                    connection.SetDataOnSimObject(AutostartDefinitionId.RudderPosition,
+                        SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, rudderReleaseValue);
+                TrackAutostartPacket(connection, AutostartPacketKind.Control, autostartExpectedRequest);
+                autostartRudderReleased = rudderReleased >= 1.0;
+            }
+            if (autostartElevatorReleased && autostartRudderReleased && autostartFlapsUpSent)
+            {
+                AircraftLights.Cruise(connection);
+                StopAutostartHandoverMonitoring("Klappen eingefahren, Höhenruder neutral: ALT aktiv, Sollhöhe 2000 ft angezeigte Höhe. AP/HDG/LVL bleiben aktiv.", preserveRetractionChecks: true);
             }
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException)
@@ -2072,7 +2255,7 @@ public partial class AutoflyMain
             SessionId = autostartExpectedRequest,
             Title = new(sample.Title, nowUtc, true),
             NumberOfEngines = number(sample.EngineCount),
-            RotationSpeedKnots = number(sample.RotationSpeed),
+            RotationSpeedKnots = number(AircraftProfile.Resolve(sample.Title).AutostartRotationSpeedKnots ?? sample.RotationSpeed),
             ClimbSpeedKnots = number(sample.ClimbSpeed),
             StallSpeedLandingKnots = number(sample.StallLanding),
             StallSpeedCleanKnots = number(sample.StallClean),
@@ -2618,6 +2801,7 @@ public partial class AutoflyMain
             return;
         }
         Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Autostart] Startfreigabe liegt vor");
+        ShowAutostartTargets();
         autostartControlsOwned = true;
         autostartInitialClimbController = new();
         autostartLastInitialClimbLogUtc = default;
@@ -2635,8 +2819,15 @@ public partial class AutoflyMain
         try
         {
             SimConnect connection = simconnect ?? throw new InvalidOperationException("Disconnected");
-            connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, AutostartEventId.FLAPS_1,
-                0u, AutostartPriority.Highest, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+            if (AutostartInputEvent(AutostartEventId.FLAPS_1) is (string flapsInputEvent, double flapsValue))
+            {
+                if (!InputEventOutput.TrySet(connection, flapsInputEvent, flapsValue))
+                    InputEventOutput.Refresh(connection);
+            }
+            else
+                connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER,
+                    AircraftProfile.Active.AutostartTakeoffFlapsStage == 2 ? AutostartEventId.FLAPS_2 : AutostartEventId.FLAPS_1,
+                    0u, AutostartPriority.Highest, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
             TrackAutostartPacket(connection, AutostartPacketKind.Control, autostartExpectedRequest);
             Debug.WriteLine($"[Debug] {nowUtc:yyyy-MM-dd HH:mm:ss} - [Autostart] {AutostartEventId.FLAPS_1} angefordert");
         }
@@ -2650,6 +2841,7 @@ public partial class AutoflyMain
         webView2.Visible = true;
         webView2.Focus();
         Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Autostart] Startablauf beginnt");
+        AircraftLights.TakeoffOrLanding(simconnect);
         UpdateAutostartRoll(nowUtc);
     }
 

@@ -1,0 +1,2 @@
+14:28:11.298 [19272] [14-28-11][streamline][warn][tid:19276][22122s:264ms:136us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+14:31:07.963 [19320] [1130/143107.962:ERROR:third_party\crashpad\crashpad\util\file\filesystem_win.cc:128] GetFileAttributes C:\Users\manfr\AppData\Local\StockAppDate\WebView2.Degiro\EBWebView\Crashpad\attachments\4a84e407-f7b0-4cc8-852e-96dc365980dc: Das System kann die angegebene Datei nicht finden. (0x2)

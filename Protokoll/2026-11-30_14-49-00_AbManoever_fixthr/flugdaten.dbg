@@ -1,0 +1,2 @@
+14:49:48.172 [19272] [14-49-48][streamline][info][tid:19276][23419s:138ms:309us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+14:49:48.781 [19272] [14-49-48][streamline][info][tid:19276][23419s:747ms:307us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state

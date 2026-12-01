@@ -1,0 +1,48 @@
+8480	[Debug] 2026-12-01 13:13:06 - AutoFly startet �
+8480	[Debug] 2026-12-01 13:13:06 - MSFS-Verbindung wird hergestellt �
+8480	[Debug] 2026-12-01 13:13:06 - MSFS-Verbindung: Warte auf Verbindung �
+8480	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+17776	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+8480	[Debug] 2026-12-01 13:13:06 - Verbunden mit MSFS 2024
+8480	[Debug] 2026-12-01 13:13:06 - Alle SimVar-Variablen angemeldet
+8480	[Debug] 2026-12-01 13:13:06 - [Autopilot] alle Events angemeldet
+8480	[Debug] 2026-12-01 13:13:06 - Autopilot initialisiert
+8480	[Debug] 2026-12-01 13:13:06 - [Profil] A310: Airbus A310, Schub per Event=True
+8480	[Debug] 2026-12-01 13:13:06 - [Profil] V-Speeds: Airbus A310: VNO=0 VNE=340 VFE=245/180 VLOein=270 VLOaus=270
+8480	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+18464	[13-13-06][streamline][info][tid:18468][18169s:970ms:391us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[13-13-06][streamline][warn][tid:18468][18169s:970ms:538us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[13-13-06][streamline][info][tid:18468][18169s:993ms:913us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[13-13-06][streamline][info][tid:18468][18170s:018ms:832us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[13-13-07][streamline][info][tid:18468][18170s:661ms:026us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+37892	[1201/131336.334:WARNING:third_party\crashpad\crashpad\edge_watson_uploader\win\device_ticket.cc:147] put_Completed(nullptr) failed: -2147483624
+8480	[Debug] 2026-12-01 13:13:40 - [Autostart] Pr�fe Bereitschaft
+8480	[Debug] 2026-12-01 13:13:40 - [Autopilot] ATT:False
+8480	[Debug] 2026-12-01 13:13:40 - [Autopilot] LVL:False
+8480	[Debug] 2026-12-01 13:13:40 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+8480	[Debug] 2026-12-01 13:13:40 - [AirportFacilities] Flugh�fen werden abgerufen �
+8480	[Debug] 2026-12-01 13:13:40 - [AirportFacilities] Flughafen- und Bahndaten f�r ETNT werden abgerufen �
+8480	[Debug] 2026-12-01 12:13:40 - [Autostart] Flugzeug am Boden: erf�llt;
+8480	[Debug] 2026-12-01 12:13:40 - [Autostart] Laufende Triebwerke: erf�llt;
+8480	[Debug] 2026-12-01 12:13:40 - [Autostart] Position innerhalb einer erkannten Startbahn: erf�llt;
+8480	[Debug] 2026-12-01 13:13:40 - [Autostart] Startfreigabe liegt vor
+8480	[Debug] 2026-12-01 13:13:40 - [Autostart] Startablauf beginnt
+8480	[Debug] 2026-12-01 12:13:40 - [Autostart] Phase 2: Startleistung aufbauen, Bahnmittellinie und Restbahn �berwachen.
+18464	[13-13-48][streamline][info][tid:18468][18211s:892ms:790us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[13-13-48][streamline][info][tid:18468][18211s:916ms:623us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[13-13-49][streamline][info][tid:18468][18212s:581ms:081us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+8480	[Debug] 2026-12-01 12:14:17 - [Autostart] Phase 3: Modell-VR erreicht. Nase kontrolliert anheben, Querneigung korrigieren und Abheben best�tigen.
+8480	[Debug] 2026-12-01 13:14:30 - [Autostart] Startabbruch: Telemetrie/Modell ung�ltig oder veraltet, Bahn verlassen, seitlich �ber 40 % der Bahnbreite von der Mittellinie entfernt oder Richtungsabweichung �ber 20�. Leerlauf und Vollbremsen.
+18464	[13-14-30][streamline][warn][tid:18468][18253s:502ms:574us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+18464	[13-14-30][streamline][info][tid:18468][18253s:527ms:707us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+18464	[13-14-31][streamline][info][tid:18468][18254s:275ms:938us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+8480	[Debug] 2026-12-01 12:14:32 - [Autostart] Wahre Richtung derselben Startbahn: nicht erf�llt; RUNWAY_TRUE_HEADING:RunwayHeadingRequiresPosition
+8480	[Debug] 2026-12-01 13:14:39 - [Autopilot] ALT H�hen-Regelung:False
+8480	[Debug] 2026-12-01 13:14:39 - [Autopilot] HDG Kurs Regelung:False
+8480	[Debug] 2026-12-01 13:14:39 - [Autopilot] Lokal Autopilot:False
+18464	[13-14-39][streamline][info][tid:18468][18262s:845ms:954us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[13-14-39][streamline][info][tid:18468][18262s:870ms:240us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[13-14-40][streamline][info][tid:18468][18263s:624ms:422us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+18464	[13-14-53][streamline][info][tid:18468][18276s:721ms:139us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+18464	[13-14-53][streamline][info][tid:18468][18276s:742ms:539us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+18464	[13-14-54][streamline][info][tid:18468][18277s:391ms:885us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state

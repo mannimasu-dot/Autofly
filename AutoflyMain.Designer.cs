@@ -42,6 +42,7 @@
             tsbGerman = new ToolStripButton();
             tsbEnglish = new ToolStripButton();
             tsbInfo = new ToolStripButton();
+            tsbFlightChart = new ToolStripButton();
             toolStripBottom = new ToolStrip();
             tsbAP = new ToolStripButton();
             tslAltitude = new ToolStripLabel();
@@ -65,6 +66,7 @@
             webView2 = new Microsoft.Web.WebView2.WinForms.WebView2();
             statusStripBottom = new StatusStrip();
             statusLabel = new ToolStripStatusLabel();
+            aircraftLabel = new ToolStripStatusLabel();
             toolStripTop.SuspendLayout();
             toolStripBottom.SuspendLayout();
             panel1.SuspendLayout();
@@ -78,7 +80,7 @@
             toolStripTop.AutoSize = false;
             toolStripTop.CanOverflow = false;
             toolStripTop.Dock = DockStyle.None;
-            toolStripTop.Items.AddRange(new ToolStripItem[] { tslPlaneCenter, TsbPlaneCenter, toolStripSeparator3, tslFlightPlan, TsbFollow, tsbClear, tsbReset, tsbSave, TsbLoad, toolStripSeparator4, tsbGerman, tsbEnglish, tsbInfo });
+            toolStripTop.Items.AddRange(new ToolStripItem[] { tslPlaneCenter, TsbPlaneCenter, toolStripSeparator3, tslFlightPlan, TsbFollow, tsbClear, tsbReset, tsbSave, TsbLoad, toolStripSeparator4, tsbGerman, tsbEnglish, tsbInfo, tsbFlightChart });
             toolStripTop.Location = new Point(0, 0);
             toolStripTop.Name = "toolStripTop";
             toolStripTop.Size = new Size(1083, 39);
@@ -230,6 +232,19 @@
             tsbInfo.Size = new Size(36, 36);
             tsbInfo.Text = Resources_DE.GetString("MainForm_Information");
             tsbInfo.ToolTipText = Resources_DE.GetString("MainForm_InformationToolTip");
+            // 
+            // tsbFlightChart
+            // 
+            tsbFlightChart.AutoSize = false;
+            tsbFlightChart.BackColor = SystemColors.ControlLight;
+            tsbFlightChart.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            tsbFlightChart.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            tsbFlightChart.Margin = new Padding(5, 1, 0, 2);
+            tsbFlightChart.Name = "tsbFlightChart";
+            tsbFlightChart.Size = new Size(36, 36);
+            tsbFlightChart.Text = "D";
+            tsbFlightChart.ToolTipText = Resources_DE.GetString("FlightChart_Title");
+            tsbFlightChart.Visible = false;
             // 
             // toolStripBottom
             // 
@@ -478,7 +493,7 @@
             // 
             // statusStripBottom
             // 
-            statusStripBottom.Items.AddRange(new ToolStripItem[] { statusLabel });
+            statusStripBottom.Items.AddRange(new ToolStripItem[] { statusLabel, aircraftLabel });
             statusStripBottom.Location = new Point(0, 679);
             statusStripBottom.Name = "statusStripBottom";
             statusStripBottom.Size = new Size(1083, 22);
@@ -487,8 +502,19 @@
             // statusLabel
             // 
             statusLabel.Name = "statusLabel";
-            statusLabel.Size = new Size(0, 17);
+            statusLabel.Size = new Size(1000, 17);
+            statusLabel.Spring = true;
+            statusLabel.TextAlign = ContentAlignment.MiddleLeft;
             statusLabel.Text = Resources_DE.GetString("MainForm_Ready");
+            // 
+            // aircraftLabel
+            // 
+            aircraftLabel.AutoSize = true;
+            aircraftLabel.BorderSides = ToolStripStatusLabelBorderSides.Left;
+            aircraftLabel.Name = "aircraftLabel";
+            aircraftLabel.Padding = new Padding(6, 0, 0, 0);
+            aircraftLabel.Size = new Size(7, 17);
+            aircraftLabel.Text = string.Empty;
             // 
             // AutoflyMain
             // 
@@ -518,6 +544,7 @@
         private System.Windows.Forms.ToolStrip toolStripBottom;
         private System.Windows.Forms.StatusStrip statusStripBottom;
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
+        private System.Windows.Forms.ToolStripStatusLabel aircraftLabel;
         private Microsoft.Web.WebView2.WinForms.WebView2 webView2;
         private AutoStartDialog autoStartDialog;
         private System.Windows.Forms.ToolStripButton TsbPlaneCenter;
@@ -554,5 +581,6 @@
         private ToolStripButton tsbGerman;
         private ToolStripButton tsbEnglish;
         private ToolStripButton tsbInfo;
+        private ToolStripButton tsbFlightChart;
     }
 }

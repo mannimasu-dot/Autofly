@@ -1,0 +1,15 @@
+11:29:11.155 [19272] [11-29-11][streamline][warn][tid:19276][11382s:120ms:975us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+11:29:11.176 [19272] [11-29-11][streamline][info][tid:19276][11382s:142ms:951us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+11:29:11.733 [19272] [11-29-11][streamline][info][tid:19276][11382s:699ms:189us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+11:29:30.631 [26656] [Debug] 2026-11-30 11:29:30 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+11:29:53.104 [26656] [Debug] 2026-11-30 11:29:53 - [Autopilot] LVL:True
+11:29:53.104 [26656] [Debug] 2026-11-30 11:29:53 - [Autopilot] ALT H�hen-Regelung:True
+11:35:54.226 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+11:35:54.226 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+11:35:54.227 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+11:35:54.227 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+11:35:54.227 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+11:35:54.227 [19272] Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+11:36:29.568 [26656] [Debug] 2026-11-30 11:36:29 - [TerrainFollow File ] ALT Ist:1823 ALT Soll:1984 diff:162 ft
+11:36:29.816 [26656] [Debug] 2026-11-30 11:36:29 - [TerrainFollow File ] ALT Ist:1822 ALT Soll:1984 diff:162 ft
+11:36:30.314 [26656] [Debug] 2026-11-30 11:36:30 - [TerrainFollow File ] ALT Ist:1821 ALT Soll:1984 diff:163 ft

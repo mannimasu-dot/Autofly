@@ -1,0 +1,50 @@
+﻿{
+    "stamp":  "2026-12-01_08-14-57",
+    "ab":  "Landung",
+    "referenz":  "Protokoll\\2026-11-30_18-12-25_c152_lauf1",
+    "status":  "ok",
+    "flugzeug":  "Cessna C152 Aerobat",
+    "commit":  "456efe7",
+    "geaendert":  30,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  15.42,
+                       "t1":  523.29,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.4447,
+                                    "lon":  10.000209,
+                                    "alt":  3223.04,
+                                    "agl":  3051.994,
+                                    "hdgTrue":  259.2156,
+                                    "hdgMag":  255.2198,
+                                    "ias":  76.91479,
+                                    "thr":  99.9939,
+                                    "trim":  1.760431,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "11,6",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  498.97
+                   }
+               ]
+}

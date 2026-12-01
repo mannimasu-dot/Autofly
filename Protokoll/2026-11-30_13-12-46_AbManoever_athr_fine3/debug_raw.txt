@@ -1,0 +1,23 @@
+19252	[Debug] 2026-11-30 13:13:02 - AutoFly startet �
+19252	[Debug] 2026-11-30 13:13:02 - MSFS-Verbindung wird hergestellt �
+19252	[Debug] 2026-11-30 13:13:02 - MSFS-Verbindung: Warte auf Verbindung �
+19252	WebView2 Warning: Using default User Data Folder is not recommended, please see documentation.  https://go.microsoft.com/fwlink/?linkid=2187341
+22120	RecursiveDirectoryCreate( C:\Users\manfr\source\repos\AutoFly\bin\x64\Debug\net10.0-windows\AutoFly.exe.WebView2\EBWebView directory exists )
+19252	[Debug] 2026-11-30 13:13:02 - Verbunden mit MSFS 2024
+19252	[Debug] 2026-11-30 13:13:02 - Alle SimVar-Variablen angemeldet
+19252	[Debug] 2026-11-30 13:13:02 - [Autopilot] alle Events angemeldet
+19252	[Debug] 2026-11-30 13:13:02 - Autopilot initialisiert
+19252	[Debug] 2026-11-30 13:13:02 - [Profil] Microsoft Vision Jet Executive Seating: Cirrus Vision Jet, Schub per Event=True
+19252	[Debug] 2026-11-30 13:13:02 - [Profil] V-Speeds: Cirrus SF50 Vision Jet: VR=90 VX=91 VY=160 VFE=190/150 VS1=86 VS0=67 VBG=105 VA=150 VNO=0 VNE=250 VLOein=150 VLOaus=210 VREF=80-85
+19252	Warning: AddWebResourceRequestedFilter without SourceKind parameter is deprecated! It does not behave as expected for iframes.Please use AddWebResourceRequestedFilterWithRequestSourceKinds instead. For more information, please see https://go.microsoft.com/fwlink/?linkid=2286319
+19272	[13-13-03][streamline][info][tid:19276][17614s:960ms:536us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 0
+19272	[13-13-03][streamline][warn][tid:19276][17614s:960ms:690us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[13-13-04][streamline][info][tid:19276][17614s:983ms:560us]rsync.cpp:539[checkGsyncAndVsync] RSYNC: GSYNC FS OFF is 1, VSync enabled is 0, DRS VSync mode is App-Controlled, fullscreen iFlip is 1
+19272	[13-13-04][streamline][info][tid:19276][17614s:983ms:674us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19272	[13-13-04][streamline][info][tid:19276][17615s:771ms:353us]flipMetering.cpp:173[setFlipConfig] Achieved 'good' FC feedback state
+19272	[13-13-33][streamline][warn][tid:19276][17644s:898ms:504us]flipMetering.cpp:182[setFlipConfig] FC feedback: 1
+19272	[13-13-33][streamline][info][tid:19276][17644s:916ms:620us]rsync.cpp:746[flushLocked] RSYNC: Flush.
+19252	[Debug] 2026-11-30 13:13:53 - [Autopilot] Flugzeug AUTOPILOT OFF angefordert
+19252	[Debug] 2026-11-30 13:13:54 - [Autopilot] ALT H�hen-Regelung:True
+19252	[Debug] 2026-11-30 13:13:55 - [Autopilot] HDG Kurs Regelung:True
+19252	[Debug] 2026-11-30 13:13:56 - [Autopilot] LVL:True

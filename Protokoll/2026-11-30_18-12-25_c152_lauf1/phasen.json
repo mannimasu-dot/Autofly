@@ -1,0 +1,300 @@
+﻿{
+    "stamp":  "2026-11-30_18-12-25",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "abgebrochen: button Auto-Landung not found",
+    "flugzeug":  "Cessna C152 Aerobat",
+    "commit":  "456efe7",
+    "geaendert":  30,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 1500 ft",
+                       "t0":  4,
+                       "t1":  226.42,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  27.64505,
+                                    "agl":  3.287713,
+                                    "hdgTrue":  77.79058,
+                                    "hdgMag":  74.46065,
+                                    "ias":  0,
+                                    "thr":  0,
+                                    "trim":  3,
+                                    "flaps":  1
+                                },
+                       "t_handover":  56.77,
+                       "athr":  true,
+                       "t_settled":  226.42
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 1",
+                       "t0":  226.54,
+                       "t1":  310.53,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.561688,
+                                    "lon":  7.770249,
+                                    "alt":  1510.366,
+                                    "agl":  1508.722,
+                                    "hdgTrue":  78.0743,
+                                    "hdgMag":  74.7065,
+                                    "ias":  87.7085,
+                                    "thr":  100,
+                                    "trim":  0.7689553,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "nr":  1,
+                       "ziel_alt":  1000,
+                       "ziel_hdg":  60,
+                       "hdg_soll":  60,
+                       "t_settled":  289.83
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 2",
+                       "t0":  310.53,
+                       "t1":  415.1,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.578328,
+                                    "lon":  7.831244,
+                                    "alt":  988.6077,
+                                    "agl":  942.8386,
+                                    "hdgTrue":  63.24753,
+                                    "hdgMag":  59.86551,
+                                    "ias":  95.4325,
+                                    "thr":  100,
+                                    "trim":  0.2358995,
+                                    "flaps":  0
+                                },
+                       "nr":  2,
+                       "ziel_alt":  1500,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  60,
+                       "t_settled":  394.41
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 3",
+                       "t0":  415.15,
+                       "t1":  514.04,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.596898,
+                                    "lon":  7.894554,
+                                    "alt":  1514.12,
+                                    "agl":  1511.095,
+                                    "hdgTrue":  63.54926,
+                                    "hdgMag":  60.14354,
+                                    "ias":  93.37424,
+                                    "thr":  100,
+                                    "trim":  0.8184902,
+                                    "flaps":  0
+                                },
+                       "nr":  3,
+                       "ziel_alt":  2000,
+                       "ziel_hdg":  180,
+                       "hdg_soll":  180,
+                       "t_settled":  493.36
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 4",
+                       "t0":  514.09,
+                       "t1":  685.23,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.569135,
+                                    "lon":  7.915299,
+                                    "alt":  2010.331,
+                                    "agl":  2009.389,
+                                    "hdgTrue":  183.5847,
+                                    "hdgMag":  180.1707,
+                                    "ias":  92.09574,
+                                    "thr":  100,
+                                    "trim":  0.636442,
+                                    "flaps":  0
+                                },
+                       "nr":  4,
+                       "ziel_alt":  3000,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  180,
+                       "t_settled":  664.51
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 5",
+                       "t0":  685.23,
+                       "t1":  798.58,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.504834,
+                                    "lon":  7.911691,
+                                    "alt":  3013.657,
+                                    "agl":  3015.061,
+                                    "hdgTrue":  183.7433,
+                                    "hdgMag":  180.332,
+                                    "ias":  89.0601,
+                                    "thr":  100,
+                                    "trim":  0.5749032,
+                                    "flaps":  0
+                                },
+                       "nr":  5,
+                       "ziel_alt":  2000,
+                       "ziel_hdg":  0,
+                       "hdg_soll":  0,
+                       "t_settled":  777.88
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 6",
+                       "t0":  798.58,
+                       "t1":  949.2,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.527654,
+                                    "lon":  7.882866,
+                                    "alt":  1991.107,
+                                    "agl":  1951.829,
+                                    "hdgTrue":  3.599287,
+                                    "hdgMag":  0.1967455,
+                                    "ias":  92.69238,
+                                    "thr":  100,
+                                    "trim":  0.7256729,
+                                    "flaps":  0
+                                },
+                       "nr":  6,
+                       "ziel_alt":  500,
+                       "ziel_hdg":  180,
+                       "hdg_soll":  180,
+                       "t_settled":  928.53
+                   },
+                   {
+                       "typ":  "fuenfeck",
+                       "name":  "Fuenfeck-Route",
+                       "t0":  949.2,
+                       "t1":  1849.21,
+                       "ergebnis":  "zeitueberschreitung",
+                       "snap":  {
+                                    "lat":  53.48686,
+                                    "lon":  7.912905,
+                                    "alt":  486.9824,
+                                    "agl":  486.4514,
+                                    "hdgTrue":  183.7364,
+                                    "hdgMag":  180.3252,
+                                    "ias":  95.40961,
+                                    "thr":  100,
+                                    "trim":  0.3655446,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "waypoints":  [
+                                         {
+                                             "lat":  53.39722,
+                                             "lon":  7.903034,
+                                             "alt":  1500
+                                         },
+                                         {
+                                             "lat":  53.339795,
+                                             "lon":  8.018681,
+                                             "alt":  2000
+                                         },
+                                         {
+                                             "lat":  53.256351,
+                                             "lon":  7.962987,
+                                             "alt":  1200
+                                         },
+                                         {
+                                             "lat":  53.262205,
+                                             "lon":  7.812919,
+                                             "alt":  2500
+                                         },
+                                         {
+                                             "lat":  53.349267,
+                                             "lon":  7.775866,
+                                             "alt":  1800
+                                         }
+                                     ],
+                       "start_pos":  {
+                                         "lat":  53.48686,
+                                         "lon":  7.912905
+                                     },
+                       "passiert":  [
+                                        {
+                                            "wp":  1,
+                                            "t":  1168.93,
+                                            "min_m":  392
+                                        },
+                                        {
+                                            "wp":  2,
+                                            "t":  1378.82,
+                                            "min_m":  392
+                                        },
+                                        {
+                                            "wp":  3,
+                                            "t":  1573.7,
+                                            "min_m":  380
+                                        },
+                                        {
+                                            "wp":  4,
+                                            "t":  1808.88,
+                                            "min_m":  397
+                                        }
+                                    ]
+                   },
+                   {
+                       "typ":  "gelaende",
+                       "name":  "Gelaende-Hoehe 10 min",
+                       "t0":  1922.65,
+                       "t1":  2527.72,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  51.865001,
+                                    "lon":  9.944367,
+                                    "alt":  1922.092,
+                                    "agl":  1577.27,
+                                    "hdgTrue":  317.6513,
+                                    "hdgMag":  313.6995,
+                                    "ias":  114.3937,
+                                    "thr":  88.48072,
+                                    "trim":  -0.1612324,
+                                    "flaps":  0
+                                },
+                       "athr":  true
+                   },
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  2527.72,
+                       "t1":  2527.84,
+                       "ergebnis":  "abgebrochen",
+                       "snap":  {
+                                    "lat":  51.866558,
+                                    "lon":  10.330717,
+                                    "alt":  3200.145,
+                                    "agl":  1217.842,
+                                    "hdgTrue":  93.49164,
+                                    "hdgMag":  89.43707,
+                                    "ias":  70.88407,
+                                    "thr":  100,
+                                    "trim":  1.760431,
+                                    "flaps":  0
+                                },
+                       "athr":  true
+                   }
+               ]
+}

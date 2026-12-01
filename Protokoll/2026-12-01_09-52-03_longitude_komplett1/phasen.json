@@ -1,0 +1,86 @@
+﻿{
+    "stamp":  "2026-12-01_09-52-03",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "laeuft",
+    "flugzeug":  "Asobo Cessna Citation Longitude Passengers",
+    "commit":  "456efe7",
+    "geaendert":  29,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 1500 ft",
+                       "t0":  4.03,
+                       "t1":  199.68,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  27.65505,
+                                    "agl":  3.299716,
+                                    "hdgTrue":  77.77837,
+                                    "hdgMag":  74.44844,
+                                    "ias":  0,
+                                    "thr":  0,
+                                    "trim":  3,
+                                    "flaps":  0
+                                },
+                       "t_handover":  57.23,
+                       "athr":  true,
+                       "t_settled":  199.68
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 1",
+                       "t0":  199.74,
+                       "t1":  292.54,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.584561,
+                                    "lon":  7.945226,
+                                    "alt":  1460.34,
+                                    "agl":  1457.712,
+                                    "hdgTrue":  77.34759,
+                                    "hdgMag":  73.92661,
+                                    "ias":  246.6023,
+                                    "thr":  30.6095,
+                                    "trim":  -0.4127253,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "nr":  1,
+                       "ziel_alt":  1000,
+                       "ziel_hdg":  60,
+                       "hdg_soll":  60,
+                       "t_settled":  271.85
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 2",
+                       "t0":  292.54,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.627124,
+                                    "lon":  8.105263,
+                                    "alt":  962.5004,
+                                    "agl":  965.0488,
+                                    "hdgTrue":  63.07347,
+                                    "hdgMag":  59.60303,
+                                    "ias":  225.6191,
+                                    "thr":  32.41489,
+                                    "trim":  0.1263868,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}
