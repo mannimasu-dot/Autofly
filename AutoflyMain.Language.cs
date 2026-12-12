@@ -136,11 +136,11 @@ public partial class AutoflyMain
                 (tslAltitude, "MainForm_TargetAltitude", null),
                 (GetCurrALT, "MainForm_UseCurrentValue", "MainForm_CurrentAltitudeToolTip"),
                 (tsbALT, "MainForm_AltitudeControl", "MainForm_AltitudeControlToolTip"),
-                (TsbATT, "MainForm_AttitudeControl", "MainForm_AttitudeControlToolTip"),
                 (tslHeading, "MainForm_TargetHeading", null),
                 (GetCurrHDG, "MainForm_UseCurrentValue", "MainForm_CurrentHeadingToolTip"),
                 (tsbHDG, "MainForm_HeadingControl", "MainForm_HeadingControlToolTip"),
-                (TsbLVL, "MainForm_LevelControl", "MainForm_LevelControlToolTip"),
+                (tslSpeed, "MainForm_TargetSpeed", null),
+                (GetCurrIAS, "MainForm_UseCurrentValue", "MainForm_CurrentSpeedToolTip"),
                 (tsbAutoThrottle, "MainForm_AutoThrottle", "MainForm_AutoThrottleToolTip"),
                 (TsbAutoElevation, "MainForm_AutoElevation", "MainForm_AutoElevationToolTip"),
                 (tsbTakeOff, tsbTakeOff.Checked ? "Autostart.AbortStart" : "Autostart.TakeoffName", "MainForm_TakeoffToolTip"),
@@ -158,6 +158,9 @@ public partial class AutoflyMain
             }
             tstbAltitude.ToolTipText = Resources_DE.GetString("MainForm_AltitudeToolTip");
             tstbHeading.ToolTipText = Resources_DE.GetString("MainForm_HeadingToolTip");
+            tstbSpeed.ToolTipText = Resources_DE.GetString("MainForm_SpeedToolTip");
+            UpdateTransparencyToolTip();
+            UpdateTopMostToolTip();
             tsbAutoThrottle.AccessibleName = Resources_DE.GetString("MainForm_AutoThrottleName");
             tsbAutoThrottle.AccessibleDescription = Resources_DE.GetString("MainForm_AutoThrottleDescription");
             autoStartDialog.ApplyLanguage();

@@ -1,0 +1,53 @@
+{
+    "stamp":  "2026-12-09_17-41-37",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "ok",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "abdba68",
+    "geaendert":  492,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  10000,
+                      "RouteTimeoutSeconds":  1500,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 2000 ft",
+                       "t0":  4.11,
+                       "t1":  195.31,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  28.28565,
+                                    "agl":  3.929318,
+                                    "hdgTrue":  77.77451,
+                                    "hdgMag":  74.44458,
+                                    "ias":  0,
+                                    "thr":  0,
+                                    "trim":  3,
+                                    "flaps":  0
+                                },
+                       "ziel_alt":  2000,
+                       "t_handover":  48.13,
+                       "athr":  false,
+                       "t_settled":  195.31
+                   }
+               ]
+}

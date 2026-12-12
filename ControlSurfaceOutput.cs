@@ -6,7 +6,7 @@ namespace AutoFly;
 internal enum ControlSurface { Elevator, Aileron, Rudder }
 
 /// <summary>
-/// Ruderausgabe für Modelle, die das Schreiben von ELEVATOR/AILERON/RUDDER POSITION ignorieren (A310: gemessen wirkungslos).
+/// Ruderausgabe für Modelle, die das Schreiben von ELEVATOR/AILERON/RUDDER POSITION ignorieren (gemessen wirkungslos).
 /// Mit AircraftProfile.ControlSurfacesViaAxisEvents gehen die Stellungen als AXIS_*_SET-Ereignisse hinaus.
 /// </summary>
 internal static class ControlSurfaceOutput
@@ -15,7 +15,7 @@ internal static class ControlSurfaceOutput
     private enum SurfaceEventGroup : uint { Highest = 1 }
 
     private sealed class Mapped;
-    private static readonly ConditionalWeakTable<SimConnect, Mapped> MappedConnections = new();
+    private static readonly ConditionalWeakTable<SimConnect, Mapped> MappedConnections = [];
 
     public static bool UsesEvents => AircraftProfile.Active.ControlSurfacesViaAxisEvents;
 
@@ -38,7 +38,7 @@ internal static class ControlSurfaceOutput
             ControlSurface.Aileron => SurfaceEventId.Aileron,
             _ => SurfaceEventId.Rudder
         };
-        // Gemessen (A310): Achsenwert +16383 ergibt die SimVar-Stellung -1.
+        // Gemessen: Achsenwert +16383 ergibt die SimVar-Stellung -1.
         double clamped = Math.Clamp(double.IsFinite(position) ? position : 0.0, -1.0, 1.0);
         uint value = unchecked((uint)(int)Math.Round(-clamped * 16383.0));
         connection.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, id, value,

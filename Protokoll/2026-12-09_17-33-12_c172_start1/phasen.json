@@ -1,0 +1,21 @@
+{
+    "stamp":  "2026-12-09_17-33-12",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "abgebrochen: ",
+    "flugzeug":  "",
+    "commit":  "abdba68",
+    "geaendert":  490,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+
+               ]
+}

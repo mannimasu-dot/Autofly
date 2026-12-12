@@ -56,6 +56,7 @@
     <Folder Include=".github\" />
     <Folder Include="Models\" />
     <Folder Include="Properties\" />
+    <Folder Include="Protokoll\" />
   </ItemGroup>
   <ItemGroup>
 		<!-- Verhindert, dass alle .cs-Dateien im Ordner SimvarWatcher kompiliert werden -->
@@ -87,7 +88,7 @@
 		<EmbeddedResource Include="map.html" />
 		<EmbeddedResource Include="map_marker.png" />
 		<EmbeddedResource Include="plane.png" />
-		<None Update="aircraft-speeds.csv">
+		<None Update="aircraft-speeds.json">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
 		<None Update="SimvarWatcher\**\*.*">
@@ -109,6 +110,7 @@
 	<Folder Remove="$(AutoFlyTestArchiveItems)" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Flugtest\Profile\AT802-Landung.json" />
     <Content Include="Flugtest\Profile\jet-counter400.json" />
     <Content Include="Flugtest\Profile\jet-damp05.json" />
     <Content Include="Flugtest\Profile\jet-damp1.json" />
@@ -119,7 +121,11 @@
     <Content Include="Flugtest\Profile\jet-step04.json" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Protokoll\2026-11-30_18-10-00_c172_Gesamtbewertung\Gesamtbewertung.md" />
-    <None Include="Protokoll\2026-11-30_Offene-Punkte_und-Plan-morgen.md" />
+    <None Include="Flugtest\AutopilotSim\AutopilotSim.csproj" />
+    <None Include="Flugtest\AutopilotSim\Program.cs.test" />
+    <None Include="Flugtest\InterneSimulation.py" />
+    <None Include="Flugtest\ocr_tmp.ps1" />
+    <None Include="Flugtest\Steigkurven.py" />
+    <None Include="Flugtest\Testablauf.py" />
   </ItemGroup>
 </Project>

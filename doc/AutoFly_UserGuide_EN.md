@@ -72,7 +72,7 @@ Bottom: toolbar for local flight controllers and automatic functions.
 At the very bottom: status bar with connection and error messages. On the
 right side of the status bar the aircraft name reported by the simulator is
 shown (e.g. "Cessna 172"). Window size and position are saved on exit and
-restored at the next start (file window.txt in %LocalAppData%\AutoFly; a
+restored at the next start (`mainWindow` in `%LOCALAPPDATA%\AutoFly\aircraft-speeds.json`; a
 position outside the available screens is discarded).
 
 Additional panels and dialogs appear when needed:
@@ -87,6 +87,23 @@ and a light-gray button means off. However, a green button does not confirm
 that all required data is available or that the requested flight state
 has already been reached.
 Grayed-out, unavailable controls are locked during an automatic procedure.
+While Auto-Altitude, Auto-Takeoff or Auto-Landing is running, all other
+elements of the lower toolbar as well as the waypoint buttons (follow, clear,
+reset, save, load) and changing waypoints in the map are locked. Only the
+button of the running function stays operable, to end it. With Auto-Altitude
+the heading input (target heading field and taking over the current heading)
+additionally stays operable, because Auto-Altitude guides altitude only.
+Auto-Takeoff is also operable only while the aircraft is on the ground (SIM ON GROUND
+or less than 15 ft above ground); during the takeoff the button stays available to abort it.
+The AP cannot be switched on while on the ground; an AP that is already on can still be
+switched off on the ground. Auto-Altitude, Auto-Landing and “follow” are also locked on the
+ground (a running “follow” can be ended). Without a simulator connection and during
+relocation, AP, ALT, HDG, A/THR, Auto-Altitude, Auto-Takeoff, Auto-Landing and “follow” are locked.
+While “follow” is running, target altitude and target heading (fields and take-over arrows) as well as
+load, clear and reset are locked (also in the map); the route provides target altitude and heading.
+End “follow” first to change them.
+Follow, clear, reset and save are operable only if waypoints exist in the map;
+load is always operable (unless an automatic function is running).
 Separators divide the toolbars into groups and have no function of their own.
 
 
@@ -398,37 +415,55 @@ File selection and icon:
 - If no file is found, the button remains without a file icon; the absence
   of an icon alone does not distinguish an ongoing search from a missing file.
 
-GTT evaluation uses GeoTerrain.Storage to query approximately 200 m ahead
-in the direction of travel, including points around 30 m to either side.
-The highest available reading provides the terrain reference.
+GTT evaluation uses GeoTerrain.Storage to look ahead along the direction of
+travel for the next 150 seconds of flight time (ground speed, at least 200 m,
+at most 20 km), sampled on half the cell grid of the file, including points
+around 30 m to either side.
+The file knows the terrain only in coarse height steps, rounded up, whereas
+the simulator provides the ground below the aircraft exactly. The base of the
+target altitude is therefore the ground below the aircraft plus 1000 ft.
+Before higher terrain according to the file, the target is raised in good
+time: for every look-ahead point the estimated terrain height plus 1000 ft
+applies, minus the height the aircraft can still climb until it gets there
+(type value bestClimbRateFpm, Cessna 172: 600 ft/min; without a type value
+half of the autopilot's maximum climb rate). This yields a ramp that follows
+the terrain. The terrain height ahead is estimated as the middle of the
+height step (file height minus half a step), so the clearance to the true
+terrain ahead is at least about 500 ft; the ground directly below the
+aircraft always keeps 1000 ft clearance.
 Missing file elevations are not simply treated as zero meters.
 The previous target may be held. If the file search fails, switching to
 simulator terrain is not generally guaranteed.
 
 The supplied file terrain_500_300.gtt has 500 m cells and 300 m height
-steps, with heights rounded up. Over flat land the terrain base is therefore
-300 m (984 ft) and the target altitude about 1984 ft. This is intentionally
-conservative. Measurement near Wittmund: altitude was held with a standard
-deviation of about 2 ft; after a descent from 2900 ft it settled at 1970 to
-1978 ft after about 90 s (about 10 ft below the target).
-Auto-Altitude also switches on the autothrottle (A/THR). Without it the
-airspeed rose to 140 kt in a descent at full throttle (Cessna 172, above
-its normal range). With A/THR the maximum was 133 kt, thrust was reduced
-from 100 % to about 65 % during the descent, and the altitude then stayed
-at about 1984 ft (±10 ft). An autothrottle that is already on is left
-unchanged; it can be switched off at any time with A/THR.
+steps (984 ft), with heights rounded up. The step is read from the file
+metadata and not assumed.
+Auto-Altitude also switches on the autothrottle (A/THR) so that airspeed
+does not rise in a descent. An autothrottle that is already on is left
+unchanged. While Auto-Altitude is running, A/THR, AP, ALT, HDG, the altitude
+and IAS inputs, Auto-Takeoff, Auto-Landing and the waypoints are locked; only
+the heading input stays operable. To change them, switch Auto-Altitude off
+first.
 
-Higher required target altitudes are released immediately. If the aircraft
-is above the lower terrain target, target reduction first waits 30 seconds
-and then descends over a further 60 seconds when terrain is constant.
-This describes target generation, not a guarantee that the aircraft will
+In a climb (target altitude more than 100 ft above the actual altitude) the
+autopilot flies the best climb speed Vy (type value bestClimbSpeedKnots in
+aircraft-speeds.json, Cessna 172: 80 kt; without a type value the
+simulator's DESIGN SPEED CLIMB) instead of the selected IAS. Below 40 ft
+of difference the selected IAS applies again. This applies only with the
+autothrottle on and only if Vy is below the selected IAS. An IAS entered
+during the climb takes effect afterwards.
+
+Higher required target altitudes are released immediately. The target
+descends at no more than 500 ft/min and never below the required altitude;
+if Auto-Altitude is switched on above the required altitude, the descent
+starts from the current altitude. This describes target generation, not a
+guarantee that the aircraft will
 reach the altitude within that time.
 
 Clicking again switches Auto-Altitude off; the previously activated local
 controllers remain enabled. This is not an automatic return to manual flight.
-If “follow” is subsequently enabled while Auto-Altitude is still on,
-Auto-Altitude takes priority over waypoint altitude settings. Explicitly
-switch Auto-Altitude off for a route whose own altitudes should apply.
+“Follow” is operable only while Auto-Altitude, Auto-Takeoff and Auto-Landing are off.
+Switch Auto-Altitude off first for a route whose own altitudes should apply.
 
 Terrain files, external elevation data, geometric aircraft altitude and
 indicated altitude may use different vertical references. Do not infer
@@ -470,13 +505,17 @@ When the conditions are met, the current takeoff continues automatically:
 - Build thrust and maintain the runway centerline.
 - Initiate rotation at the valid model rotation speed VR.
 - Monitor liftoff and initial climb.
-- At handover around 200 ft AGL, activate AP, HDG and LVL and adopt
-  the magnetic runway heading.
+- At handover around 200 ft AGL (A320neo: only from 800 ft AGL and 300 ft/min
+  climb), activate AP, HDG and LVL, adopt the magnetic runway heading and
+  switch on ALT with a target indicated altitude of 2000 ft. The elevator
+  then returns to neutral over 5 s and the rudder over 20 s.
 - During subsequent monitoring, retract flaps from 300 ft AGL;
   landing gear is also handled by the designated follow-up checks.
-- At 500 ft AGL, release the fixed elevator command and activate ALT
-  with a target indicated altitude of 2000 ft, provided the conditions
-  for this follow-up monitoring remain satisfied.
+  Monitoring ends when the flaps are retracted and elevator and rudder are
+  neutral.
+- The takeoff procedure is the same for all aircraft; type-dependent
+  differences (thrust build-up, pitch control, handover) and measured climb
+  curves are described in `doc\Autostart_Profile_und_Steigkurven.md` (German).
 
 Important: 2000 ft here does not mean 2000 ft above the departure field.
 At a high-elevation airport, check the resulting target altitude carefully.
@@ -546,8 +585,53 @@ Phases of the current flight procedure:
   The landing procedure continues altitude/longitudinal and thrust control.
 - Approach/final approach: follow the profile and set flaps and landing
   gear according to the speed- and position-dependent procedure.
+  On the ATR 42-600, the IAS target gradually drops from P1 to about
+  132 kt, below the flap stage 2 limit. Once stage 2 is reported, the
+  target drops to 125 kt, reaching it by P3 if confirmed in time.
+  Flap clearance still uses measured IAS.
+  The ATR uses the same continuous, rate-limited throttle control during
+  alignment and approach. At PA it starts from the measured lever position.
+  In normal autopilot flight, the ATR 72-600 uses 20% less proportional
+  throttle gain to soften lever corrections for brief airspeed changes.
+  The ATR 72-600 flare curve targets a point 175 m before the standard
+  point (425 instead of 600 m beyond P4 at EDDV 27R). Actual wheel contact
+  is measured separately.
+  All profiles use continuous automatic throttle in autopilot flight and
+  AutoLand. Profile-specific AP controllers and the flare cut remain in place.
+  In normal L-39 autopilot flight, both PI gains are scaled to 45% of their
+  defaults. The target remains 195 kt IAS and AutoLand is unchanged.
+  The L-39 AP altitude trim uses correction steps 35% smaller than the default profile.
+  In normal AP flight, altitude trim on all aircraft is less sensitive to small
+  fluctuations near the target vertical speed. Trim gain increases smoothly
+  instead of stepping up. Large deviations, emergency corrections, and AutoLand
+  retain their previous tuning.
+  In normal flight and during alignment
+  before PA, automatic throttle for all profiles with a configured VNE/VMO
+  backs off progressively above 90% of that limit, at up to 10 lever percentage
+  points per second just below the limit. At or above VNE/VMO, each lever is
+  capped at 20%; levers already below 20% are not increased.
+  Profiles without a configured VNE/VMO have no speed-based intervention.
 - Touchdown/rollout: after confirmed ground contact, switch AP off,
   request braking and maintain runway direction using rollout guidance.
+  For the AeroElvira Optica, damped rollout pitch starts at first runway
+  contact. The final approach target is 62 kt IAS instead of 65 kt; the planned
+  touchdown point is unchanged.
+  For the AT802 Aerial Application Sprayer, AutoLand uses limited rudder from
+  first runway contact to track the centerline using lateral offset, heading,
+  and ground track, with yaw-rate damping. When drifting sideways, the
+  controller builds counter-rudder faster, allowing a larger initial correction
+  at first ground contact without raising its deflection limit.
+  The AT802 MSFS test profile blends in runway centerline guidance around P3
+  and supplements ground track with measured changes in lateral offset during rollout.
+  With flap detent 2 or higher, the
+  AT802 MSFS test profile ramps the target from 93 kt IAS at P3 to 60 kt at
+  the runway threshold (P4). This is an unverified simulator test target, not
+  a real-world approach recommendation. Rudder is released if the aircraft
+  lifts off again. After confirmed runway contact, the AT802 MSFS test profile
+  can assist counter-rudder with light differential braking: for right drift
+  the left brake stays fully applied while the right is reduced by up to
+  3 percentage points (reversed for left drift). Braking remains symmetric
+  without drift or at low speed.
 - Completion: after confirmed standstill on the runway, finish the landing,
   retract flaps and release/end automatic flight guidance.
 
@@ -557,38 +641,45 @@ Meaning of approach points in the current code:
 - P2: 1.4 NM beyond P1; altitude derived from the descent profile
   between P1 and P3.
 - P3: 500 ft above runway elevation.
+  ATR 42-600 only: if at least 100 ft high at P3, AutoFly uses ground
+  speed, descent rate and distance remaining to estimate whether it can
+  reach the threshold at no more than 110 ft above runway elevation.
+  The estimate allows up to 1,000 ft/min of descent, transitioning from
+  the current rate over four seconds. If that is not enough, AutoFly
+  ends landing guidance and uses the existing autopilot to hold runway
+  heading and 2,000 ft above runway elevation. Once a climb is confirmed,
+  AutoFly retracts the gear if airspeed permits. As soon as the gear is
+  confirmed up and airspeed is sufficient, AutoFly retracts the flaps one
+  detent at a time (e.g. 3 → 2 → 1 → 0), without waiting to capture altitude.
+  After each confirmed detent, it waits for at least five seconds of
+  simulator time without flap movement before issuing the next command. Actual flap positions are used
+  to verify full retraction.
+  Altitude is considered captured after three seconds within
+  ±75 ft and at no more than 150 ft/min of climb or descent. Guidance
+  remains active until the pilot takes over using the AutoLand button.
 - P4: runway threshold, 60 ft above runway elevation.
 - P5: runway end, at runway elevation.
 For planning, these relative heights are added to the absolute runway
 elevation. Between the marked points, control uses additional curve and
 profile calculations; the markers alone do not describe every command.
 
-Measured state (Cessna 172SP, landing ETNT to ETNJ, MSFS 2024): touchdown
-at about 190 ft/min sink rate, roughly 6 m beside the estimated centerline,
-without climbing again. The controller blends the path and pitch models in
-continuously once they are identified. This removed the earlier elevator
-jumps of up to 54 % at about 87 kt; single jumps of 16 to 19 % remain
-(among others at flap stage 3). At touchdown the landing gear still
-compresses briefly (ground contact toggles for about 0.5 s), but the
-aircraft does not climb.
-
-Known residual oscillation at flap stage 3: after the flaps extend, some
-landings (3 of 4 evaluated) show a 1.5 to 2 Hz pitch oscillation for about
-2 to 3 s (pitch amplitude up to 0.9°, elevator up to ±8 %, peak jumps of
-16 to 19 % within 0.3 s). It decays by itself. The cause is not proven. Suspected
-are a small phase margin of the pitch-rate damping (rate filter 0.10 s,
-damping 0.01) or an overly high identified plant gain. Neither was confirmed
-by a test, so the oscillation remains open.
-
 Other aircraft: speeds, weight, wing area and engine data come from the
-simulator model, and the landing controllers identify their dynamics in
-flight. Fixed in the program are, among others, the approach heights and
-distances (PA to P5), the Auto-Takeoff climb rate and handover height
-(500 ft/min, 200 ft AGL), the rotation pitch (8°) and the controller
-gains. These values are untested for larger aircraft (airliners); check
-approach distances, flap sequence and gains before use.
+simulator model. Fixed in the program are, among others, the approach
+heights and distances (PA to P5), the Auto-Takeoff handover
+height (200 ft AGL), the rotation pitch (8°) and the controller
+gains; per-type deviations live in profiles (class AircraftProfile, see
+“Aircraft profiles”). For aircraft without a profile, especially larger
+airliners, check approach distances, flap sequence and gains before use.
 
-Abort and missing data:
+Automatic go-around at P4: When crossing the runway threshold airborne,
+AutoLand checks the reported gear-leg positions on aircraft with retractable
+gear. If the gear is not fully extended, AutoLand abandons the landing and
+climbs on runway heading to 3,000 m above the terrain below the aircraft.
+It requests maximum profile thrust until it reaches the target altitude
+band, subject to overspeed protection. Speed control then takes over.
+Fixed-gear aircraft do not trigger this maneuver.
+
+Manual abort and missing data:
 “Abort landing” ends the procedure, releases direct control axes, removes
 the approach markers and restores the controls.
 Afterward, check the actual AP/controller states and thrust and take over
@@ -741,35 +832,41 @@ Aircraft profiles
   ClimbPitchRateWindowSeconds.
 - ClimbPitchRateWindowSeconds > 0 derives the pitch rate over a time window.
   At high frame rates telemetry packets arrive less than 50 ms apart; without
-  a window the pitch-rate lead was ineffective. The C152 then oscillated in
-  the phugoid (nose 3 to 11.5 degrees). With a 0.1 s window the nose stays
-  at 6.3 to 7.1 degrees in the climb. The Cessna 172 keeps its previous
-  behavior (value 0).
+  a window the pitch-rate lead is ineffective (the C152 and the jet use a
+  0.1 s window). The Cessna 172 keeps the default behavior (value 0).
 - Cirrus Vision Jet (SF50): thrust is set only through the THROTTLE_SET event
   (the lever settles at about 96 % of the commanded value, factor 0.96).
+  In normal AP flight, filtered vertical speed has less effect on thrust
+  (4 points per 1,000 ft/min climb and 7 points less per 1,000 ft/min descent).
+  The regulated thrust command slews at up to 1.5 percentage points per
+  second. Fixed maneuver thrust, overspeed protection, and AutoLand are unchanged.
   Flap selector, gear lever and parking brake only respond as MSFS input
   events (SF50_HANDLING_FLAP_SELECTOR, ..._LANDING_GEAR_LEVER,
   ..._PARKING_BRAKE); the profile fields FlapSelectorInputEvent,
   GearLeverInputEvent and ParkingBrakeInputEvent name them. The standard
   events FLAPS_*, GEAR_* and writing PARKING_BRAKES have no effect on the jet.
 - PitchTrimReferenceSpeedKnots > 0 scales the altitude-hold trim steps above
-  that speed by (reference/IAS)^2 (minimum PitchTrimMinimumScale, 0.15). On
-  the jet (reference 110 kt) this reduced the altitude oscillation from
-  +-500 ft and +-10000 ft/min to +-40 ft and +-1000 ft/min; heading +-0.3 deg.
+  that speed by (reference/IAS)^2 (minimum PitchTrimMinimumScale, 0.15). The
+  jet's reference is 110 kt; trim steps stay small at high speed, which keeps
+  altitude and heading oscillation low.
 - AutoThrottleTargetKnots > 0 replaces DESIGN SPEED VC as the auto-throttle
   target (jet: 200 kt instead of 305 kt, which is not reached at 2000 to
   4000 ft).
-- Auto-landing is not yet adapted to the jet (two flap stages, input events
-  for flaps and gear).
 
-Speed limits (aircraft-speeds.csv)
-- The file "aircraft-speeds.csv" (project folder, copied into the EXE/DLL
-  directory by the build) is read at program start and has one row per aircraft
-  type with the values needed, in KIAS: Flugzeug;VNO;VNE_VMO;VFE_1;VFE_weitere;
-  VLO_ein;VLO_aus. Empty, 0 or "-" means not specified (fixed gear: leave VLO
-  empty). Lines starting with "#" are comments. A row is added for every new
-  aircraft type; the file is only read at program start. The separator is ";",
-  Windows-1252 and UTF-8 are read. Without the file there are no limits.
+Speed limits and window placement (aircraft-speeds.json)
+- Settings are stored in `%LOCALAPPDATA%\AutoFly\aircraft-speeds.json`.
+  The file of the same name next to the executable is authoritative for `aircraftSpeeds`.
+  `aircraftSpeeds` contains one entry per aircraft type with VNO, VNE/VMO,
+  VFE and VLO in KIAS; 0 means not specified. At startup AutoFly synchronizes
+  the local list without changing window placement. Edit the project file,
+  rebuild, and restart AutoFly. If the bundled file is missing or invalid,
+  a valid local list remains available as a fallback.
+- `mainWindow` and `chartWindow` store each window's position and size.
+  Legacy CSV and TXT files are removed only after migration is verified.
+- In the live flight chart the violet trace shows measured elevator trim in
+  degrees and the black trace shows elevator position in percent. The
+  light-green trace shows the throttle lever or, for piston engines, the RPM;
+  engine 2 is dashed dark green.
 - The aircraft is matched through the profile key SpeedTableKey (part of the
   aircraft name, e.g. "172", "152", "Vision Jet") or, if absent, through the
   words of the aircraft name appearing in the aircraft title. A new
@@ -778,7 +875,8 @@ Speed limits (aircraft-speeds.csv)
 - Enforced:
   - Auto-throttle target speed at most VNO (without VNO: VNE/VMO minus 15 kt),
     also while aligning for auto-landing.
-  - Above VNE/VMO minus 5 kt the auto-throttle reduces thrust to idle.
+  - AP auto-throttle reduces thrust progressively above 90% of VNE/VMO;
+    at or above the limit, lever position is capped at 20%.
   - Safety margin: flaps and gear only use 90 % of the table values (VFE,
     VLO retract, VLO extend; constant AircraftSpeeds.ConfigurationSafetyFactor).
   - Takeoff automation retracts the gear only at IAS <= 90 % of VLO retract.
@@ -790,7 +888,7 @@ Speed limits (aircraft-speeds.csv)
   For the C172 (stage 2: target 94 kt, VFE 85 kt) and the C152 (stages 1 and
   2: 87 kt, VFE 85 kt; both computed with Vy from the table) the auto-landing
   release speed is partly above VFE; EnforceFlapSpeedLimits is off there
-  until the next landing test so the proven landing stays unchanged.
+  so the proven landing stays unchanged.
 - The jet flies the final approach at 105 kt (manual VREF 80-85 kt) because
   the flap release is final approach + 20 kt = 125 kt; measure again before
   lowering it towards VREF.
@@ -800,8 +898,5 @@ Landing: last feet
   above ground (PLANE ALT ABOVE GROUND MINUS CG) instead of the runway
   elevation from the airport database, which can differ from the simulated
   ground by a few feet. The correction rate is limited to 0.5 per second.
-- C152 measurement, ETNJ: touchdown at about -40 ft/min (previously
-  -143 ft/min), no bounce. The aircraft floats slightly longer; it stopped at
-  36 % instead of 27 % of the runway length.
 
 End of guide.

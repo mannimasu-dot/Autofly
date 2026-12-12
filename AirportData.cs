@@ -472,7 +472,7 @@ public partial class AutoflyMain
             runway.PrimaryNumber is >= 0 and <= 44 && runway.SecondaryNumber is >= 0 and <= 44 &&
             runway.PrimaryDesignator is >= 0 and <= 6 && runway.SecondaryDesignator is >= 0 and <= 6;
 
-    private string AirportRunwayIdentifier(int number, int designator)
+    private static string AirportRunwayIdentifier(int number, int designator)
     {
         string identifier = number switch
         {

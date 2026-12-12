@@ -1,0 +1,101 @@
+﻿{
+    "stamp":  "2026-12-05_11-44-55",
+    "ab":  "Landung",
+    "referenz":  ".\\Protokoll\\2026-12-03_13-19-25_AbLandung_c152_diag1",
+    "status":  "ok",
+    "flugzeug":  "Cessna C152 Aerobat",
+    "commit":  "abdba68",
+    "geaendert":  162,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  10000,
+                      "RouteTimeoutSeconds":  1500,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "vorversatz",
+                       "name":  "Landevorbereitung AP/ATT/LVL",
+                       "t0":  15.97,
+                       "t1":  208.47,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.436135,
+                                    "lon":  10.127754,
+                                    "alt":  3421.86,
+                                    "agl":  3240.664,
+                                    "hdgTrue":  225.2521,
+                                    "hdgMag":  221.2207,
+                                    "ias":  67.41266,
+                                    "thr":  99.9939,
+                                    "trim":  1.760431,
+                                    "flaps":  0
+                                },
+                       "stabil":  {
+                                      "lat":  52.434474,
+                                      "lon":  9.997007,
+                                      "alt":  1474.936,
+                                      "agl":  1309.109,
+                                      "hdgTrue":  276.378,
+                                      "hdgMag":  272.3826,
+                                      "ias":  92.97006,
+                                      "thr":  79.63303,
+                                      "trim":  0.647964,
+                                      "flaps":  0
+                                  },
+                       "luftversatz":  {
+                                           "lat":  52.446163,
+                                           "lon":  9.960884,
+                                           "alt":  1499.692,
+                                           "agl":  1308.695,
+                                           "hdgTrue":  277.0205,
+                                           "hdgMag":  273.0381,
+                                           "ias":  91.91569,
+                                           "thr":  80.13955,
+                                           "trim":  0.6581811,
+                                           "flaps":  0
+                                       }
+                   },
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  208.47,
+                       "t1":  680.17,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.446663,
+                                    "lon":  9.953775,
+                                    "alt":  1490.161,
+                                    "agl":  1299.472,
+                                    "hdgTrue":  275.9221,
+                                    "hdgMag":  271.9397,
+                                    "ias":  91.53895,
+                                    "thr":  89.60097,
+                                    "trim":  0.733926,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "9,9",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  655.88
+                   }
+               ]
+}

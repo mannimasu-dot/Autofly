@@ -69,7 +69,7 @@ Unten: Werkzeugleiste für lokale Flugregler und Automatikfunktionen.
 Ganz unten: Statusleiste mit Verbindungs- und Fehlermeldungen. Rechts in der
 Statusleiste steht der vom Simulator gemeldete Flugzeugname (z. B. „Cessna 172“).
 Fenstergröße und -position werden beim Beenden gespeichert und beim nächsten
-Start wiederhergestellt (Datei window.txt in %LocalAppData%\AutoFly; liegt die
+Start wiederhergestellt (`mainWindow` in `%LOCALAPPDATA%\AutoFly\aircraft-speeds.json`; liegt die
 Position außerhalb der vorhandenen Bildschirme, wird sie verworfen).
 
 Zusatzanzeigen werden bei Bedarf eingeblendet oder geöffnet:
@@ -79,11 +79,36 @@ Zusatzanzeigen werden bei Bedarf eingeblendet oder geöffnet:
 - Kartenmenü zum Versetzen des Flugzeugs.
 - Informationsfenster sowie Datei- und Bestätigungsdialoge.
 
+Wo das Live-Diagramm verfügbar ist, öffnet es sich beim Start von AutoFly.
+Nach dem Schließen lässt es sich über „D“ oder mit Umschalt+Strg+Ö erneut öffnen.
+Solange das Diagrammfenster offen ist, bleibt der
+Button „D“ deaktiviert. Die schwarze Kurve zeigt die vom Simulator gemeldete
+Höhenruderstellung, nicht die Trimmung oder den Stellbefehl. Die eigene
+Prozentskala steht ganz rechts; 0 % liegt auf der gestrichelten Mittellinie.
+Der Verlauf beginnt beim Öffnen des Fensters.
+
 Bei den schaltbaren Flugreglern bedeutet eine hellgrüne Schaltfläche
 normalerweise eingeschaltet, eine hellgraue ausgeschaltet. Eine grüne
 Schaltfläche ist jedoch keine Bestätigung, dass alle benötigten Daten
 vorliegen oder der gewünschte Flugzustand bereits erreicht ist.
 Ausgegraute, nicht bedienbare Elemente sind während einer Automatik gesperrt.
+Läuft Auto-Höhe, Auto-Start oder Auto-Landung, sind alle anderen Elemente der
+unteren Werkzeugleiste sowie die Wegpunkt-Schaltflächen (folgen, löschen,
+zurücksetzen, speichern, laden) und das Ändern von Wegpunkten in der Karte
+gesperrt. Bedienbar bleibt nur die Schaltfläche der laufenden Funktion, um sie
+zu beenden. Bei Auto-Höhe bleibt zusätzlich die Kurseingabe (Zielkurs-Feld und
+Übernahme des aktuellen Kurses) bedienbar, weil Auto-Höhe nur die Höhe führt.
+Auto-Start ist außerdem nur bedienbar, solange das Flugzeug am Boden steht (SIM ON GROUND
+oder weniger als 15 ft über Grund); während des Starts bleibt die Taste zum Abbrechen frei.
+Der AP ist am Boden nicht einschaltbar; ein bereits eingeschalteter AP lässt sich auch am
+Boden ausschalten. Auto-Höhe, Auto-Landung und „folgen“ sind am Boden ebenfalls gesperrt
+(ein laufendes „folgen“ lässt sich beenden). Ohne Simulatorverbindung und während des
+Versetzens sind AP, ALT, HDG, A/THR, Auto-Höhe, Auto-Start, Auto-Landung und „folgen“ gesperrt.
+Während „folgen“ läuft, sind Zielhöhe und Zielkurs (Felder und Übernahme-Pfeile) sowie laden,
+löschen und zurücksetzen gesperrt (auch in der Karte); die Route führt Zielhöhe und Zielkurs.
+Zum Ändern zuerst „folgen“ beenden.
+Folgen, löschen, zurücksetzen und sichern sind nur bedienbar, wenn Wegpunkte in der Karte vorhanden sind;
+laden ist immer bedienbar (solange keine Automatik läuft).
 Trennstriche gliedern die Werkzeugleisten und haben keine eigene Funktion.
 
 
@@ -395,38 +420,53 @@ Dateiauswahl und Symbol:
 - Ohne Treffer bleibt der Button ohne Dateisymbol; ein fehlendes Symbol
   allein unterscheidet nicht zwischen laufender Suche und fehlender Datei.
 
-Die GTT-Auswertung liest über GeoTerrain.Storage etwa 200 m in Flugrichtung
-voraus und bezieht seitliche Punkte jeweils rund 30 m daneben ein. Der
-höchste verfügbare Messwert dient als Geländebasis.
+Die GTT-Auswertung liest über GeoTerrain.Storage das Gelände in Flugrichtung
+für die nächsten 150 Sekunden Flugzeit voraus (Geschwindigkeit über Grund,
+mindestens 200 m, höchstens 20 km), abgetastet im halben Zellraster der Datei,
+und bezieht seitliche Punkte jeweils rund 30 m daneben ein.
+Die Datei kennt das Gelände nur in groben Höhenstufen und nach oben gerundet;
+den Boden unter dem Flugzeug liefert der Simulator dagegen exakt. Deshalb ist
+die Basis der Zielhöhe der Boden unter dem Flugzeug plus 1000 ft. Vor höherem
+Gelände laut Datei wird der Sollwert rechtzeitig angehoben: Für jeden
+Vorausschaupunkt gilt die geschätzte Geländehöhe plus 1000 ft, abzüglich der
+Höhe, die das Flugzeug bis dorthin noch steigen kann (Typwert bestClimbRateFpm,
+Cessna 172: 600 ft/min, ohne Typwert die Hälfte der maximalen Steigrate des
+Autopiloten). So entsteht eine Rampe, die dem Gelände folgt. Die Geländehöhe
+voraus wird als Mitte der Höhenstufe geschätzt (Dateihöhe minus halbe Stufe),
+der Abstand zum wahren Gelände voraus beträgt damit mindestens etwa 500 ft;
+der Boden unter dem Flugzeug hat immer 1000 ft Abstand.
 Bei fehlenden Dateihöhen wird nicht einfach null Meter angenommen. Der
 bisherige Zielwert kann gehalten werden. Bei fehlgeschlagener Dateisuche
 ist ein Wechsel auf Simulatorgelände nicht generell gewährleistet.
 
 Die mitgelieferte Datei terrain_500_300.gtt hat 500-m-Zellen und Höhenstufen
-von 300 m, die Höhen werden nach oben gerundet. Über flachem Land liegt die
-Geländebasis daher bei 300 m (984 ft), die Zielhöhe bei etwa 1984 ft. Das ist
-beabsichtigt konservativ. Messung bei Wittmund: Die Höhe wurde mit einer
-Standardabweichung von rund 2 ft gehalten, bei einer Absenkung aus 2900 ft
-lag sie nach etwa 90 s bei 1970 bis 1978 ft (rund 10 ft unter dem Ziel).
-Auto-Höhe schaltet die Schubregelung (A/THR) mit ein. Ohne sie stieg die
-Fluggeschwindigkeit beim Sinkflug mit vollem Gas auf 140 kt (Cessna 172,
-oberhalb des Normalbereichs). Mit A/THR lag das Maximum bei 133 kt, der
-Schub wurde während des Sinkflugs von 100 % auf rund 65 % zurückgenommen,
-die Höhe blieb danach bei etwa 1984 ft (±10 ft). Eine bereits eingeschaltete
-Schubregelung bleibt unverändert; sie kann jederzeit über A/THR wieder
-ausgeschaltet werden.
+von 300 m (984 ft), die Höhen werden nach oben gerundet. Die Stufe wird aus
+den Metadaten der Datei gelesen und nicht fest vorausgesetzt.
+Auto-Höhe schaltet die Schubregelung (A/THR) mit ein, damit die
+Fluggeschwindigkeit im Sinkflug nicht ansteigt. Eine bereits eingeschaltete
+Schubregelung bleibt unverändert. Solange Auto-Höhe läuft, sind A/THR, AP, ALT,
+HDG, die Höhen- und IAS-Eingabe, Auto-Start, Auto-Landung und die Wegpunkte
+gesperrt; nur die Kurseingabe bleibt bedienbar. Zum Ändern zuerst Auto-Höhe
+ausschalten.
 
-Höhere benötigte Zielhöhen werden unmittelbar freigegeben. Liegt das
-Flugzeug über dem niedrigeren Geländeziel, wartet die Sollwertabsenkung
-zunächst 30 Sekunden und führt dann bei konstantem Gelände über weitere
-60 Sekunden abwärts. Das beschreibt die Sollwertführung, nicht die
-Garantie, dass das Flugzeug die Höhe in dieser Zeit erreicht.
+Im Steigflug (Soll-Höhe mehr als 100 ft über der Ist-Höhe) fliegt der
+Autopilot mit der besten Steigfluggeschwindigkeit Vy (Typwert
+bestClimbSpeedKnots in aircraft-speeds.json, Cessna 172: 80 kt; ohne Typwert
+DESIGN SPEED CLIMB des Simulators) statt mit der eingestellten IAS. Unter
+40 ft Abstand gilt wieder die eingestellte IAS. Das gilt nur bei
+eingeschalteter Schubregelung und nur, wenn Vy unter der eingestellten IAS
+liegt. Eine während des Steigflugs eingegebene IAS gilt erst danach.
+
+Höhere benötigte Zielhöhen werden unmittelbar freigegeben. Der Sollwert sinkt
+höchstens mit 500 ft/min und nie unter die benötigte Höhe; beim Einschalten
+über der benötigten Höhe beginnt das Absenken bei der aktuellen Höhe. Das
+beschreibt die Sollwertführung, nicht die Garantie, dass das Flugzeug die Höhe
+in dieser Zeit erreicht.
 
 Erneutes Anklicken schaltet Auto-Höhe aus; die zuvor aktivierten lokalen
 Regler bleiben bestehen. Das ist kein automatischer Wechsel zu Handflug.
-Wird anschließend „folgen“ aktiviert, während Auto-Höhe noch eingeschaltet
-ist, hat Auto-Höhe Vorrang vor den Wegpunkt-Höhenvorgaben. Für eine Route
-mit eigenen Höhen Auto-Höhe deshalb bewusst ausschalten.
+„folgen“ ist nur bedienbar, solange Auto-Höhe, Auto-Start und Auto-Landung aus sind. Für eine Route
+mit eigenen Höhen Auto-Höhe deshalb zuerst ausschalten.
 
 Geländedatei, externe Höhendaten, geometrische Flugzeughöhe und angezeigte
 Höhe können unterschiedliche Höhenbezüge besitzen. Daraus keine garantierte
@@ -455,6 +495,9 @@ Simulator-Autopilot, aufgehoben sein. Die Bereitschaftsprüfung hat eine
 Zeitgrenze von 45 Sekunden. Vorherige konkurrierende Regler werden während
 des Startablaufs nicht als unabhängige Flugaufgaben weitergeführt.
 
+AutoFly prüft beim Einfahren des Fahrwerks die aktuelle IAS auch vor einem
+Wiederholungsbefehl.
+
 Fenster „Automatischer Start blockiert“:
 - Titel: zeigt an, dass keine Startfreigabe erreicht wurde.
 - Sechs Prüfzeilen: jeweils Prüfungsname und „Bestanden“/„Nicht bestanden“.
@@ -469,21 +512,23 @@ Bei erfüllten Bedingungen läuft der aktuelle Start automatisch weiter:
 - Leistung aufbauen und die Startbahnmittellinie halten.
 - Bei gültiger Modell-Rotationsgeschwindigkeit VR die Rotation einleiten.
 - Abheben und Anfangssteigflug überwachen.
-- Bei der Übergabe um 200 ft AGL AP, HDG und LVL aktivieren und den
-  magnetischen Bahnkurs übernehmen.
+- Bei der Übergabe um 200 ft AGL (A320neo: erst ab 800 ft AGL und 300 ft/min
+  Steigen) AP, HDG und LVL aktivieren, den magnetischen Bahnkurs übernehmen
+  und ALT mit einer Zielhöhe von 2000 ft angezeigter Höhe einschalten. Das
+  Höhenruder läuft danach über 5 s, das Seitenruder über 20 s auf neutral.
 - In der anschließenden Überwachung Klappen ab 300 ft AGL einfahren;
   auch das Fahrwerk wird über die vorgesehenen Nachlaufprüfungen behandelt.
-- Bei 500 ft AGL die feste Höhenruderführung lösen und ALT mit einer
-  Zielhöhe von 2000 ft angezeigter Höhe aktivieren, sofern die Bedingungen
-  für diese Nachlaufüberwachung weiterhin erfüllt sind.
+  Die Überwachung endet, wenn Klappen eingefahren und Höhen- und Seitenruder
+  neutral sind.
+- Die Startprozedur ist für alle Flugzeuge dieselbe; typabhängige
+  Unterschiede (Schubaufbau, Nickregelung, Übergabe) und gemessene
+  Steigkurven stehen in `doc\Autostart_Profile_und_Steigkurven.md`.
 
 Wichtig: Die 2000 ft sind hier keine 2000 ft über dem Startplatz. Bei einem
 hoch gelegenen Flughafen die entstehende Zielhöhe besonders prüfen.
 Manuelle Modusänderungen oder ungültige Daten können die automatische
 Nachlaufumschaltung beenden. Die angezeigten Reglerzustände kontrollieren.
 
-Die aktuelle Implementierung hebt tatsächlich ab; es ist nicht mehr nur
-ein Beschleunigungsversuch mit planmäßigem Bremsen bei VR.
 Die Restbahnprüfung verwendet standardmäßig eine vorläufige Reserve von
 200 m. Diese Reserve ist keine berechnete Anhaltestrecke oder Garantie,
 dass bei jeder Masse, Oberfläche und Geschwindigkeit angehalten wird.
@@ -529,7 +574,23 @@ eine eigens vom Dialog gesetzte Pause wird wieder aufgehoben.
 Die Bahn wird automatisch gewählt: längste nutzbare Bahn; bei gleicher
 Länge entscheidet der näher gelegene Anflug zu P1. Die Richtung wird aus
 den berechneten Alternativen gewählt, nicht manuell in einem Kursfeld.
-Die Auswahl ist keine zugesicherte Gegenwind- oder Landestreckenprüfung.
+Für Flächenflugzeuge erscheint ein Platz nur, wenn mindestens eine nutzbare
+Bahn die Mindestlänge des aktiven Typs erreicht (`landingMinimumRunwayMeters` in
+`aircraft-speeds.json`). Außer bei der C152 basieren die Richtwerte auf
+abgeschlossenen MSFS-Referenzlandungen: Strecke von
+der Schwelle (P4) bis zum bestätigten Stillstand, plus 50 m, auf volle Meter aufgerundet.
+
+| Profil | Schwelle bis Stillstand | Mindestlänge | Referenzordner unter `Protokoll` |
+| --- | ---: | ---: | --- |
+| Cessna 152 / Aerobat | — | 703 m | Vorgabewert |
+| Cessna 172 / Skyhawk | 929,3 m | 980 m | `2026-12-03_13-07-54_AbLandung_c172_diag5` |
+| Cirrus Vision Jet | 1.059,2 m | 1.110 m | `2026-12-05_09-18-18_AbLandung_vision_jet_burgdorf` |
+| Cessna Citation Longitude | 1.206,7 m | 1.257 m | Messlauf 2026-12-04 (Protokoll nicht mehr archiviert) |
+
+Die übrigen Anforderungen an eine nutzbare Bahn bleiben bestehen. Für unbekannte
+Typen gilt weiterhin der unvalidierte Standardwert von 1.000 m. Die Werte sind Auswahlfilter
+für den Simulator, keine Landestreckenberechnung für Gewicht, Wind, Bahnzustand
+oder versetzte Schwellen und keine Garantie für eine Landung.
 Wasserbahnen und die Flugzeugkategorie beeinflussen die Kandidatenfilterung.
 Hubschrauber können auch Plätze ohne Bahn in der Liste sehen; eine solche
 Anzeige bedeutet nicht, dass die hier beschriebene bahnbezogene Planung
@@ -545,8 +606,68 @@ Phasen des aktuellen Flugablaufs:
   Höhen-/Längsführung und Schub werden vom Landeablauf weitergeführt.
 - Anflug/Endanflug: Profil abfliegen sowie Klappen und Fahrwerk nach der
   geschwindigkeits- und positionsabhängigen Ablaufsteuerung setzen.
+   Bei der ATR 42-600 sinkt das IAS-Ziel ab P1 stetig auf ca. 132 kt,
+   knapp unter der Freigabe für Klappenstufe 2. Nach gemeldeter Stufe 2
+   sinkt es weiter auf 125 kt, bei rechtzeitiger Bestätigung bis P3.
+   Die Klappenfreigabe richtet sich weiterhin nach der gemessenen IAS.
+   Bei der ATR regelt dieselbe Schublogik schon beim Ausrichten und dann
+   im Anflug stetig mit begrenzter Hebelrate. Sie übernimmt an PA von der
+   gemessenen Hebelstellung. Der Übergeschwindigkeitsschutz beim Ausrichten
+   und der Leerlauf beim Abfangen bleiben bestehen.
 - Aufsetzen/Ausrollen: bei bestätigtem Bodenkontakt AP abschalten,
   Bremsen anfordern und die Richtung zur Bahn über die Rollführung halten.
+  Bei der ATR 42-600 und ATR 72-600 beginnt der begrenzte Übergang zum Ausrollbefehl bereits
+  beim ersten Kontakt auf der Bahn. Bei erneutem Abheben läuft der Befehl
+  stetig auf neutral zurück.
+  Die AeroElvira Optica nutzt den gleichen gedämpften Übergang ab dem ersten
+  Bahnkontakt und im Endanflug 62 kt Soll-IAS statt 65 kt. Der geplante
+  Aufsetzpunkt bleibt unverändert.
+  Bei der AT802 Aerial Application Sprayer regelt AutoLand ab dem ersten
+  Bahnkontakt mit begrenztem Seitenruder zur Mittellinie. Dazu nutzt es
+  Querabstand, Flugzeugausrichtung und Kurs über Grund und dämpft die Drehrate.
+  Im AT802-MSFS-Testprofil wird die Mittellinienführung um P3 weich eingeblendet.
+  Beim Ausrollen ergänzt die Änderung des Querabstands den Kurs über Grund
+  als Messgröße für die seitliche Drift.
+  Bei seitlicher Bewegung baut der Regler das Gegenruder schneller auf und
+  darf schon beim ersten Bodenkontakt etwas kräftiger einsetzen, ohne den
+  maximalen Ausschlag zu erhöhen.
+  Das AT802-MSFS-Testprofil beginnt die Verzögerung bei P3 mit Klappenstellung
+  mindestens 2: von 93 kt auf 60 kt Soll-IAS an der Bahnschwelle (P4).
+  Das ist ein unbestätigter Simulator-Testwert, keine reale Anflugempfehlung.
+  Beim erneuten Abheben
+  wird das Seitenruder freigegeben. Das AT802-MSFS-Testprofil unterstützt das
+  Gegenruder nach bestätigtem Bahnkontakt mit leichter Differenzbremsung:
+  Bei Rechtsdrift bleibt die linke Bremse voll, die rechte wird um bis zu
+  3 Prozentpunkte gelöst (bei Linksdrift umgekehrt). Ohne Drift oder bei
+  langsamer Fahrt bremsen beide Seiten gleich.
+  Die ATR 72-600 nutzt für den Anflug zwei Klappenstufen; ihre erweiterte
+  Schubachse wird mit einer eigenen, in MSFS gemessenen Kennlinie angesteuert.
+  Für die ATR 72-600 liegt der rechnerische Aufsetzpunkt der Abfangkurve
+  175 m vor dem Standardpunkt (in EDDV 27R: 425 statt 600 m hinter P4).
+  Der tatsächliche Radkontakt wird separat gemessen.
+  Im normalen Autopilotflug liegt der IAS-Sollwert der ATR 72-600 bei 220 kt.
+  Dort ist der Proportionalanteil der Schubregelung um 20 % reduziert, damit
+  kurze Fahrtänderungen kleinere Hebelkorrekturen auslösen. Die Anflugregelung bleibt unverändert.
+  Alle Profile regeln den Schub im AP-Flug und bei AutoLand stetig; vorhandene
+  profilspezifische AP-Regler und der Schub-Cut beim Abfangen bleiben erhalten.
+  Im normalen AP-Flug der L-39 arbeiten P- und I-Anteil mit jeweils 45 %
+  ihrer Standardverstärkung; die Sollfahrt bleibt 195 kt IAS. AutoLand ist unverändert.
+  Die AP-Höhentrimmung der L-39 verwendet 35 % kleinere Korrekturschritte
+  als das Standardprofil.
+  Bei allen Flugzeugen reagiert die Höhentrimmung im normalen AP-Flug nahe
+  der Soll-Vertikalgeschwindigkeit weniger empfindlich auf kleine Schwankungen.
+  Die Trimmverstärkung steigt dort gleichmäßig statt sprunghaft an. Große
+  Abweichungen, Notfallkorrekturen und AutoLand behalten die bisherige Abstimmung.
+  Für alle Profile mit hinterlegter VNE/VMO nimmt die Schubautomatik ab 90 %
+  dieser Grenze den Schub zunehmend schneller zurück, bis zu 10 Hebel-
+   Prozentpunkte pro Sekunde unmittelbar unter der Grenze. Ab VNE/VMO gilt
+   je Hebel eine Obergrenze von 20 %; tiefer stehende Hebel werden nicht angehoben.
+   Das gilt auch beim Ausrichten vor PA; die
+  Landeregelung nach PA verwendet ihre eigene Anflug-Sollfahrt. Ohne hinterlegte VNE/VMO ist
+  kein geschwindigkeitsabhängiger Schutz aktiv.
+  `autoland.log` zeichnet die Aufsetzposition relativ zu P4, die Sinkrate
+  aus dem letzten gültigen Luft-Frame und bei erfasstem Schwellenüberflug
+  die verstrichene Simulationszeit auf.
 - Abschluss: nach bestätigtem Stillstand auf der Bahn die Landung beenden,
   Klappen einfahren und die automatische Flugführung freigeben/beenden.
 
@@ -555,6 +676,22 @@ Bedeutung der Anflugpunkte im aktuellen Code:
 - P1: 1500 ft über Bahnhöhe, 1 NM hinter PA in Anflugrichtung.
 - P2: 1,4 NM hinter P1; Höhe aus dem Sinkprofil zwischen P1 und P3.
 - P3: 500 ft über Bahnhöhe.
+  Nur ATR 42-600: Bei mindestens 100 ft Höhenüberschuss an P3 prüft
+  AutoFly mit Bodenfahrt, Sinkrate und Reststrecke, ob das Flugzeug die
+  Schwelle noch in höchstens 110 ft über der Bahn erreichen kann. Für die
+  Prognose werden maximal 1.000 ft/min Sinken mit vier Sekunden Übergang
+  von der aktuellen Sinkrate angesetzt. Falls das nicht reicht, beendet
+  AutoFly die Landeführung und hält Bahnkurs sowie 2.000 ft über Bahnhöhe
+  mit dem vorhandenen Autopiloten. Bei bestätigtem Steigen fährt AutoFly
+  das Fahrwerk ein, sofern die Geschwindigkeit das zulässt. Sobald das
+  Fahrwerk eingefahren ist und die Fahrt ausreicht, fährt AutoFly die Klappen
+  stufenweise ein, ohne auf die Zielhöhe zu warten (z. B. 3 → 2 → 1 → 0).
+  Nach Bestätigung jeder Hebelstufe wartet AutoFly vor dem nächsten Befehl
+  mindestens fünf Sekunden Simulatorzeit ohne Klappenbewegung. Die vollständig eingefahrene
+  Stellung wird anhand der gemessenen Klappenpositionen geprüft.
+  Die Zielhöhe gilt nach drei Sekunden innerhalb ±75 ft und bei höchstens
+  150 ft/min Steigen oder Sinken als stabil erreicht. Die Führung bleibt
+  aktiv, bis der Pilot über die AutoLand-Schaltfläche übernimmt.
 - P4: Bahnanfang in 60 ft über Bahnhöhe.
 - P5: Bahnende auf Bahnhöhe.
 Die Profilhöhen werden für den Plan zur absoluten Bahnhöhe addiert.
@@ -562,34 +699,24 @@ Die Steuerung berücksichtigt zwischen den markierten Punkten weitere
 Kurven-/Profilberechnungen; die Marker allein sind keine vollständige
 Beschreibung jedes Steuerbefehls.
 
-Messstand (Cessna 172SP, Landung ETNT→ETNJ, MSFS 2024): Aufsetzen mit etwa
-190 ft/min Sinkrate, rund 6 m neben der geschätzten Mittellinie, ohne
-wieder aufzusteigen. Der Regler überblendet die Bahn- und Nickmodelle stetig,
-sobald sie identifiziert sind. Dadurch entfallen die früheren Höhenruder-
-sprünge von bis zu 54 % bei etwa 87 kt; es bleiben einzelne Sprünge von
-16 bis 19 % (u. a. bei Klappenstufe 3). Beim Aufsetzen federt das Fahrwerk
-noch kurz ein (Bodenkontakt wechselt für rund 0,5 s), das Flugzeug steigt
-aber nicht.
-
-Bekannte Restschwingung bei Klappenstufe 3: Nach dem Ausfahren der Klappe
-entsteht in einzelnen Landungen (3 von 4 ausgewerteten) für etwa 2 bis 3 s
-eine Nickschwingung mit 1,5 bis 2 Hz (Nickamplitude bis 0,9°, Höhenruder
-bis ±8 %, in der Spitze 16 bis 19 % Sprung in 0,3 s). Sie klingt von selbst
-ab. Die Ursache ist nicht belegt. Vermutet wird eine geringe Phasenreserve
-der Nickratendämpfung (Ratenfilter 0,10 s, Dämpfung 0,01) oder eine zu hohe
-identifizierte Streckenverstärkung. Beides wurde nicht durch einen Test
-bestätigt; die Schwingung ist daher weiterhin offen.
-
 Andere Flugzeuge: Geschwindigkeiten, Gewicht, Fläche und Triebwerksdaten
-kommen aus dem Simulatormodell, die Landeregler identifizieren ihre
-Dynamik im Flug. Fest im Programm stehen dagegen u. a. die Anflughöhen und
--strecken (PA bis P5), die Steigrate und Handover-Höhe des Auto-Starts
-(500 ft/min, 200 ft AGL), der Rotations-Nickwinkel (8°) und die
-Reglerverstärkungen. Für größere Flugzeuge (Verkehrsflugzeuge) sind diese
-Werte nicht getestet; vor dem Einsatz sind Anflugstrecken, Klappenablauf
-und Verstärkungen zu prüfen.
+kommen aus dem Simulatormodell. Fest im Programm stehen dagegen u. a. die
+Anflughöhen und -strecken (PA bis P5), die Handover-Höhe des
+Auto-Starts (200 ft AGL), der Rotations-Nickwinkel (8°) und die
+Reglerverstärkungen; Abweichungen je Flugzeugtyp liegen in Profilen (Klasse
+AircraftProfile, siehe „Flugzeugprofile“). Bei Flugzeugen ohne eigenes Profil,
+vor allem bei größeren Verkehrsflugzeugen, sind Anflugstrecken, Klappenablauf
+und Verstärkungen vor dem Einsatz zu prüfen.
 
-Abbruch und fehlende Daten:
+Automatisches Durchstarten an P4: Beim Überfliegen der Bahnschwelle prüft
+AutoLand bei Einziehfahrwerken die gemeldete Endstellung der Fahrwerksbeine.
+Ist sie nicht vollständig ausgefahren, bricht AutoLand die Landung ab und
+steigt in Bahnrichtung auf 3.000 m über dem aktuellen Gelände. Bis zum
+Zielhöhenbereich fordert es den maximalen Schub des Profils an; der
+Übergeschwindigkeitsschutz hat Vorrang. Danach übernimmt die
+Geschwindigkeitsregelung. Festfahrwerke lösen dieses Manöver nicht aus.
+
+Manueller Abbruch und fehlende Daten:
 „Landung abbrechen“ beendet den Ablauf, gibt direkte Steuerachsen frei,
 entfernt die Anflugmarkierungen und stellt die Bedienbarkeit wieder her.
 Danach den tatsächlichen AP-/Reglerzustand und Schub prüfen und manuell
@@ -597,6 +724,8 @@ Danach den tatsächlichen AP-/Reglerzustand und Schub prüfen und manuell
 Bei fehlenden Such-/Planungsdaten kann die Planung aktiv bleiben, bis sie
 ausdrücklich abgebrochen wird. Stillstand außerhalb der Bahn wird nicht
 als erfolgreiche Landung behandelt und beendet den Ablauf nicht zwingend.
+Im automatisierten Flugtest wird bei einem Abbruch zuerst eine bestätigte
+Simulatorpause angefordert, bevor AutoFly beendet wird.
 
 
 10. FLUGZEUG ÜBER DIE KARTE VERSETZEN
@@ -737,12 +866,16 @@ Flugzeugprofile
   ClimbPitchPerKnotDegrees, ClimbPitchRateWindowSeconds.
 - ClimbPitchRateWindowSeconds > 0 bildet die Nickrate über ein Zeitfenster.
   Bei hoher Bildrate liegen die Telemetriepakete unter 50 ms; ohne
-  Fenster blieb der Nickraten-Vorhalt dann wirkungslos. Die C152 schwang
-  dadurch in der Phugoide (Nase 3 bis 11,5 Grad). Mit Fenster 0,1 s bleibt
-  die Nase im Steigflug bei 6,3 bis 7,1 Grad. Die Cessna 172 behält das
-  bisherige Verhalten (Wert 0).
+  Fenster bleibt der Nickraten-Vorhalt dann wirkungslos (die C152 und der
+  Jet nutzen ein Fenster von 0,1 s). Die Cessna 172 behält das
+  Standardverhalten (Wert 0).
 - Cirrus Vision Jet (SF50): Der Schub wird nur per Ereignis THROTTLE_SET
   gesetzt (Hebel stellt sich auf etwa 96 % des Sollwerts, Faktor 0,96).
+  Im normalen AP-Flug steuert die gefilterte Vertikalgeschwindigkeit den
+  Schub schwächer vor (4 Punkte je 1.000 ft/min Steigen, 7 Punkte weniger
+  je 1.000 ft/min Sinken). Der geregelte Schubbefehl ändert sich mit bis zu
+  1,5 Prozentpunkten pro Sekunde. Fester Manöverschub, Übergeschwindigkeitsschutz
+  und AutoLand bleiben unverändert.
   Klappenwahlhebel, Fahrwerkshebel und Parkbremse wirken nur als
   MSFS-Eingabeereignisse (SF50_HANDLING_FLAP_SELECTOR, ..._LANDING_GEAR_LEVER,
   ..._PARKING_BRAKE); die Felder FlapSelectorInputEvent, GearLeverInputEvent
@@ -751,22 +884,27 @@ Flugzeugprofile
   wirkungslos.
 - PitchTrimReferenceSpeedKnots > 0 skaliert die Höhen-Trimmschritte oberhalb
   dieser Geschwindigkeit mit (Referenz/IAS)^2 (Minimum PitchTrimMinimumScale,
-  0,15). Beim Jet (Referenz 110 kt) sank damit die Höhenschwingung von
-  +-500 ft und +-10000 ft/min auf +-40 ft und +-1000 ft/min; Kurs +-0,3 Grad.
+  0,15). Beim Jet liegt die Referenz bei 110 kt; damit bleiben Trimmschritte
+  bei hoher Geschwindigkeit klein und die Höhen- und Kursschwingung gering.
 - AutoThrottleTargetKnots > 0 ersetzt für die Schubregelung die Sollgeschwindigkeit
   DESIGN SPEED VC (Jet: 200 kt statt 305 kt, die in 2000 bis 4000 ft nicht
   erreicht werden).
-- Die Auto-Landung ist für den Jet noch nicht angepasst (zwei Klappenstufen,
-  Eingabeereignisse für Klappen und Fahrwerk).
 
-Geschwindigkeitsgrenzen (aircraft-speeds.csv)
-- Die Datei "aircraft-speeds.csv" (Projektordner, beim Build in das Verzeichnis der
-  EXE/DLL kopiert) wird beim Programmstart gelesen und enthält je Flugzeugtyp eine
-  Zeile mit den benötigten Werten in KIAS: Flugzeug;VNO;VNE_VMO;VFE_1;VFE_weitere;
-  VLO_ein;VLO_aus. Leer, 0 oder "-" bedeutet: nicht angegeben (Festfahrwerk: VLO leer).
-  Zeilen mit "#" sind Kommentare. Bei jedem neuen Flugzeugtyp wird eine Zeile
-  ergänzt; die Datei wird nur beim Programmstart gelesen. Trennzeichen ist ";",
-  Windows-1252 und UTF-8 werden gelesen. Fehlt die Datei, gibt es keine Grenzen.
+Geschwindigkeitsgrenzen und Fensterpositionen (aircraft-speeds.json)
+- Die Benutzereinstellungen liegen in `%LOCALAPPDATA%\AutoFly\aircraft-speeds.json`.
+  Die gleichnamige Datei neben der EXE ist für `aircraftSpeeds` maßgeblich.
+  `aircraftSpeeds` enthält einen Eintrag je Flugzeugtyp mit VNO, VNE/VMO, VFE
+  und VLO in KIAS; 0 bedeutet bei Geschwindigkeiten nicht angegeben.
+  `landingMinimumRunwayMeters` enthält die Mindestbahnlänge in Metern.
+  AutoFly gleicht beim Start die lokale Liste mit der mitgelieferten Datei ab,
+  ohne Fensterpositionen zu ändern. Geschwindigkeitsdaten im Projekt ändern,
+  neu bauen und AutoFly neu starten. Fehlt die mitgelieferte Datei oder ist sie
+  ungültig, bleibt eine gültige lokale Liste als Rückfall erhalten.
+- `mainWindow` und `chartWindow` speichern die jeweilige Fensterposition und Größe.
+  Alte CSV-/TXT-Dateien werden nur nach bestätigter Übernahme entfernt.
+- Im Live-Flugdiagramm zeigt die violette Kurve die gemessene Höhentrimmung in Grad,
+  die schwarze die Höhenruderstellung in Prozent. Die hellgrüne Kurve zeigt den
+  Schubhebel bzw. bei Kolbenmotoren die Drehzahl; Triebwerk 2 ist dunkelgrün gestrichelt.
 - Die Zuordnung zum Flugzeug erfolgt über den Profilschlüssel SpeedTableKey
   (Teil des Flugzeugnamens, z. B. "172", "152", "Vision Jet") oder, wenn
   er fehlt, über die Wörter des Flugzeugnamens im Flugzeugtitel. Für ein
@@ -775,7 +913,8 @@ Geschwindigkeitsgrenzen (aircraft-speeds.csv)
 - Eingehalten werden:
   - Sollgeschwindigkeit der Schubregelung höchstens VNO (ohne VNO: VNE/VMO
     minus 15 kt), auch beim Ausrichten der Auto-Landung.
-  - Über VNE/VMO minus 5 kt nimmt die Schubregelung den Schub auf Leerlauf zurück.
+  - Ab 90 % von VNE/VMO nimmt die AP-Schubregelung den Schub stetig zurück;
+     bei Erreichen oder Überschreiten der Grenze gilt höchstens 20 % Hebelstellung.
   - Sicherheitsabschlag: Für Klappen und Fahrwerk gelten immer nur 90 % der
     Tabellenwerte (VFE, VLO ein, VLO aus; Konstante
     AircraftSpeeds.ConfigurationSafetyFactor).
@@ -786,8 +925,7 @@ Geschwindigkeitsgrenzen (aircraft-speeds.csv)
     Stufe 3 bis 135 kt).
 - Nur als Hinweis im Debug-Protokoll: Klappenstufen, deren
   Sollgeschwindigkeit über VFE liegt. Bei C172 (Stufe 2: Sollgeschwindigkeit 94 kt, VFE 85 kt) und C152 (Stufe 1 und 2: 87 kt, VFE 85 kt; jeweils mit VY laut Tabelle gerechnet) liegt die Freigabegeschwindigkeit der Auto-Landung teilweise über VFE; EnforceFlapSpeedLimits
-  ist dort bis zum nächsten Landetest ausgeschaltet, damit die bewährte Landung
-  unverändert bleibt.
+  ist dort ausgeschaltet, damit die bewährte Landung unverändert bleibt.
 - Der Jet landet mit 105 kt im Endanflug (VREF laut Handbuch 80-85 kt), weil
   die Klappenfreigabe bei Endanflug + 20 kt = 125 kt liegt; bei einer
   Absenkung Richtung VREF ist das erneut zu messen.
@@ -797,8 +935,5 @@ Landung: letzte Meter
   (PLANE ALT ABOVE GROUND MINUS CG) bezogen, nicht mehr auf die Bahnhöhe aus
   der Flughafendatenbank, die einige Fuß vom simulierten Boden abweichen kann.
   Die Rückführrate wird dabei auf 0,5 je Sekunde begrenzt.
-- Messung C152, ETNJ: Aufsetzen mit etwa -40 ft/min (vorher -143 ft/min),
-  kein Nachhüpfer. Die Maschine schwebt etwas länger; der Stillstand lag bei
-  36 % statt 27 % der Bahnlänge.
 
 Ende der Beschreibung.

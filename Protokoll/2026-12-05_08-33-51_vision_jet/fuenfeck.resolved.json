@@ -1,0 +1,37 @@
+[
+  {
+    "lat": 53.402964,
+    "lon": 7.739899,
+    "heightAboveGroundFeet": 1500,
+    "groundElevationFeet": 39.37007874015748,
+    "alt": 1539.3700787401574
+  },
+  {
+    "lat": 53.346229,
+    "lon": 7.856512,
+    "heightAboveGroundFeet": 2000,
+    "groundElevationFeet": 36.08923884514436,
+    "alt": 2036.0892388451443
+  },
+  {
+    "lat": 53.262458,
+    "lon": 7.802204,
+    "heightAboveGroundFeet": 1750,
+    "groundElevationFeet": 19.68503937007874,
+    "alt": 1769.6850393700788
+  },
+  {
+    "lat": 53.26742,
+    "lon": 7.652026,
+    "heightAboveGroundFeet": 2750,
+    "groundElevationFeet": 13.123359580052492,
+    "alt": 2763.1233595800527
+  },
+  {
+    "lat": 53.354257,
+    "lon": 7.613519,
+    "heightAboveGroundFeet": 2500,
+    "groundElevationFeet": 26.246719160104984,
+    "alt": 2526.246719160105
+  }
+]

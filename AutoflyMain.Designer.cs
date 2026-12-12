@@ -43,18 +43,21 @@
             tsbEnglish = new ToolStripButton();
             tsbInfo = new ToolStripButton();
             tsbFlightChart = new ToolStripButton();
+            tstrbTransparency = new ToolStripTrackBar();
+            tsbTopMost = new ToolStripButton();
             toolStripBottom = new ToolStrip();
             tsbAP = new ToolStripButton();
             tslAltitude = new ToolStripLabel();
             tstbAltitude = new ToolStripTextBox();
             GetCurrALT = new ToolStripButton();
             tsbALT = new ToolStripButton();
-            TsbATT = new ToolStripButton();
             tslHeading = new ToolStripLabel();
             tstbHeading = new ToolStripTextBox();
             GetCurrHDG = new ToolStripButton();
             tsbHDG = new ToolStripButton();
-            TsbLVL = new ToolStripButton();
+            tslSpeed = new ToolStripLabel();
+            tstbSpeed = new ToolStripTextBox();
+            GetCurrIAS = new ToolStripButton();
             toolStripSeparator1 = new ToolStripSeparator();
             tsbAutoThrottle = new ToolStripButton();
             toolStripSeparator2 = new ToolStripSeparator();
@@ -80,7 +83,7 @@
             toolStripTop.AutoSize = false;
             toolStripTop.CanOverflow = false;
             toolStripTop.Dock = DockStyle.None;
-            toolStripTop.Items.AddRange(new ToolStripItem[] { tslPlaneCenter, TsbPlaneCenter, toolStripSeparator3, tslFlightPlan, TsbFollow, tsbClear, tsbReset, tsbSave, TsbLoad, toolStripSeparator4, tsbGerman, tsbEnglish, tsbInfo, tsbFlightChart });
+            toolStripTop.Items.AddRange(new ToolStripItem[] { tslPlaneCenter, TsbPlaneCenter, toolStripSeparator3, tslFlightPlan, TsbFollow, tsbClear, tsbReset, tsbSave, TsbLoad, toolStripSeparator4, tsbGerman, tsbEnglish, tsbInfo, tsbFlightChart, tstrbTransparency, tsbTopMost });
             toolStripTop.Location = new Point(0, 0);
             toolStripTop.Name = "toolStripTop";
             toolStripTop.Size = new Size(1083, 39);
@@ -246,10 +249,28 @@
             tsbFlightChart.ToolTipText = Resources_DE.GetString("FlightChart_Title");
             tsbFlightChart.Visible = false;
             // 
+            // tstrbTransparency
+            // 
+            tstrbTransparency.Alignment = ToolStripItemAlignment.Right;
+            tstrbTransparency.AutoSize = false;
+            tstrbTransparency.Margin = new Padding(5, 1, 5, 2);
+            tstrbTransparency.Name = "tstrbTransparency";
+            tstrbTransparency.Size = new Size(240, 36);
+            // 
+            // tsbTopMost
+            // 
+            tsbTopMost.Alignment = ToolStripItemAlignment.Right;
+            tsbTopMost.AutoSize = false;
+            tsbTopMost.BackColor = SystemColors.ControlLight;
+            tsbTopMost.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            tsbTopMost.Margin = new Padding(5, 1, 0, 2);
+            tsbTopMost.Name = "tsbTopMost";
+            tsbTopMost.Size = new Size(36, 36);
+            // 
             // toolStripBottom
             // 
             toolStripBottom.Dock = DockStyle.Bottom;
-            toolStripBottom.Items.AddRange(new ToolStripItem[] { tsbAP, tslAltitude, tstbAltitude, GetCurrALT, tsbALT, TsbATT, tslHeading, tstbHeading, GetCurrHDG, tsbHDG, TsbLVL, toolStripSeparator1, tsbAutoThrottle, toolStripSeparator2, TsbAutoElevation, tsbTakeOff, tsbAutoland });
+            toolStripBottom.Items.AddRange(new ToolStripItem[] { tsbAP, tslAltitude, tstbAltitude, GetCurrALT, tsbALT, tslHeading, tstbHeading, GetCurrHDG, tsbHDG, tslSpeed, tstbSpeed, GetCurrIAS, tsbAutoThrottle, toolStripSeparator2, TsbAutoElevation, tsbTakeOff, tsbAutoland });
             toolStripBottom.Location = new Point(0, 641);
             toolStripBottom.Name = "toolStripBottom";
             toolStripBottom.Size = new Size(1083, 38);
@@ -314,20 +335,6 @@
             tsbALT.ToolTipText = Resources_DE.GetString("MainForm_AltitudeControlToolTip");
             tsbALT.Click += TsbALT_Click;
             // 
-            // TsbATT
-            // 
-            TsbATT.BackColor = Color.LightGray;
-            TsbATT.DisplayStyle = ToolStripItemDisplayStyle.Text;
-            TsbATT.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            TsbATT.Image = (Image)resources.GetObject("TsbATT.Image");
-            TsbATT.ImageTransparentColor = Color.Magenta;
-            TsbATT.Margin = new Padding(5, 1, 0, 2);
-            TsbATT.Name = "TsbATT";
-            TsbATT.Size = new Size(23, 35);
-            TsbATT.Text = Resources_DE.GetString("MainForm_AttitudeControl");
-            TsbATT.ToolTipText = Resources_DE.GetString("MainForm_AttitudeControlToolTip");
-            TsbATT.Click += TsbATT_Click;
-            // 
             // tslHeading
             // 
             tslHeading.Margin = new Padding(5, 1, 0, 2);
@@ -374,19 +381,34 @@
             tsbHDG.ToolTipText = Resources_DE.GetString("MainForm_HeadingControlToolTip");
             tsbHDG.Click += TsbHDG_Click;
             // 
-            // TsbLVL
+            // tslSpeed
             // 
-            TsbLVL.BackColor = Color.LightGray;
-            TsbLVL.DisplayStyle = ToolStripItemDisplayStyle.Text;
-            TsbLVL.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            TsbLVL.Image = (Image)resources.GetObject("TsbLVL.Image");
-            TsbLVL.ImageTransparentColor = Color.Magenta;
-            TsbLVL.Margin = new Padding(5, 1, 0, 2);
-            TsbLVL.Name = "TsbLVL";
-            TsbLVL.Size = new Size(23, 35);
-            TsbLVL.Text = Resources_DE.GetString("MainForm_LevelControl");
-            TsbLVL.ToolTipText = Resources_DE.GetString("MainForm_LevelControlToolTip");
-            TsbLVL.Click += TsbLVL_Click;
+            tslSpeed.Margin = new Padding(5, 1, 0, 2);
+            tslSpeed.Name = "tslSpeed";
+            tslSpeed.Size = new Size(0, 35);
+            tslSpeed.Text = Resources_DE.GetString("MainForm_TargetSpeed");
+            // 
+            // tstbSpeed
+            // 
+            tstbSpeed.BackColor = SystemColors.ControlLight;
+            tstbSpeed.Name = "tstbSpeed";
+            tstbSpeed.Size = new Size(60, 38);
+            tstbSpeed.Text = Resources_DE.GetString("MainForm_InitialSpeed");
+            tstbSpeed.ToolTipText = Resources_DE.GetString("MainForm_SpeedToolTip");
+            tstbSpeed.KeyDown += TstbSpeed_KeyDown;
+            // 
+            // GetCurrIAS
+            // 
+            GetCurrIAS.AutoSize = false;
+            GetCurrIAS.BackColor = SystemColors.ControlLight;
+            GetCurrIAS.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            GetCurrIAS.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            GetCurrIAS.ImageTransparentColor = Color.Magenta;
+            GetCurrIAS.Name = "GetCurrIAS";
+            GetCurrIAS.Size = new Size(24, 24);
+            GetCurrIAS.Text = Resources_DE.GetString("MainForm_UseCurrentValue");
+            GetCurrIAS.ToolTipText = Resources_DE.GetString("MainForm_CurrentSpeedToolTip");
+            GetCurrIAS.Click += GetCurrIAS_Click;
             // 
             // toolStripSeparator1
             // 
@@ -403,7 +425,7 @@
             tsbAutoThrottle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             tsbAutoThrottle.Margin = new Padding(5, 1, 0, 2);
             tsbAutoThrottle.Name = "tsbAutoThrottle";
-            tsbAutoThrottle.Size = new Size(23, 35);
+            tsbAutoThrottle.Size = new Size(46, 35);
             tsbAutoThrottle.Text = Resources_DE.GetString("MainForm_AutoThrottle");
             tsbAutoThrottle.ToolTipText = Resources_DE.GetString("MainForm_AutoThrottleToolTip");
             tsbAutoThrottle.Click += TsbAutoThrottle_Click;
@@ -564,14 +586,15 @@
         private ToolStripLabel tslHeading;
         private ToolStripTextBox tstbHeading;
         private ToolStripButton tsbHDG;
+        private ToolStripLabel tslSpeed;
+        private ToolStripTextBox tstbSpeed;
+        private ToolStripButton GetCurrIAS;
         private ToolStripButton tsbTakeOff;
         private ToolStripButton tsbAutoland;
         private ToolStripButton TsbAutoElevation;
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripButton GetCurrHDG;
         private ToolStripButton GetCurrALT;
-        private ToolStripButton TsbATT;
-        private ToolStripButton TsbLVL;
         private ToolStripButton tsbAutoThrottle;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripSeparator toolStripSeparator3;
@@ -582,5 +605,7 @@
         private ToolStripButton tsbEnglish;
         private ToolStripButton tsbInfo;
         private ToolStripButton tsbFlightChart;
+        private ToolStripTrackBar tstrbTransparency;
+        private ToolStripButton tsbTopMost;
     }
 }

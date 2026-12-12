@@ -12,37 +12,70 @@ namespace AutoFly;
 public sealed record AircraftProfile
 {
     public string Name { get; init; } = "Standard (Cessna 172)";
+    public double LandingMinimumRunwayMeters { get; init; } = 1000.0;
     // Autostart-Anfangssteigflug: I-Verstärkung, Nickraten-Vorhalt und Sollnase je kt Abweichung von Vy+5.
     public double ClimbPitchIntegralGain { get; init; } = 0.002;
     public double ClimbPitchLeadSeconds { get; init; } = 2.0;
     public double ClimbPitchPerKnotDegrees { get; init; } = 0.25;
+    public double? ClimbFlapsUpMinimumNoseUpDegrees { get; init; }
+    // Fly-by-wire (A320neo): Der Stick fordert eine Nickrate und das Höhenruder integriert intern weiter; ein I-Regler auf dem Befehl
+    // schwingt dort zum Doppelintegrator auf (Lauf Gesamt5: Stick 10 % hielt, Nase stieg bis 29 Grad). Gesetzt = Stick ohne Integration:
+    // Stick (%) = Kp * (Sollnase - Nase) - Kd * Nickrate, mit Anstiegsbegrenzung und Grenze.
+    public double? ClimbPitchStickPerDegree { get; init; }
+    public double ClimbPitchStickPerDegreePerSecond { get; init; }
+    public double ClimbPitchStickSlewPercentPerSecond { get; init; } = 10.0;
+    public double ClimbPitchStickLimitPercent { get; init; } = 15.0;
     // 0 = Nickrate nur aus direkt aufeinanderfolgenden Samples (50..250 ms, Verhalten der Cessna 172).
     // > 0 = Nickrate über mindestens dieses Zeitfenster; bei Samples unter 50 ms bleibt der Vorhalt sonst wirkungslos.
     public double ClimbPitchRateWindowSeconds { get; init; } = 0.0;
     // Manche Modelle (z. B. Vision Jet) ignorieren das Schreiben von GENERAL ENG THROTTLE LEVER POSITION;
     // dort wirkt nur das Event THROTTLEn_SET (0..16383).
     public bool ThrottleViaEvent { get; init; } = false;
-    // Modelle, die das Schreiben von ELEVATOR/AILERON/RUDDER POSITION ignorieren (A310): Ruder per AXIS_*_SET-Ereignis.
+    public bool ThrottleViaExtendedAxis { get; init; }
+    // A320neo: Schub nur per Dauerstrom AXIS_THROTTLE_SET (10 Hz, siehe ThrottleOutput); alle anderen Events und SimVars wirken nicht.
+    public bool ThrottleViaAxisStream { get; init; }
+    // A320neo: Der Bremsklappenhebel fährt beim Startlauf selbst aus (IAS ca. 74 kt, Wert 1,0, im Flug 0,25); SPOILERS_OFF wirkt nicht.
+    // SPOILERS_SET 0 fährt ihn ein; der Autostart sendet es nur bei gemessenem Ausfahren (Steuerung und Nachlaufüberwachung).
+    public bool AutostartRetractsSpoilers { get; init; }
+    // Modelle, die das Schreiben von ELEVATOR/AILERON/RUDDER POSITION ignorieren: Ruder per AXIS_*_SET-Ereignis.
     public bool ControlSurfacesViaAxisEvents { get; init; } = false;
-    // Modelle, die das Schreiben von ELEVATOR TRIM POSITION ignorieren (A310): Trimmung per AXIS_ELEV_TRIM_SET. Wert = Trimmwinkel in
-    // Radiant, der dem Achsen-Vollausschlag 16383 entspricht (A310 gemessen 14 Grad); 0 = SimVar schreiben.
+    // Modelle, die das Schreiben von ELEVATOR TRIM POSITION ignorieren: Trimmung per AXIS_ELEV_TRIM_SET. Wert = Trimmwinkel in
+    // Radiant, der dem Achsen-Vollausschlag 16383 entspricht; 0 = SimVar schreiben.
     public double PitchTrimAxisFullScaleRadians { get; init; } = 0.0;
+    // Fly-by-wire mit Autotrim (A320neo): die Trimmung folgt dem Befehl nur mit ca. 0,02 Grad/s, der Regler stand im Anschlag. Die Soll-VS
+    // wird stattdessen über das Höhenruder (Seitenstick, Bruchteil 0..1) geregelt; neutraler Stick hält die aktuelle Bahn.
+    public bool AltitudeHoldViaElevator { get; init; } = false;
+    // Stickanteil je ft/min VS-Abweichung, Dämpfung je ft/min/s VS-Änderung und Grenze des Stickanteils.
+    public double AltitudeElevatorGainPerFpm { get; init; } = 0.0001;
+    public double AltitudeElevatorRateDamping { get; init; } = 0.0004;
+    public double AltitudeElevatorLimit { get; init; } = 0.15;
+    // Fly-by-wire (A320neo): Querruder-Achse ist ein Rollratenbefehl. Der Regler-Vollausschlag (Achseinheiten, 0 = aus dem Flächengewicht)
+    // muss die Referenz-Rollrate des internen AP erreichen (ca. 6 Grad/s beim Einrollen; 30 % Achse gaben ca. 4 Grad/s).
+    public double HeadingMaximumDeflection { get; init; } = 0.0;
     // Gemessenes Verhältnis Hebelposition / Sollwert bei THROTTLEn_SET (Vision Jet 0,96, Longitude 0,927). Die Istwert-Rückführung
     // des Autostarts stagniert sonst bei einem Gleichgewichtspunkt unterhalb des Startschubs.
     public double ThrottleEventLeverGain { get; init; } = 0.96;
-    // Gemessene Kennlinie von THROTTLEn_SET (Wert in %) auf die Hebelposition (%), jeweils aufsteigend (A310: Wert 0 ergibt Hebel 36 %).
+    // Gemessene Kennlinie von THROTTLEn_SET (Wert in %) auf die Hebelposition (%), jeweils aufsteigend.
     // Gesetzt = ersetzt ThrottleEventLeverGain; Sollwerte unter ThrottleEventCutBelowPercent gehen als THROTTLE_CUT auf Leerlauf.
     public double[]? ThrottleEventCurveValues { get; init; }
     public double[]? ThrottleEventCurveLevers { get; init; }
     public double ThrottleEventCutBelowPercent { get; init; } = 0.0;
-    // Gesetzt: Der Autostart rampt den Schubbefehl mit dieser Rate (%/s) vom letzten Befehl; sonst Istwert + 10 %/s (der A310-Hebel folgt
-    // einem Befehl nur mit ca. 3 s Verzögerung, die Istwert-Rückführung ergab 0,45 %/s und der Start brach an der Bahnreserve ab).
+    // Gesetzt: Der Autostart rampt den Schubbefehl mit dieser Rate (%/s) vom letzten Befehl; sonst Istwert + 10 %/s (bei Hebeln, die einem
+    // Befehl nur mit Verzögerung folgen, ergibt die Istwert-Rückführung eine zu kleine Rate).
     public double? AutostartThrottleRampPercentPerSecond { get; init; }
-    // Gesetzt: ersetzt DESIGN SPEED MIN ROTATION des Modells als Rotationsgeschwindigkeit (A310: Modell 125 kt, gemessen hebt er
-    // von Hand bei ca. 155 kt IAS mit Klappen 2 ab; bei 125 kt gab es keine Wirkung des Höhenruders).
-    public double? AutostartRotationSpeedKnots { get; init; }
-    // Klappenstufe für den Start über die Standard-Events FLAPS_1/FLAPS_2 (A310 startet von Hand mit Stufe 2).
-    public int AutostartTakeoffFlapsStage { get; init; } = 1;
+    public double AutostartTakeoffThrottleMaximumPercent { get; init; } = 97.0;
+    public double AutostartTransitionBelowRotationKnots { get; init; }
+    public double AutostartTransitionThrottlePercent { get; init; } = 100.0;
+    public double? AutostartClimbThrottlePercent { get; init; }
+    public double AutostartGearRetractionMinimumAglFeet { get; init; } = 100.0;
+    public double AutostartHandoverMinimumAglFeet { get; init; }
+    public double AutostartHandoverMinimumVerticalSpeedFpm { get; init; } = double.NegativeInfinity;
+    // Fly-by-wire-Modelle (A320neo gemessen): ELEVATOR POSITION folgt dem Achsenbefehl am Boden nicht, die Rückführung des Istwerts
+    // verhindert die Rotation (Abheben erst bei 205 kt). Gesetzt: Rotation integriert den eigenen Befehl, Verstärkung und Grenze
+    // wirken nur auf die Rotationsphase.
+    public bool AutostartRotationIntegratesCommand { get; init; }
+    public double AutostartRotationGainScale { get; init; } = 1.0;
+    public double AutostartRotationElevatorLimit { get; init; } = 1.0;
     // Modelle, deren Klappen, Fahrwerk und Parkbremse nur auf MSFS-Eingabeereignisse reagieren (Name des Input Events).
     // Klappenwahl: Wert = Stufe (0, 1, 2), Fahrwerkshebel: 0 = ein, 1 = aus, Parkbremse: 0 = gelöst, 1 = gesetzt.
     public string? FlapSelectorInputEvent { get; init; }
@@ -59,7 +92,6 @@ public sealed record AircraftProfile
     public double AltitudeLeadSeconds { get; init; } = 0.0;
     // Faktor auf die Schrittweite der Schubregelung je Regelschritt (1 = unverändert). Kleinere Werte verhindern, dass der Jet
     // mit grober Schubstufung 65-91 % pendelt und damit die Höhen-/Nickregelung anregt.
-    public double AutoThrottleStepScale { get; init; } = 1.0;
     // Totzone der Schubregelung um die Sollgeschwindigkeit in kt (2 = bisheriges Verhalten). Eine größere Totzone hält den Schub
     // im Reiseflug konstant; sonst moduliert der Schub im Takt der VS-Schwingung (IAS folgt der VS) und fachte sie an.
     public double AutoThrottleDeadbandKnots { get; init; } = 2.0;
@@ -76,11 +108,30 @@ public sealed record AircraftProfile
     public bool AutoThrottleFeedforwardOnlyTowardTarget { get; init; }
     // < 0: tatsächliche untere Trimmgrenze in Grad (sie liegt tiefer als die SimVar-Grenze); 0 = SimVar-Grenze.
     public double PitchTrimMinimumDegrees { get; init; }
+    // > 0: Obergrenze der Steigfahrt (DESIGN_SPEED_CLIMB) für die Steigsperre der Höhenregelung; sie darf nicht über der Soll-IAS
+    // der Schubregelung liegen, sonst bleibt die Soll-VS unter der Sollhöhe bei 0. 0 = Simulatorwert (unverändert).
+    public double ClimbSpeedMaximumKnots { get; init; }
+    public double? ModelClimbSpeedFallbackKnots { get; init; }
+
+    public double ResolveModelClimbSpeed(double simulatorKnots) =>
+        double.IsFinite(simulatorKnots) && simulatorKnots > 0 ? simulatorKnots : ModelClimbSpeedFallbackKnots ?? simulatorKnots;
+    // Größte Abweichung zwischen gemessenem Hebel und eigener Schubvorgabe, bis zu der die Vorgabe als Ausgangswert gilt. Liest der
+    // Hebel im Flug einige Punkte über der Vorgabe, würde sonst der Messwert übernommen und der Schub nie sinken.
+    public double AutoThrottleCommandTrustPercent { get; init; } = 6.0;
+    // Größter gemessener Hebelwert, der noch als gültige Telemetrie gilt; darüber ruht die Schubregelung.
+    public double ThrottleLeverValidMaximumPercent { get; init; } = 105.0;
     public double AutoThrottleFixedSlewPercentPerSecond { get; init; } = 6.0;
-    // > 0: glatte Schubregelung statt der Stufenregelung: außerhalb der Totzone steigt/sinkt der Schub mit diesem Wert in
+    public double? AutoThrottleSmoothSlewPercentPerSecond { get; init; }
+    public double AutostartThrottleClimbReductionPercentPerSecond { get; init; }
+    // Obergrenze des Hebels der Schubregelung in Prozent (100 = keine Begrenzung). Bei Airbus-Hebeln liegt über ca. 82 % die Raste FLX/MCT/TOGA;
+    // die Regelung soll im Flug in der Steigrast (CL) bleiben.
+    public double AutoThrottleMaximumPercent { get; init; } = 100.0;
+    // > 0: profilspezifischer Integrator: außerhalb der Totzone steigt/sinkt der Schub mit diesem Wert in
     // %/s je kt Abweichung der gefilterten IAS (höchstens ...MaxSlewPercentPerSecond), innerhalb bleibt er konstant.
-    // 0 = Stufenregelung (Cessna 172/152 unverändert).
+    // 0 = gemeinsamer stetiger PI-Regler.
     public double AutoThrottleIntegralGain { get; init; } = 0.0;
+    public double AutoThrottlePiProportionalScale { get; init; } = 1.0;
+    public double AutoThrottlePiIntegralScale { get; init; } = 1.0;
     public double AutoThrottleMaxSlewPercentPerSecond { get; init; } = 1.5;
     public double AutoThrottleSpeedFilterSeconds { get; init; } = 8.0;
     // Glatte Regelung: Schubanteil in %-Punkten je ft/min gefilterter VS (Energiebilanz: Steigen braucht mehr, Sinken weniger
@@ -94,6 +145,9 @@ public sealed record AircraftProfile
     public double AutoThrottleBaseMaximumPercent { get; init; } = 200.0;
     // Dämpfungsanteil der VS-Änderungsrate in der Höhenregelung relativ zum Fehlerterm (2 = bisheriges Verhalten).
     public double PitchTrimRateDamping { get; init; } = 2.0;
+    public double PitchTrimRateDampingMinimumRange { get; init; }
+    // Skaliert den Trimmschritt einschließlich Ratendämpfung und Notfallkorrektur.
+    public double PitchTrimStepScale { get; init; } = 1.0;
     // Mehrfaches der Trimmschrittweite bei kleiner VS-Abweichung (unter 300 ft/min, volle Wirkung bei 0); 1 = unverändert.
     // Mit niedriger Fahrtskalierung nähert sich der Jet der Sollhöhe sonst nur kriechend und mit lang nachlaufender VS.
     public double PitchTrimFineGain { get; init; } = 1.0;
@@ -111,41 +165,108 @@ public sealed record AircraftProfile
     // > 0: Trim-Vorsteuerung bei Fahrtänderung in Grad·kt²: Gleichgewichtstrimmung ≈ c + K/IAS² (Jet: 2,15e5 aus Flugmessung
     // 231/143/125 kt). 0 = keine Vorsteuerung (Cessna 172/152 unverändert).
     public double PitchTrimSpeedFeedforward { get; init; } = 0.0;
+    // Null behält die bisherige Wegpunktführung bei. Die Werte beschreiben die Kurvenauslegung, nicht den HDG-Regler.
+    public double? WaypointTurnBankDegrees { get; init; }
+    public double WaypointTurnResponseSeconds { get; init; } = 8.0;
     // > 0: Endanfluggeschwindigkeit (IAS) der Auto-Landung statt DESIGN SPEED CLIMB (Vy); P1-P3 = Wert + 20 kt.
     public double LandingFinalSpeedKnots { get; init; } = 0.0;
+    public double LandingThresholdSpeedKnots { get; init; }
+    public int LandingThresholdSpeedMinimumFlapStage { get; init; }
+    public double LandingTouchdownSpeedKnots { get; init; }
+    public bool LandingBlendP3LateralGuidance { get; init; }
+    // Direkte Querruderführung ab PA: Skalierung des Querruderbefehls und Sollbankgrenze (Standard unverändert 1 und 5 Grad).
+    // A320neo: Der FBW-Rollratenbefehl unter ca. 0,1 Achse bleibt ohne Wirkung.
+    public double LandingDirectAileronScale { get; init; } = 1.0;
+    public double LandingDirectMaximumBankDegrees { get; init; } = 5.0;
+    public double LandingDirectBankPerHeadingError { get; init; } = 0.5;
+    public bool LandingRolloutTrackCenterline { get; init; }
+    public bool LandingRolloutUsePositionDrift { get; init; }
+    public bool LandingRolloutLightDifferentialBraking { get; init; }
     // > 0: Geschwindigkeit beim Ausrichten (A/THR-Ziel) und Bezugsgeschwindigkeit statt DESIGN SPEED VC.
     public double LandingAlignmentSpeedKnots { get; init; } = 0.0;
+    public bool LandingSpeedBasedEntryRadius { get; init; }
+    // > 0: Klappenstufe 1 wird ab P1 freigegeben, sobald IAS höchstens diesen Wert + 2 kt beträgt (Flugzeuge, bei denen ohne Klappen bei hoher
+    // IAS der Alpha-floor auslöst). 0 = Freigabe ab P2 im Band +-2 kt um Endanflug + 20 kt (alle anderen Flugzeuge).
+    public double LandingFlapGateSpeedKnots { get; init; } = 0.0;
+    public double LandingFlapStageTwoSpeedBufferKnots { get; init; }
+    public int LandingFinalFlapStage { get; init; } = 3;
+    public bool LandingUseP3HighApproachGoAround { get; init; }
+    public double LandingSpeedbrakeMaximumFraction { get; init; }
+    public double LandingSpeedbrakeRampKnots { get; init; } = 20;
+    public double LandingGroundContactConfirmSeconds { get; init; }
+    public double LandingRolloutNoseDownMaximum { get; init; }
+    public bool LandingRolloutBlendAtFirstContact { get; init; }
+    public double LandingFlareAssistHeightFeet { get; init; }
+    public double LandingFlareAssistHeightSlopePerSecond { get; init; } = 0.25;
+    public double LandingFlareAssistBaseSinkFeetPerSecond { get; init; } = 3.0;
+    public double LandingFlareAssistStartBeforeThresholdMeters { get; init; } = 300.0;
+    public double LandingTouchdownOffsetMeters { get; init; }
+    // Grenzen der AutoLand-Nickverstärkung (Höhenruder je Grad Nickfehler). Die frühere Online-Identifikation sprang zwischen 0,02 und 0,85;
+    // jetzt gilt eine feste, fahrtskalierte Verstärkung, die hier je Flugzeug begrenzt werden kann.
+    public double LandingPitchGainMinimum { get; init; } = 0.0;
+    public double LandingPitchGainMaximum { get; init; } = double.PositiveInfinity;
+    // Skalierung der Nickraten-Dämpfung und des Bias-Integrals des Landereglers (Standard 1 = unverändert).
+    public double LandingPitchRateGainScale { get; init; } = 1.0;
+    public double LandingPitchIntegralScale { get; init; } = 1.0;
+    public double LandingFlarePitchGainScale { get; init; } = 1.0;
+    public bool LandingPitchRateFromCurve { get; init; }
+    public double LandingFlareIntegralFactor { get; init; } = 10.0;
+    // Vorhalt der Landegeschwindigkeitsregelung in Sekunden (Fahrt + Vorhalt * Fahrtänderung); 0 = Ist-Fahrt.
+    public double LandingSpeedLeadSeconds { get; init; } = 5.0;
+    // Außerhalb dieses IAS-Überschusses im Endanflug hat der Abbau der Fahrt Vorrang vor der Ratendämpfung.
+    public double LandingFinalDecelerationMarginKnots { get; init; } = double.PositiveInfinity;
+    public double LandingEarlyDecelerationKnotsPerMeter { get; init; }
+    public bool LandingUseIdleForConfirmedConfigurationOverspeed { get; init; }
+    // Obere Schubgrenze (Befehl, %) der Landeregelung.
+    public double LandingMaximumThrottlePercent { get; init; } = 100.0;
+    public double LandingCaptureHeightCorrectionFeetPerSecond { get; init; }
     // Klappenwahlhebel-Wert je AutoLand-Klappenstufe 0..3 (Stufe 3 = voll); null = Standard-Events.
     public int[]? LandingFlapSelectors { get; init; }
     // Untere Schubgrenze (%) der Landeregelung; der Jet muss auf die Klappenfreigabegeschwindigkeit abbremsen können.
     public double LandingMinimumThrottlePercent { get; init; } = 25.0;
+    public double LandingThrottleLeverValidMaximumPercent { get; init; } = 100.0;
     // Höhe über Grund (ft) der Schubabschaltung vor dem Aufsetzen. Der Jet zeigt am Boden ca. 3 ft AGL und schwebt im
     // Bodeneffekt mit 66-74 % Schub bei 6,5-12 ft über die Bahn (Cut bei 9 ft: 15 s Schweben, Aufsetzen bei 62 % der
     // Bahn statt bei 20 %); Leerlauf daher schon beim Abfangen (ca. 30 ft, etwa an der Schwelle).
     public double LandingThrottleCutAglFeet { get; init; } = 5.0;
     // Schub (%) nach der Schubabschaltung; der Jet soll nie auf 0 % gehen (Leerlauf-Untergrenze 10 %).
     public double LandingCutThrottlePercent { get; init; } = 0.0;
-    // Teil des Flugzeugnamens in aircraft-speeds.csv (neben der EXE); ohne Angabe werden die Wörter des Namens mit dem
+    // Teil des Flugzeugnamens in aircraft-speeds.json (neben der EXE); ohne Angabe werden die Wörter des Namens mit dem
     // Flugzeugtitel verglichen.
     public string? SpeedTableKey { get; init; }
     // true: Die Startautomatik schaltet bei der Übergabe (200 ft) die Schubregelung ein. Der Jet beschleunigte mit dem Startschub
     // (91 %) im Steigflug/Reiseflug bis 250 kt (VMO) und schwang dann in der Höhen- und Nickregelung (2000 -> 2460 ft).
     public bool AutoThrottleAfterHandover { get; init; } = false;
     // true: Die Auto-Landung setzt Klappenstufen erst bei IAS <= VFE der Stufe (Tabelle). Beim Jet erprobt; bei C172/C152
-    // liegt die Zielgeschwindigkeit 94/87 kt über VFE 85 kt der Stufen 2/3 bzw. 1; dort bis zum nächsten Test aus.
+    // liegt die Zielgeschwindigkeit 94/87 kt über VFE 85 kt der Stufen 2/3 bzw. 1; dort aus.
     public bool EnforceFlapSpeedLimits { get; init; } = false;
-    /// <summary>Geschwindigkeitsgrenzen aus aircraft-speeds.csv (null = Flugzeugtyp nicht in der Datei).</summary>
+    // Fahrtziel und IAS-Obergrenze für das Fahrwerk ab P2; Klappen 2 bei P2, 3 in der Mitte P2–P3, voll bei P3. 0 = Standardfolge.
+    public double LandingMidpointConfigurationKnots { get; init; }
+    /// <summary>Geschwindigkeitsgrenzen aus aircraft-speeds.json (null = Flugzeugtyp nicht in der Datei).</summary>
     [JsonIgnore]
     public AircraftSpeeds? Speeds { get; init; }
+
+    /// <summary>Typwerte des Autostart-Sollablaufs aus aircraft-speeds.json (null = keine eigenen Werte, es gelten die Standardwerte).</summary>
+    [JsonIgnore]
+    public AutostartTypeValues? AutostartTypeValues => Speeds?.Autostart;
 
     /// <summary>Begrenzt eine Sollgeschwindigkeit auf VNO (bzw. VNE/VMO minus 15 kt).</summary>
     public double LimitSpeedTarget(double targetKnots) =>
         Speeds is { CruiseCeilingKnots: > 0 } speeds ? Math.Min(targetKnots, speeds.CruiseCeilingKnots) : targetKnots;
 
-    /// <summary>Über VNE/VMO minus 5 kt: Schub zurücknehmen.</summary>
+    public double LimitAutoThrottleSpeedTarget(double targetKnots, double deadbandKnots)
+    {
+        double limited = LimitSpeedTarget(targetKnots);
+        double start = AutoThrottleOverspeedProtection.StartSpeedKnots(Speeds?.OverspeedKnots ?? 0.0);
+        return start > deadbandKnots ? Math.Min(limited, start - deadbandKnots) : limited;
+    }
+
+    /// <summary>Die hinterlegte VNE/VMO ist erreicht oder überschritten.</summary>
     public bool IsOverspeed(double indicatedAirspeedKnots) =>
-        Speeds is { OverspeedKnots: > 0 } speeds && double.IsFinite(indicatedAirspeedKnots) &&
-        indicatedAirspeedKnots > speeds.OverspeedKnots;
+        GetAutoThrottleOverspeedProtection(indicatedAirspeedKnots).AtOrAboveLimit;
+
+    public AutoThrottleOverspeedProtection GetAutoThrottleOverspeedProtection(double indicatedAirspeedKnots) =>
+        AutoThrottleOverspeedProtection.Evaluate(indicatedAirspeedKnots, Speeds?.OverspeedKnots ?? 0.0);
 
     public bool GearRetractionAllowed(double indicatedAirspeedKnots) =>
         Speeds is not { GearRetractMaxKnots: > 0 } speeds || !double.IsFinite(indicatedAirspeedKnots) ||
@@ -198,18 +319,27 @@ public sealed record AircraftProfile
             return;
         active = Resolve(title);
         activeTitle = title;
-        Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Profil] {title}: {active.Name}, Schub per Event={active.ThrottleViaEvent}");
+        Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Profil] {title}: {active.Name}, Schubausgabe={ThrottleOutput.EventPattern(active) ?? "SimVar"}");
         Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Profil] V-Speeds: {(active.Speeds?.ToString() ?? "nicht in der Tabelle")}");
     }
+
+    private static readonly AircraftProfile Cessna172 = new() { SpeedTableKey = "172" };
 
     // Cessna 152: leichter und träger gedämpft; Messung c152b zeigte Phugoide (Nase hoch 10,5 -> 2,8 -> 11 Grad)
     // bei der Standard-Dämpfung. Stärkerer Nickraten-Vorhalt und schwächere Geschwindigkeitskopplung.
     private static readonly Dictionary<string, AircraftProfile> BuiltIn = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["AT802 Aerial Application Sprayer"] = new AircraftProfile
+        {
+            Name = "AT802 Aerial Application Sprayer",
+            LandingRolloutTrackCenterline = true
+        },
         ["C152"] = new AircraftProfile
         {
             Name = "Cessna 152",
             SpeedTableKey = "152",
+            PitchTrimStepScale = 0.45,
+            PitchTrimRateDampingMinimumRange = 120.0,
             ClimbPitchIntegralGain = 0.003,
             ClimbPitchLeadSeconds = 4.0,
             ClimbPitchPerKnotDegrees = 0.15,
@@ -229,18 +359,19 @@ public sealed record AircraftProfile
             PitchTrimReferenceSpeedKnots = 110.0,
             AutoThrottleTargetKnots = 200.0,
             AutoThrottleDeadbandKnots = 5.0,
-            AltitudeMaxVerticalSpeedFeetPerMinute = 2000.0,
+            AltitudeMaxVerticalSpeedFeetPerMinute = 1500.0,
             // Glatte Schubregelung: fester Steig-/Sinkschub (unterhalb des Hebel-Rastpunkts bei ca. 92 %),
             // VS-Vorsteuerung und langsamer Integrator statt Stufenregler (der schwang im Takt der VS).
             AutoThrottleFixedClimbPercent = 90.0,
             AutoThrottleFixedDescentPercent = 20.0,
             AutoThrottleFixedSlewPercentPerSecond = 3.0,
-            AutoThrottleVerticalSpeedFeedforward = 0.008,
-            AutoThrottleVerticalSpeedFeedforwardDescent = 0.0275,
+            AutoThrottleSmoothSlewPercentPerSecond = 1.5,
+            AutoThrottleVerticalSpeedFeedforward = 0.004,
+            AutoThrottleVerticalSpeedFeedforwardDescent = 0.007,
             AutoThrottleIntegralGain = 0.015,
             AutoThrottleMaxSlewPercentPerSecond = 0.5,
             AutoThrottleSpeedFilterSeconds = 10.0,
-            AltitudeLeadSeconds = 6.0,
+            AltitudeLeadSeconds = 10.0,
             PitchTrimSpeedFeedforward = 0.0,
             LandingFinalSpeedKnots = 105.0,
             LandingAlignmentSpeedKnots = 130.0,
@@ -294,62 +425,176 @@ public sealed record AircraftProfile
             ThrottleEventLeverGain = 0.927,
             ParkingBrakeInputEvent = "LNG_BRAKES_PARKING_BRAKE"
         },
-        // Airbus A310 (MSFS 2024): Startwerte aus dem Longitude-Profil; werden im Standard-Flugtest erprobt. Gemessen (Probe jet/brk/gear):
-        // nur THROTTLEn_SET wirkt (SimVar wird zurückgeschrieben); Wert 0 ergibt Hebel 36 % (N1 48 %), Leerlauf nur über THROTTLE_CUT.
-        // Parkbremse (PARKING_BRAKE_SET) und Klappen (FLAPS_UP/1/2/3) wirken über Standard-Events; Hebel bis 101,9 % (Wert 100).
-        ["A310"] = new AircraftProfile
+        // Airbus A320neo (MSFS 2024, Titel "A320neo V2"): Airbus-Großflugzeugklasse mit Asobo-Airliner-Steuerung;
+        // Geschwindigkeiten und Konfiguration nach aircraft-speeds.json (VFE1 230, VLO aus 250, VLO ein 220)
+        // und Trimmgrenzen des Modells (+13,5/-4 Grad). Werte werden im Standard-Flugtest erprobt.
+        ["A320neo"] = new AircraftProfile
         {
-            Name = "Airbus A310",
-            SpeedTableKey = "A310",
+            Name = "Airbus A320neo",
+            SpeedTableKey = "A320neo",
+            WaypointTurnBankDegrees = 27.0,
             EnforceFlapSpeedLimits = true,
             AutoThrottleAfterHandover = true,
             ClimbPitchRateWindowSeconds = 0.1,
             ClimbPitchLeadSeconds = 3.0,
+            ClimbPitchStickPerDegree = 2.0,
+            ClimbPitchStickPerDegreePerSecond = 1.5,
             PitchTrimReferenceSpeedKnots = 140.0,
             AutoThrottleTargetKnots = 230.0,
             AutoThrottleDeadbandKnots = 5.0,
             AltitudeMaxVerticalSpeedFeetPerMinute = 2000.0,
-            // Steigflug: 95 % Schub, bis 70 % der Strecke zur Sollhöhe erreicht sind (Lauf 7: Schub fiel schon bei 600 ft auf 45 %).
             AutoThrottleFixedClimbPercent = 95.0,
             AutoThrottleFixedRegulateFraction = 0.3,
-            // Die Trimmung des A310 reicht nur von -3 bis +14 Grad (gemessen); über ca. 265 kt reicht die Nase-unten-Trimmung nicht mehr
-            // (Lauf 8: 100 % Schub, 320 kt, Steigflug mit 8000 ft/min bis 7800 ft). Der feste Schub endet daher bei IAS > Soll + 35 kt.
-            PitchTrimMinimumDegrees = -3.0,
+            PitchTrimMinimumDegrees = -4.0,
+            ClimbSpeedMaximumKnots = 215.0,
+            AutoThrottleCommandTrustPercent = 20.0,
+            ThrottleLeverValidMaximumPercent = 120.0,
+            AutoThrottleFixedSpeedExitKnots = 15.0,
             AutoThrottleFeedforwardOnlyTowardTarget = true,
             AutoThrottleFixedDescentPercent = 15.0,
             AutoThrottleFixedSlewPercentPerSecond = 3.0,
+            AutostartThrottleClimbReductionPercentPerSecond = 1.25,
             AutoThrottleVerticalSpeedFeedforward = 0.008,
             AutoThrottleVerticalSpeedFeedforwardDescent = 0.0275,
-            // Lauf 6: Nach dem Steigflug fiel der Schub auf 39 % (Basis-Untergrenze 30 %), IAS sank von 280 auf 204 kt und die Maschine
-            // verlor 400 ft unter der Sollhöhe. Waagerecht braucht der A310 bei 204 kt ca. 54 %, bei 230 kt ca. 60 %.
-            AutoThrottleIntegralGain = 0.06,
-            AutoThrottleMaxSlewPercentPerSecond = 1.5,
-            AutoThrottleSpeedFilterSeconds = 10.0,
+            AutoThrottleIntegralGain = 0.08,
+            AutoThrottleMaxSlewPercentPerSecond = 3.0,
+            AutoThrottleSpeedFilterSeconds = 6.0,
             AutoThrottleBaseMinimumPercent = 45.0,
             AutoThrottleBaseMaximumPercent = 85.0,
+            AutoThrottleMaximumPercent = 75.0,
             PitchTrimFineGain = 2.0,
             AltitudeLeadSeconds = 6.0,
             LandingFinalSpeedKnots = 138.0,
-            LandingAlignmentSpeedKnots = 185.0,
-            LandingMinimumThrottlePercent = 10.0,
+            // VFE1 230 kt (Grenze 207 kt) und VLO aus 250 kt (Grenze 225 kt): Ausrichten bei 200 kt, Klappenband 205 kt.
+            LandingAlignmentSpeedKnots = 200.0,
+            LandingSpeedBasedEntryRadius = true,
+            LandingFlapGateSpeedKnots = 205.0,
+            LandingMidpointConfigurationKnots = 190.0,
+            LandingSpeedbrakeMaximumFraction = 1.0,
+            LandingSpeedbrakeRampKnots = 5.0,
+            LandingGroundContactConfirmSeconds = 1.0,
+            LandingRolloutNoseDownMaximum = 0.20,
+            LandingFlareAssistHeightFeet = 100.0,
+            LandingFlareAssistHeightSlopePerSecond = 0.125,
+            LandingFlareAssistBaseSinkFeetPerSecond = 4.0,
+            LandingFlareAssistStartBeforeThresholdMeters = 600.0,
+            LandingTouchdownOffsetMeters = 25.0,
+            // FBW: Der Steuerknüppel gibt eine Nickrate vor; Land5 schwang mit 0,045 und schwachem Integral-/Ratenanteil ±4 Grad (Periode ca. 14 s).
+            LandingPitchGainMaximum = 0.022,
+            LandingPitchRateGainScale = 2.0,
+            LandingPitchIntegralScale = 0.3,
+            LandingFlarePitchGainScale = 4.0,
+            LandingPitchRateFromCurve = true,
+            LandingFlareIntegralFactor = 2.0,
+            LandingFinalDecelerationMarginKnots = 10.0,
+            LandingEarlyDecelerationKnotsPerMeter = 0.021,
+            LandingUseIdleForConfirmedConfigurationOverspeed = true,
+            LandingMaximumThrottlePercent = 85.0,
+            LandingCaptureHeightCorrectionFeetPerSecond = 12.0,
+            LandingMinimumThrottlePercent = 25.0,
+            LandingThrottleLeverValidMaximumPercent = 120.0,
             LandingCutThrottlePercent = 10.0,
-            // Die Radhöhe am Boden beträgt 15 ft AGL.
             LandingThrottleCutAglFeet = 45.0,
             ThrottleViaEvent = true,
+            ThrottleViaAxisStream = true,
+            AutostartRetractsSpoilers = true,
             ControlSurfacesViaAxisEvents = true,
-            PitchTrimAxisFullScaleRadians = 14.0 * Math.PI / 180.0,
+            PitchTrimAxisFullScaleRadians = 13.5 * Math.PI / 180.0,
+            AltitudeHoldViaElevator = true,
+            AltitudeElevatorLimit = 0.05,
+            HeadingMaximumDeflection = 6000.0,
+            LandingDirectAileronScale = 4.0,
+            LandingDirectMaximumBankDegrees = 12.0,
+            LandingDirectBankPerHeadingError = 1.0,
             ThrottleEventCurveValues = [0.0, 20.0, 50.0, 70.0, 100.0],
             ThrottleEventCurveLevers = [36.2, 50.0, 70.8, 84.6, 101.9],
-            ThrottleEventCutBelowPercent = 20.0,
+            ThrottleEventCutBelowPercent = 5.0,
             AutostartThrottleRampPercentPerSecond = 25.0,
-            AutostartRotationSpeedKnots = 150.0,
-            AutostartTakeoffFlapsStage = 2,
-            // GEAR_UP/GEAR_DOWN wirken am A310 nicht; nur der Input-Event des Fahrwerkshebels (0 = ein, 1 = aus).
-            GearLeverInputEvent = "AIRLINER_GEAR_LEVER"
+            AutostartTransitionBelowRotationKnots = 10.0,
+            // Handstart gemessen: Hebel 80-84 %, Bremsklappen blieben bis 190 kt eingefahren.
+            AutostartTakeoffThrottleMaximumPercent = 84.0,
+            AutostartTransitionThrottlePercent = 84.0,
+            AutostartClimbThrottlePercent = 86.0,
+            ClimbFlapsUpMinimumNoseUpDegrees = 6.0,
+            AutostartRotationIntegratesCommand = true,
+            AutostartRotationGainScale = 2.5,
+            AutostartRotationElevatorLimit = 0.5,
+            AutostartHandoverMinimumAglFeet = 800.0,
+            AutostartHandoverMinimumVerticalSpeedFpm = 300.0
         },
-        // Cessna 172: Standardwerte, nur die V-Speeds-Spalte wird zugeordnet.
-        ["Skyhawk"] = new AircraftProfile { SpeedTableKey = "172" },
-        ["172"] = new AircraftProfile { SpeedTableKey = "172" }
+        ["L-39 Albatros"] = new AircraftProfile
+        {
+            Name = "L-39 Albatros",
+            PitchTrimStepScale = 0.65,
+            PitchTrimRateDamping = 3.0,
+            // MSFS meldet -1 kt. Für diesen Simulatortyp dient die veröffentlichte Vx (300 km/h) als Steigreferenz.
+            ModelClimbSpeedFallbackKnots = 162,
+            AutoThrottleTargetKnots = 195,
+            AutoThrottlePiProportionalScale = 0.45,
+            AutoThrottlePiIntegralScale = 0.45,
+            LandingAlignmentSpeedKnots = 145,
+            LandingFinalSpeedKnots = 125,
+            LandingFlapGateSpeedKnots = 145,
+            LandingFlapStageTwoSpeedBufferKnots = 3,
+            LandingFinalFlapStage = 2,
+            LandingTouchdownOffsetMeters = -90,
+            LandingRolloutBlendAtFirstContact = true,
+            LandingRolloutNoseDownMaximum = 0.20,
+            LandingMinimumThrottlePercent = 0,
+            EnforceFlapSpeedLimits = true
+        },
+        ["ATR 72-600"] = new AircraftProfile
+        {
+            Name = "ATR 72-600",
+            // The simulator ignores the standard throttle events; these EX1 points were measured on both engines.
+            ThrottleViaExtendedAxis = true,
+            ThrottleEventCurveValues = [-7800, 0, 8192, 12000, 16383],
+            ThrottleEventCurveLevers = [0.0, 23.0, 47.4, 61.0, 72.8],
+            AutostartThrottleRampPercentPerSecond = 10.0,
+            ParkingBrakeInputEvent = "HANDLING_LANDING_GEAR_SWITCH_PARKINGBRAKE",
+            AutoThrottleMaximumPercent = 72.8,
+            AutoThrottleTargetKnots = 220.0,
+            AutoThrottlePiProportionalScale = 0.80,
+            LandingAlignmentSpeedKnots = 145.0,
+            LandingFinalSpeedKnots = 125.0,
+            LandingTouchdownOffsetMeters = -175.0,
+            LandingFlapGateSpeedKnots = 150.0,
+            LandingFlapStageTwoSpeedBufferKnots = 3.0,
+            LandingMinimumThrottlePercent = 0.0,
+            LandingMaximumThrottlePercent = 72.8,
+            LandingFinalFlapStage = 2,
+            LandingRolloutBlendAtFirstContact = true,
+            LandingRolloutNoseDownMaximum = 0.20,
+            EnforceFlapSpeedLimits = true
+        },
+        ["ATR 42-600"] = new AircraftProfile
+        {
+            Name = "ATR 42-600",
+            ThrottleViaExtendedAxis = true,
+            ThrottleEventCurveValues = [-7800, 0, 8192, 12000, 16383],
+            ThrottleEventCurveLevers = [0.0, 21.8, 44.9, 56.5, 64.1],
+            AutostartThrottleRampPercentPerSecond = 10.0,
+            // Simulatortest: bereits vor PA unter die Fahrwerksfreigabe (153 kt) bremsen.
+            LandingAlignmentSpeedKnots = 145.0,
+            LandingFinalSpeedKnots = 125.0,
+            LandingFlapGateSpeedKnots = 150.0,
+            LandingFlapStageTwoSpeedBufferKnots = 3.0,
+            LandingUseP3HighApproachGoAround = true,
+            EnforceFlapSpeedLimits = true,
+            LandingRolloutNoseDownMaximum = 0.20,
+            LandingRolloutBlendAtFirstContact = true,
+            LandingMinimumThrottlePercent = 0.0,
+            LandingMaximumThrottlePercent = 64.1 // Oberes Ende der kalibrierten Hebelkennlinie.
+        },
+        ["Optica"] = new AircraftProfile
+        {
+            Name = "AeroElvira Optica",
+            LandingFinalSpeedKnots = 62.0,
+            LandingRolloutBlendAtFirstContact = true,
+            LandingRolloutNoseDownMaximum = 0.20
+        },
+        ["Skyhawk"] = Cessna172,
+        ["172"] = Cessna172
     };
 
     /// <summary>Ermittelt das Profil zum Flugzeugtitel; ohne Treffer gilt das Standardprofil.</summary>
@@ -359,8 +604,15 @@ public sealed record AircraftProfile
             return Default;
         AircraftProfile profile = ResolveProfile(aircraftTitle);
         return AircraftSpeedTable.Find(aircraftTitle, profile.SpeedTableKey) is { } speeds
-            ? profile with { Speeds = speeds } : profile;
+            ? profile with
+            {
+                Speeds = speeds,
+                LandingMinimumRunwayMeters = speeds.LandingMinimumRunwayMeters ?? profile.LandingMinimumRunwayMeters
+            }
+            : profile;
     }
+
+    private static readonly JsonSerializerOptions ProfileJsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private static AircraftProfile ResolveProfile(string aircraftTitle)
     {
@@ -371,7 +623,7 @@ public sealed record AircraftProfile
             if (File.Exists(path))
             {
                 var external = JsonSerializer.Deserialize<Dictionary<string, AircraftProfile>>(
-                    File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    File.ReadAllText(path), ProfileJsonOptions);
                 if (external != null)
                     foreach (var entry in external)
                         table[entry.Key] = entry.Value;

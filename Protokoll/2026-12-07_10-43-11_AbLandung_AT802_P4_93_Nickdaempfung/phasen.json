@@ -1,0 +1,61 @@
+{
+    "stamp":  "2026-12-07_10-43-11",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-07_10-22-11_AT802_Schub85",
+    "status":  "abgebrochen: Landevorbereitung: Sollwerte nicht gesetzt",
+    "flugzeug":  "AT802 Aerial Application Sprayer",
+    "commit":  "abdba68",
+    "geaendert":  239,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  true,
+                      "OhneFuenfeck":  true,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  10000,
+                      "RouteTimeoutSeconds":  1500,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "vorversatz",
+                       "name":  "Landevorbereitung AP/ATT/LVL",
+                       "t0":  1.02,
+                       "t1":  49.26,
+                       "ergebnis":  "abgebrochen",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  27.9887,
+                                    "agl":  3.633616,
+                                    "hdgTrue":  77.76732,
+                                    "hdgMag":  74.43739,
+                                    "ias":  0,
+                                    "thr":  0,
+                                    "trim":  3,
+                                    "flaps":  2
+                                },
+                       "luftversatz":  {
+                                           "lat":  52.446155,
+                                           "lon":  10.005976,
+                                           "alt":  1465.395,
+                                           "agl":  1321.727,
+                                           "hdgTrue":  261.0001,
+                                           "hdgMag":  257.0048,
+                                           "ias":  138.8721,
+                                           "thr":  60,
+                                           "trim":  3,
+                                           "flaps":  2
+                                       }
+                   }
+               ]
+}

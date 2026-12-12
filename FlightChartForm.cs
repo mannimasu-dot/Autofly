@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace AutoFly;
 
-// Durchlaufendes Diagramm (letzte 10 Minuten) für Höhe (links) und Vertikalgeschwindigkeit (rechts).
+// Durchlaufendes Diagramm für Flugtelemetrie der letzten 10 Minuten.
 internal sealed class FlightChartForm : Form
 {
     internal static readonly TimeSpan Window = TimeSpan.FromMinutes(10);
@@ -55,49 +55,25 @@ internal sealed class FlightChartForm : Form
     /// <summary>true, wenn Position und Größe des letzten Laufs wiederhergestellt wurden.</summary>
     internal bool PlacementRestored { get; }
 
-    private static string PlacementPath => Path.Combine(ImageDirectory, "chart-window.txt");
-
     private bool LoadPlacement()
     {
-        try
-        {
-            string[] parts = File.ReadAllText(PlacementPath).Trim().Split(';');
-            if (parts.Length != 4 ||
-                !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int x) ||
-                !int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int y) ||
-                !int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int width) ||
-                !int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int height))
-                return false;
-
-            Rectangle bounds = new(x, y, Math.Max(width, MinimumSize.Width), Math.Max(height, MinimumSize.Height));
-            // Titelleiste muss auf einem aktuell vorhandenen Bildschirm greifbar sein (z. B. nach Monitorwechsel).
-            Rectangle titleBar = new(bounds.X, bounds.Y, bounds.Width, 24);
-            if (!Screen.AllScreens.Any(screen => screen.WorkingArea.IntersectsWith(titleBar)))
-                return false;
-            Bounds = bounds;
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Beim ersten Start ist noch nichts gespeichert; sonst gilt die Standardposition.
+        if (AircraftConfiguration.Current.Load().ChartWindow is not { } saved)
             return false;
-        }
+
+        Rectangle bounds = new(saved.X, saved.Y, Math.Max(saved.Width, MinimumSize.Width), Math.Max(saved.Height, MinimumSize.Height));
+        Rectangle titleBar = new(bounds.X, bounds.Y, bounds.Width, 24);
+        if (!Screen.AllScreens.Any(screen => screen.WorkingArea.IntersectsWith(titleBar)))
+            return false;
+        Bounds = bounds;
+        return true;
     }
 
     private void SavePlacement()
     {
         if (WindowState != FormWindowState.Normal)
             return;
-        try
-        {
-            Directory.CreateDirectory(ImageDirectory);
-            File.WriteAllText(PlacementPath, string.Create(CultureInfo.InvariantCulture,
-                $"{Bounds.X};{Bounds.Y};{Bounds.Width};{Bounds.Height}"));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            System.Diagnostics.Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Diagrammfenster-Position: {ex.Message}");
-        }
+        Rectangle bounds = Bounds;
+        AircraftConfiguration.Current.SaveWindow(new(bounds.X, bounds.Y, bounds.Width, bounds.Height), chart: true);
     }
 
     protected override bool ShowWithoutActivation => true;
@@ -131,8 +107,9 @@ internal sealed class FlightChartForm : Form
 
     // power: Schub in Prozent, bei piston = true die Motordrehzahl in U/min.
     internal void AddSample(double altitudeFeet, double verticalSpeedFeetPerMinute, double? targetAltitudeFeet = null,
-        double? power = null, bool piston = false) =>
-        chart.AddSample(DateTime.UtcNow, altitudeFeet, verticalSpeedFeetPerMinute, targetAltitudeFeet, power, piston);
+        double? power = null, bool piston = false, double? power2 = null, double? ias = null, double? elevatorPercent = null,
+        double? trimDegrees = null) => chart.AddSample(DateTime.UtcNow, altitudeFeet, verticalSpeedFeetPerMinute,
+            targetAltitudeFeet, power, piston, power2, ias, elevatorPercent, trimDegrees);
 
     internal void SetAircraft(string? aircraftTitle) => chart.SetAircraft(aircraftTitle);
 
@@ -146,7 +123,9 @@ internal sealed class FlightChartForm : Form
             Resources_DE.GetString("FlightChart_VerticalSpeed"),
             Resources_DE.GetString("FlightChart_TimeAxis"),
             Resources_DE.GetString("FlightChart_Thrust"),
-            Resources_DE.GetString("FlightChart_Rpm"));
+            Resources_DE.GetString("FlightChart_Rpm"),
+            Resources_DE.GetString("FlightChart_Elevator"),
+            Resources_DE.GetString("FlightChart_ElevatorTrim"));
     }
 
     private sealed class ChartControl : Control
@@ -155,7 +134,8 @@ internal sealed class FlightChartForm : Form
         private const double RpmAxisMax = 3000;
 
         // Power ist der Anteil an der jeweiligen Achse (0..1), damit ein Wechsel der Motorart die Kurve nicht verfaelscht.
-        private readonly record struct Sample(DateTime Time, double Altitude, double VerticalSpeed, double? Target, double? Power);
+        private readonly record struct Sample(DateTime Time, double Altitude, double VerticalSpeed, double? Target,
+            double? Power, double? Power2, double? Ias, double? ElevatorPercent, double? TrimDegrees);
 
         private readonly Queue<Sample> samples = new();
         private string altitudeText = string.Empty;
@@ -163,12 +143,16 @@ internal sealed class FlightChartForm : Form
         private string timeText = string.Empty;
         private string thrustText = string.Empty;
         private string rpmText = string.Empty;
+        private string elevatorText = string.Empty;
+        private string trimText = string.Empty;
         private string aircraftText = string.Empty;
         private bool pistonEngine;
 
         private static readonly Color AltitudeColor = Color.FromArgb(0, 90, 200);
         private static readonly Color VerticalSpeedColor = Color.FromArgb(220, 100, 0);
-        private static readonly Color ThrustColor = Color.FromArgb(0, 150, 70);
+        private static readonly Color ThrustColor = Color.FromArgb(116, 183, 52);
+        private static readonly Color ThrustColor2 = Color.FromArgb(0, 120, 55);
+        private static readonly Color TrimColor = Color.FromArgb(128, 50, 168);
 
         internal ChartControl()
         {
@@ -185,17 +169,20 @@ internal sealed class FlightChartForm : Form
             Invalidate();
         }
 
-        internal void SetTexts(string altitude, string verticalSpeed, string time, string thrust, string rpm)
+        internal void SetTexts(string altitude, string verticalSpeed, string time, string thrust, string rpm, string elevator, string trim)
         {
             altitudeText = altitude;
             verticalSpeedText = verticalSpeed;
             timeText = time;
             thrustText = thrust;
             rpmText = rpm;
+            elevatorText = elevator;
+            trimText = trim;
             Invalidate();
         }
 
-        internal void AddSample(DateTime time, double altitude, double verticalSpeed, double? target, double? power, bool piston)
+        internal void AddSample(DateTime time, double altitude, double verticalSpeed, double? target, double? power,
+            bool piston, double? power2, double? ias, double? elevatorPercent, double? trimDegrees)
         {
             if (!double.IsFinite(altitude) || !double.IsFinite(verticalSpeed))
                 return;
@@ -204,7 +191,13 @@ internal sealed class FlightChartForm : Form
             pistonEngine = piston;
             double? fraction = power is double p && double.IsFinite(p)
                 ? Math.Clamp(piston ? p / RpmAxisMax : p / 100, 0, 1) : null;
-            samples.Enqueue(new Sample(time, altitude, verticalSpeed, target, fraction));
+            double? fraction2 = power2 is double p2 && double.IsFinite(p2)
+                ? Math.Clamp(piston ? p2 / RpmAxisMax : p2 / 100, 0, 1) : null;
+            if (elevatorPercent is double elevator && (!double.IsFinite(elevator) || Math.Abs(elevator) > 100))
+                elevatorPercent = null;
+            if (trimDegrees is double trim && (!double.IsFinite(trim) || Math.Abs(trim) > 180))
+                trimDegrees = null;
+            samples.Enqueue(new Sample(time, altitude, verticalSpeed, target, fraction, fraction2, ias, elevatorPercent, trimDegrees));
             while (samples.Count > 0 && time - samples.Peek().Time > Window)
                 samples.Dequeue();
             Invalidate();
@@ -253,7 +246,8 @@ internal sealed class FlightChartForm : Form
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             using Font font = new(Font.FontFamily, 8.5f);
-            const int marginLeft = 64, marginRight = 64, marginTop = 40, marginBottom = 38;
+            const int marginLeft = 96, vsColumnWidth = 56, elevatorColumnWidth = 44, trimColumnWidth = 42, marginTop = 74, marginBottom = 38;
+            const int marginRight = vsColumnWidth + elevatorColumnWidth + trimColumnWidth;
             Rectangle plot = new(marginLeft, marginTop,
                 Math.Max(10, Width - marginLeft - marginRight), Math.Max(10, Height - marginTop - marginBottom));
 
@@ -268,11 +262,17 @@ internal sealed class FlightChartForm : Form
             vsMax = Math.Max(500, Math.Ceiling(vsMax / 500) * 500);
 
             const int rows = 5;
+            double iasMax = Math.Max(100, Math.Ceiling(samples.Select(s => s.Ias ?? 0).DefaultIfEmpty().Max() / 50) * 50);
+            double elevatorPeak = samples.Select(s => Math.Abs(s.ElevatorPercent ?? 0)).DefaultIfEmpty().Max();
+            double elevatorMax = Math.Max(20, Math.Ceiling(elevatorPeak / 20) * 20);
+            double trimPeak = samples.Select(s => Math.Abs(s.TrimDegrees ?? 0)).DefaultIfEmpty().Max();
+            double trimMax = Math.Max(2, Math.Ceiling(trimPeak / 2) * 2);
             using Pen gridPen = new(Color.Gainsboro);
             using Pen zeroPen = new(Color.Gray) { DashStyle = DashStyle.Dash };
             using Brush altBrush = new SolidBrush(AltitudeColor);
             using Brush vsBrush = new SolidBrush(VerticalSpeedColor);
-            using Brush thrustBrush = new SolidBrush(ThrustColor);
+            using Brush thrustBrush = new SolidBrush(ThrustColor2);
+            using Brush trimBrush = new SolidBrush(TrimColor);
             using StringFormat right = new() { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center };
             using StringFormat left = new() { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center };
             using StringFormat center = new() { Alignment = StringAlignment.Center };
@@ -283,8 +283,9 @@ internal sealed class FlightChartForm : Form
                 g.DrawLine(gridPen, plot.Left, y, plot.Right, y);
                 double alt = altMin + (altMax - altMin) * i / rows;
                 double vs = -vsMax + 2 * vsMax * i / rows;
-                g.DrawString(alt.ToString("0"), font, altBrush, new RectangleF(0, y - 10, marginLeft - 4, 20), right);
-                g.DrawString(vs.ToString("0"), font, vsBrush, new RectangleF(plot.Right + 4, y - 10, marginRight - 4, 20), left);
+                g.DrawString(alt.ToString("0"), font, altBrush, new RectangleF(0, y - 10, marginLeft - 42, 20), right);
+                g.DrawString((iasMax * i / rows).ToString("0"), font, Brushes.Red, new RectangleF(marginLeft - 40, y - 10, 36, 20), right);
+                g.DrawString(vs.ToString("0"), font, vsBrush, new RectangleF(plot.Right + 4, y - 10, vsColumnWidth - 4, 20), left);
                 // Schub- (0..100 %) bzw. Drehzahlskala (0..3000 U/min) auf den gleichen Gitterlinien, innen am rechten Rand.
                 double powerScale = pistonEngine ? RpmAxisMax : 100;
                 g.DrawString((powerScale * i / rows).ToString("0"), font, thrustBrush,
@@ -301,6 +302,14 @@ internal sealed class FlightChartForm : Form
             float zeroY = plot.Bottom - plot.Height / 2f;
             g.DrawLine(zeroPen, plot.Left, zeroY, plot.Right, zeroY);
             g.DrawRectangle(Pens.Gray, plot);
+            for (int tick = -2; tick <= 2; tick++)
+            {
+                float y = zeroY - plot.Height * tick / 4f;
+                g.DrawString((elevatorMax * tick / 2).ToString("+0;-0;0"), font, Brushes.Black,
+                    new RectangleF(plot.Right + vsColumnWidth, y - 10, elevatorColumnWidth - 4, 20), right);
+                g.DrawString((trimMax * tick / 2).ToString("+0;-0;0"), font, trimBrush,
+                    new RectangleF(plot.Right + vsColumnWidth + elevatorColumnWidth, y - 10, trimColumnWidth - 4, 20), right);
+            }
 
             // Kopfzeile: Flugzeugtyp und aktuelles Datum/Uhrzeit (steht damit auch im gespeicherten Fensterbild).
             using Font headerFont = new(Font.FontFamily, 9f, FontStyle.Bold);
@@ -311,11 +320,19 @@ internal sealed class FlightChartForm : Form
 
             g.DrawString(timeText, font, Brushes.Black, new RectangleF(plot.Left, plot.Bottom + 19, plot.Width, 16), center);
             g.DrawString(altitudeText, font, altBrush, 4, 21);
+            double? latestIas = samples.LastOrDefault().Ias;
+            g.DrawString(latestIas is double speed ? $"IAS: {speed:F0} kt" : "IAS: — kt", font, Brushes.Red, 4, 37);
             SizeF vsSize = g.MeasureString(verticalSpeedText, font);
             g.DrawString(verticalSpeedText, font, vsBrush, Width - vsSize.Width - 4, 21);
             string powerText = pistonEngine ? rpmText : thrustText;
             SizeF thrustSize = g.MeasureString(powerText, font);
             g.DrawString(powerText, font, thrustBrush, (Width - thrustSize.Width) / 2, 21);
+            double? latestElevator = samples.LastOrDefault().ElevatorPercent;
+            string elevatorLabel = latestElevator is double position ? $"{elevatorText}: {position:+0.0;-0.0;0.0}" : $"{elevatorText}: —";
+            g.DrawString(elevatorLabel, font, Brushes.Black, new RectangleF(0, 35, Width - 4, 20), right);
+            double? latestTrim = samples.LastOrDefault().TrimDegrees;
+            string trimLabel = latestTrim is double trim ? $"{trimText}: {trim:+0.0;-0.0;0.0}" : $"{trimText}: —";
+            g.DrawString(trimLabel, font, trimBrush, new RectangleF(0, 51, Width - 4, 20), right);
 
             if (samples.Count < 2)
                 return;
@@ -326,16 +343,28 @@ internal sealed class FlightChartForm : Form
             PointF[] vsPoints = new PointF[data.Length];
             PointF?[] targetPoints = new PointF?[data.Length];
             PointF?[] thrustPoints = new PointF?[data.Length];
+            PointF?[] thrustPoints2 = new PointF?[data.Length];
+            PointF?[] iasPoints = new PointF?[data.Length];
+            PointF?[] elevatorPoints = new PointF?[data.Length];
+            PointF?[] trimPoints = new PointF?[data.Length];
             for (int i = 0; i < data.Length; i++)
             {
                 double age = (now - data[i].Time).TotalSeconds / Window.TotalSeconds;
                 float x = (float)(plot.Right - plot.Width * Math.Clamp(age, 0, 1));
+                if (data[i].Ias is double knots)
+                    iasPoints[i] = new PointF(x, (float)(plot.Bottom - plot.Height * knots / iasMax));
                 altPoints[i] = new PointF(x, (float)(plot.Bottom - plot.Height * (data[i].Altitude - altMin) / (altMax - altMin)));
                 if (data[i].Target is double target)
                     targetPoints[i] = new PointF(x, (float)(plot.Bottom - plot.Height * (target - altMin) / (altMax - altMin)));
                 vsPoints[i] = new PointF(x, (float)(plot.Bottom - plot.Height * (data[i].VerticalSpeed + vsMax) / (2 * vsMax)));
                 if (data[i].Power is double power)
                     thrustPoints[i] = new PointF(x, (float)(plot.Bottom - plot.Height * power));
+                if (data[i].Power2 is double power2)
+                    thrustPoints2[i] = new PointF(x, (float)(plot.Bottom - plot.Height * power2));
+                if (data[i].ElevatorPercent is double elevator)
+                    elevatorPoints[i] = new PointF(x, (float)(zeroY - plot.Height * elevator / (2 * elevatorMax)));
+                if (data[i].TrimDegrees is double trimAngle)
+                    trimPoints[i] = new PointF(x, (float)(zeroY - plot.Height * trimAngle / (2 * trimMax)));
             }
 
             g.SetClip(plot);
@@ -343,10 +372,18 @@ internal sealed class FlightChartForm : Form
             using Pen altPen = new(AltitudeColor, 2f);
             using Pen targetPen = new(AltitudeColor, 1.5f) { DashStyle = DashStyle.Dot };
             using Pen thrustPen = new(ThrustColor, 1.5f);
+            using Pen thrustPen2 = new(ThrustColor2, 1.5f) { DashStyle = DashStyle.Dash };
+            DrawTargetLine(g, thrustPen2, thrustPoints2, steps: false);
             DrawTargetLine(g, thrustPen, thrustPoints, steps: false);
             g.DrawLines(vsPen, vsPoints);
             DrawTargetLine(g, targetPen, targetPoints);
             g.DrawLines(altPen, altPoints);
+            using Pen iasPen = new(Color.Red, 2f);
+            DrawTargetLine(g, iasPen, iasPoints, steps: false);
+            using Pen elevatorPen = new(Color.Black, 1.5f);
+            DrawTargetLine(g, elevatorPen, elevatorPoints, steps: false);
+            using Pen trimPen = new(TrimColor, 1.5f) { DashStyle = DashStyle.Dash };
+            DrawTargetLine(g, trimPen, trimPoints, steps: false);
             g.ResetClip();
         }
     }

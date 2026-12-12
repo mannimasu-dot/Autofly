@@ -16,7 +16,7 @@ internal static class AircraftLights
     private enum LightEventGroup : uint { Highest = 1 }
 
     private sealed class Mapped;
-    private static readonly ConditionalWeakTable<SimConnect, Mapped> MappedConnections = new();
+    private static readonly ConditionalWeakTable<SimConnect, Mapped> MappedConnections = [];
 
     /// <summary>Start und Landung: Positions-, Beacon-, Strobe-, Lande- und Instrumentenlicht an.</summary>
     public static void TakeoffOrLanding(SimConnect? connection) => Apply(connection, nav: true, beacon: true, strobe: true, landing: true, panel: true);

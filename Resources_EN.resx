@@ -126,6 +126,12 @@
   <data name="AutoLand.Abort" xml:space="preserve">
     <value>Abort landing</value>
   </data>
+  <data name="AutoLand.GoAroundActive" xml:space="preserve">
+    <value>Go-around active – click to take manual control</value>
+  </data>
+  <data name="AutoLand.GoAroundManual" xml:space="preserve">
+    <value>Go-around guidance unavailable – take manual control</value>
+  </data>
   <data name="AutoLand.Description" xml:space="preserve">
     <value>Automatic landing at a nearby airport.</value>
   </data>
@@ -617,6 +623,18 @@ Length × width: {5:F1} × {6:F1} m; true headings: {7:F1}° / {8:F1}°</value>
   <data name="MainForm_InformationToolTip" xml:space="preserve">
     <value>Info</value>
   </data>
+  <data name="MainForm_TransparencyToolTip" xml:space="preserve">
+    <value>Window transparency: {0} (double-click: off)</value>
+  </data>
+  <data name="MainForm_TransparencyOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="MainForm_TopMostToolTip" xml:space="preserve">
+    <value>Always on top: {0}</value>
+  </data>
+  <data name="MainForm_TopMostOn" xml:space="preserve">
+    <value>on</value>
+  </data>
   <data name="MainForm_BottomToolbar" xml:space="preserve">
     <value>Flight controls</value>
   </data>
@@ -647,12 +665,6 @@ Length × width: {5:F1} × {6:F1} m; true headings: {7:F1}° / {8:F1}°</value>
   <data name="MainForm_AltitudeControlToolTip" xml:space="preserve">
     <value>Flies to the entered target altitude and holds it.</value>
   </data>
-  <data name="MainForm_AttitudeControl" xml:space="preserve">
-    <value>ATT</value>
-  </data>
-  <data name="MainForm_AttitudeControlToolTip" xml:space="preserve">
-    <value>Controls vertical speed to 0 ft/min. No specific altitude is held as a target.</value>
-  </data>
   <data name="MainForm_TargetHeading" xml:space="preserve">
     <value>Target heading:</value>
   </data>
@@ -669,16 +681,22 @@ Length × width: {5:F1} × {6:F1} m; true headings: {7:F1}° / {8:F1}°</value>
     <value>HDG</value>
   </data>
   <data name="MainForm_HeadingControlToolTip" xml:space="preserve">
-    <value>HDG determines the required target bank from the heading error; LVL controls this bank and guides the aircraft to the target heading.</value>
+    <value>Turns to the entered target heading by the shortest way, as tightly as possible up to the type bank angle, and holds it.</value>
   </data>
-  <data name="MainForm_LevelControl" xml:space="preserve">
-    <value>LVL</value>
+  <data name="MainForm_TargetSpeed" xml:space="preserve">
+    <value>Target IAS:</value>
   </data>
-  <data name="MainForm_LevelControlToolTip" xml:space="preserve">
-    <value>Keeps the wings level: Target bank 0°. Heading deviations are not specifically corrected.</value>
+  <data name="MainForm_InitialSpeed" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="MainForm_SpeedToolTip" xml:space="preserve">
+    <value>Target indicated airspeed (IAS) in knots</value>
+  </data>
+  <data name="MainForm_CurrentSpeedToolTip" xml:space="preserve">
+    <value>Use current IAS as target</value>
   </data>
   <data name="MainForm_AutoThrottleDescription" xml:space="preserve">
-    <value>Enables or disables automatic thrust control independently of ATT and LVL.</value>
+    <value>Enables or disables automatic thrust control (target airspeed IAS) while the AP is on.</value>
   </data>
   <data name="MainForm_AutoThrottleName" xml:space="preserve">
     <value>Automatic thrust control</value>
@@ -687,7 +705,7 @@ Length × width: {5:F1} × {6:F1} m; true headings: {7:F1}° / {8:F1}°</value>
     <value>A/THR</value>
   </data>
   <data name="MainForm_AutoThrottleToolTip" xml:space="preserve">
-    <value>Automatic thrust control ON/OFF</value>
+    <value>Hold target IAS (automatic thrust control) ON/OFF</value>
   </data>
   <data name="MainForm_AutoElevation" xml:space="preserve">
     <value>Auto-Altitude</value>
@@ -920,6 +938,12 @@ Freeware: Info to masu_software@kabelmail.de
   </data>
   <data name="FlightChart_Rpm" xml:space="preserve">
     <value>Engine speed (rpm)</value>
+  </data>
+  <data name="FlightChart_Elevator" xml:space="preserve">
+    <value>Elevator (%)</value>
+  </data>
+  <data name="FlightChart_ElevatorTrim" xml:space="preserve">
+    <value>Elevator trim (°)</value>
   </data>
   <data name="FlightChart_TimeAxis" xml:space="preserve">
     <value>Time (min)</value>

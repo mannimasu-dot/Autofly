@@ -1,0 +1,49 @@
+{
+    "stamp":  "2026-12-11_14-09-07",
+    "ab":  "Gelaende",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-11_11-22-27_ad_lauf1",
+    "status":  "laeuft",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "abdba68",
+    "geaendert":  531,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  4000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  3000,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  4000,
+                      "RouteTimeoutSeconds":  600,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "gelaende",
+                       "name":  "Auto-Hoehe Bad Grund (420 s ab Versatz)",
+                       "t0":  5.17,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  51.81,
+                                    "lon":  10.237009,
+                                    "alt":  2957.093,
+                                    "agl":  1765.552,
+                                    "hdgTrue":  93.66799,
+                                    "hdgMag":  89.63913,
+                                    "ias":  80.08417,
+                                    "thr":  60,
+                                    "trim":  3,
+                                    "flaps":  1
+                                }
+                   }
+               ]
+}

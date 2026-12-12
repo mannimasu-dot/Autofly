@@ -1,0 +1,59 @@
+﻿{
+    "stamp":  "2026-12-03_14-02-03",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-01_11-17-33_AbLandung_lng_kurve2",
+    "status":  "ok",
+    "flugzeug":  "Asobo Cessna Citation Longitude Passengers",
+    "commit":  "abdba68",
+    "geaendert":  100,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  500,
+                      "SideMeters":  10000,
+                      "FirstPointMeters":  10000,
+                      "RouteTimeoutSeconds":  900,
+                      "LandingIcao":  "EDBC",
+                      "ClickAutoThrottle":  false,
+                      "TrimDiagnose":  false,
+                      "StartDannLandung":  false,
+                      "VorversatzMitATT":  false,
+                      "StartAltitudeFeet":  1500,
+                      "Grossflugzeug":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  21.58,
+                       "t1":  436.57,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  51.912956,
+                                    "lon":  10.953248,
+                                    "alt":  1618.388,
+                                    "agl":  1075.038,
+                                    "hdgTrue":  112.6464,
+                                    "hdgMag":  108.4209,
+                                    "ias":  215.0674,
+                                    "thr":  0,
+                                    "trim":  0.2596168,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "icao":  "EDBC",
+                       "bahn_m":  2498,
+                       "min_bahn_m":  500,
+                       "zeile":  [
+                                     "EDBC",
+                                     "EDBC",
+                                     "Cochstedt/Schneidlingen",
+                                     "17,5",
+                                     "2.498"
+                                 ],
+                       "t_aufsetzen":  414.26
+                   }
+               ]
+}

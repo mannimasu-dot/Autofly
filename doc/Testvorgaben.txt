@@ -1,28 +1,344 @@
 
-Wir machen jetzt Tests mit einen Flugzeug. Es steht auf der Statbahn zum Start bereit.
+Wir machen jetzt Tests mit einen Flugzeug. Es steht auf der Startbahn zum Start bereit.
 
-Wenn die Bezeichung des Flugzeuges nicht in der Datei "aircraft-speeds.csv" vorhanden ist, die Daten im Netz finden und die Datei bitte anpassen.
+Wenn die Bezeichnung des Flugzeuges nicht in der Datei "aircraft-speeds.json" vorhanden ist, die Daten im Netz finden und die Datei anpassen. Einstellungen bei einen bekannten Flugzeug entsprechend dem Flugzeug-Typ anpassen.
 
-Bedenke, dass die Einstellungen bei diesen Flugzeug, wenn das Flugzeug schon bekannt ist, nicht passen und deshalb möglicherweise entsprechend dem Flugzeug-Typ erprobt und angepasst, oder neu notiert werden müssen.
+Nach dem Test ist eine Datei Z.B. "Testablauf_C172.svg" zu erstellen, in dem die Kurven jeweils für Steigflug, Steigrate, Fluggeschwindigkei, Nicklage, Autopilot Reaktionen vorhanden sind.
 
-Alle Test sollen durchlaufen und Änderungen oder Korrekturen festhalten werden.
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> Test:<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
-Test:
+A) Autostart (Sollablauf, verbindlich für alle bisherigen und künftigen Tests)
+---------------------------------------------------------------------------------
 
-1. Ein Flugzeug (siehe Flugzeug-Typ Name) steht auf der Startbahn und kann mit Autostart (start bis 1500ft) gestartet werden (genau startvorgang untersuchen und Verbesserungen herausarbeiten und durchführen). Ziel ist eine sehr stabile Fluglage.
+Geltung: Der Ablauf ist für alle Flugzeuge gleich; nur die Zahlenwerte sind typabhängig. Schwankungen, Schwingungen und Unregelmäßigkeiten in den Kurven sind kein typabhängiges Verhalten, sondern Fehler.
 
-2.Danach mit Autopilot fliegen und alle Verhalten prüfen, insbesondere Höhe verändern / halten, Kurs verändern / halten. Optimieren von Kursregelung und Steig- und Sinkverhalten und besonders die Schubregelung (ist eine Störgröße für die Höhenregelung) prüfen und eventuell verbessern (1000ft/60°, 1500ft, 2000ft/180°, 3000ft, 2000ft/0°, 500ft/180°). 
+Zielhöhe:
+•	Kleinflugzeug: 2.000 ft.
+•	Großflugzeug (Airliner mit mehr als 10 Sitzplätzen, z. B. A320, Citation Longitude, ATR 72/42): 3.000 ft.
 
-3. Flugplan (Wegpunkte) kontrollieren und optimieren. Abfliegen der Flugroute prüfen. Das soll möglichst exakt eingehalten werden mit der kleinsten Kurve die zu fliegen geht, 5 Wegpunkte mit verschiedenen Höhen und 10 KM Abstand (Fünfeck), erster Punkt mit 10km Abstand zum aktuellen Standpunkt.
+Grundsätze:
+1.	Der Autostart besteht aus drei aufeinanderfolgenden Phasen: Startlauf, initialer Steigflug, Beschleunigung und Steigflug auf Zielhöhe.
+2.	In allen Phasen wird das Flugzeug genau auf dem Kurs der Landebahn gehalten.
+3.	In Phase 2 wird die Geschwindigkeit geregelt. Die Nicklage ist die Stellgröße und wird nur als geglätteter Begrenzer je Typ eingesetzt.
+4.	Der Autostart endet erst mit dem Erreichen der Zielflughöhe. Eine frühere Übergabe an den Autopiloten gibt es nicht.
 
-4. Als nächstes Auto-Höhe testen und Reaktion des Flugzeug optimieren (10 Minuten Flug über den Harz, damit auch messbare Höhenunterschiede gefordert werden, aber wirklich nur 10 Minuten). Einhaltung der Höhen optimieren.
+Datenquellen je Typ:
+•	Pitch-Werte stehen in aircraft-speeds.json.
+•	V2 und Zielgeschwindigkeiten stehen in aircraft-speeds.json.
+•	V1-Tabelle steht in aircraft-speeds.json.
 
-5. Als nächstes Auto-Landung prüfen und Unregelmäßigkeiten berichtigen. Dazu am besten das Flugzeug nach Burgdorf (Hannover) versetzen und den Flughafen Hannover auswählen. Genaue folge der Anflugroute einhalten. Stabile Fluglage, ohne große Hüpfer. Saubere weiche Landung möglichst 50m nach P4 am vorderen Teil der Ladebahn sicherstellen. Zielflughafen den nächsten den du findest. Landebahn sollte für den Test größer 1000m sein.
+Phase 1: Startlauf und Abheben (0 ft)
+Ziel: die typbedingte Abhebegeschwindigkeit so schnell wie möglich erreichen und die Bahn sicher verlassen.
+1.	Schub setzen: Startschub (TOGA bzw. Flex-Temp, Wert je Typ im Profil), Klappen auf Startstellung.
+Auf Abregelung (Begrenzung) bei Schub und Drehzahl achten.
+2.	Beschleunigen bis V1: Bis V1 kann der Start sicher abgebrochen werden (Leerlauf, Bremsen). Ab V1 wird der Start fortgesetzt. *Solange keine V1-Tabelle existiert, gilt V1 = VR.
+3.	Rotation bei VR: Das Höhenruder wird sanft und ohne Sprünge gezogen, bis die Nase den Rotations-Pitch des Typs erreicht (aus aircraft-speeds.json, bei Airlinern meist 10° bis 15°). Die Nase darf den Wert nicht überschwingen.
+4.	Abheben bei VLOF: Das Flugzeug hebt ab und beschleunigt im Bodeneffekt bei unveränderter Nicklage auf V2.
 
-Nach Abschluß aller Tests Protokoll mit allen Daten der Tests erstellen und unter /Protokoll/ mit Datum/Uhrzeit ablegen. Herausarbeiten, was verbessert werden kann und was nicht. Verbesserungen einbauen und gegebenenfalls Tests so lange wiederholen (auch eventuell nur Teile), bis keine Verbesserungen mehr festzustellen sind.
+Phase 2: Initialer Steigflug (bis Beschleunigungshöhe, ca. 1.000–1.500 ft AGL)
+Hier erreicht das Flugzeug mit vollem Startschub die höchste Steigrate.
+1.	Geschwindigkeitsregelung auf V2 + 10 bis 20 kt: Der Zielwert je Typ steht im Profil. Gestellt wird über die Nicklage. Der Begrenzer (untere und obere Nicklage je Typ, aus aircraft-speeds.json) greift weich und geglättet. Ergebnis: konstante IAS, konstante Steigrate (Vy), Höhe über Grund als gerade Linie.
+2.	Fahrwerk einfahren: Sobald eine positive Steigrate bestätigt ist (VS > 0 für 1 s), kommt der Einfahrbefehl spätestens 3 s später. Die Fahrwerksgrenzgeschwindigkeit wird beachtet.
+3. 	Start-Klappen einfahren: Sobald eine positive Steigrate bestätigt ist (VS > 0 für 1 s), kommt der Einfahrbefehl fühestens nach 5s, spätestens 8 s später. Die Klappengrenzgeschwindigkeit wird beachtet.
+4.	Geschwindigkeitsverlust vermeiden: Die Nase wird nie steiler gezogen als zum Halten der Zielgeschwindigkeit nötig. Fällt die IAS unter die Zielgeschwindigkeit, wird die Nase gesenkt. Die IAS fällt nie unter V2.
 
-Am Ende der Tests bitte eine klare Aussage: "Es ist noch was zu verbessern" oder "Es ist nichts zu verbessern".
+Phase 3: Beschleunigung und Steigflug auf Zielhöhe
+Beginn bei der Beschleunigungshöhe (Acceleration Altitude, meist 1.000 bis 1.500 ft AGL). *Standardwert 1.500 ft, je Typ im Profil änderbar. Der maximale Anfangssteigflug endet hier aus Lärmschutz- und Triebwerksschonungsgründen.
 
-Die Tests sollen alle hintereinander erfolgen, so das nur einmal gestartet werden muss (es sei denn, der Start muss wiederholt werden). Sollte eine einzelner Test wiederholt werden (2-5), ist das Flugzeug in der Luft zu starten, damit Zeit gewonnen wird.
 
-Alle Freigaben und Erlaubnisse erteilt und Test ohne User Eingiff erbeten.
+Parameter	Kleinflugzeug (bis 2.000 ft)	Großflugzeug (bis 3.000 ft)
+Schubreduktion	von Start- auf Dauersteigleistung	von TOGA auf Steigschub (CLB)
+Pitch / VS	Nase leicht senken (ca. 7°–10°), VS sinkt temporär	Nase senken auf ca. 8°–10°, VS sinkt auf ca. 1.500–2.500 ft/min
+Konfiguration	Startklappen einfahren (bei sicherer Geschwindigkeit)	Auftriebshilfen (Flaps/Slats) stufenweise einfahren
+Zielgeschwindigkeit	beschleunigen auf Vy (z. B. 75–90 kt)	beschleunigen auf 250 kt (gesetzliches Limit unter 10.000 ft), begrenzt durch die Typgrenzen
+
+Ablauf im Detail:
+1.	Nase senken (Energiemanagement): Der Pitch wird reduziert, um den Geschwindigkeitsverlust beim Zurücknehmen des Schubs auszugleichen. Die Energie geht in die Beschleunigung statt in Höhe. Die Pitch-Werte je Typ stehen in aircraft-speeds.json.
+2.	Klappen einfahren: Sobald die Mindestgeschwindigkeit der nächsten Stellung erreicht ist, fahren die Klappen stufenweise ein. Weniger Widerstand erlaubt wieder mehr Steigleistung.
+3.	Beschleunigen auf die Zielgeschwindigkeit der Phase 3 (Vy bzw. 250 kt).
+4.	Finaler Steigflug: Ist das Flugzeug „clean“ und hat die Zielgeschwindigkeit erreicht, wird die Nase wieder leicht angehoben. Die verbleibenden Fuß bis zur Zielhöhe werden mit maximal möglicher VS bei konstanter Geschwindigkeit geflogen.
+5.	*Abfangen auf die Zielhöhe: Die Steigrate wird vor der Zielhöhe weich und ohne Überschwingen auf 0 zurückgeführt, mit geglätteter Nicklage. Beginn, wenn die Resthöhe kleiner ist als 10 s × aktuelle VS.
+
+Ende des Autostarts und Übergabe
+•	Der Autostart endet erst, wenn die Zielflughöhe erreicht ist (Zielhöhe - 10 ft und |VS| ≤ 150 ft/min). Bis dahin regelt der Autostart Kurs, Geschwindigkeit, Nicklage, Schub, Klappen und Fahrwerk selbst.
+•	Danach folgt die Übergabe ohne Sprung an den lokalen Autopiloten: AP, ALT (Zielhöhe), HDG (Bahnkurs), LVL und A/THR je Profil.
+
+Prüfmaße (Abnahme; Fenster 200–1000 ft über Grund)
+Maß	Grenze
+Höhe, max. Abweichung von der Ausgleichsgeraden	≤ 25 ft
+Steigrate, Streuung	≤ 5 % vom Mittelwert
+Nicklage, Streuung	≤ 0,5°
+IAS, Spitze-Spitze	≤ 5 kt
+Kurs, max. Abweichung vom Bahnkurs	≤ 1,5°
+Fahrwerk	Einfahrbefehl ≤ 3 s nach bestätigter positiver Steigrate
+
+Ein Lauf ist erst bestanden, wenn alle Maße erfüllt sind. Anpassungen erfolgen nur über die Typwerte, nicht über zusätzliche Sonderregeln.
+
+Typwerte
+Quelle	Wert
+aircraft-speeds.json (je Typ)	Rotations-Pitch; Pitch-Begrenzer Phase 2 (min/max); Pitch Phase 3 (Nase senken)
+Flugzeugprofil (Tabelle je Typ)	V2; Abstand V2 + 10…20 kt (Zielgeschwindigkeit Phase 2); Zielgeschwindigkeit Phase 3 (Vy bzw. 250 kt, begrenzt durch Typgrenzen); Beschleunigungshöhe; Startschub und Steigschub; Mindestgeschwindigkeit je Klappenstufe
+ 
+
+
+B) Autopilot Flugverhalten (Sollablauf, verbindlich für alle bisherigen und künftigen Tests)
+---------------------------------------------------------------------------------------------
+
+1). Aufgabe
+Der Autopilot führt das Flugzeug auf die vorgegebene Höhe (ALT), den Kurs (HDG) und die Geschwindigkeit (IAS) und hält sie. A/THR regelt Schub bzw. Drehzahl.
+•	Eingaben: Er kennt nur diese Zielwerte. Wo sie herkommen (Nutzer, Wegpunktfolge, Auto-Höhe), weiß er nicht.
+•	Zielwechsel: Ziele dürfen jederzeit und auch laufend wechseln. Er übernimmt sie ohne Sprung.
+•	Schalter: AP gibt frei, ALT und HDG schalten je ihre Achse, A/THR die Schubregelung.
+•	Kurven: Er fliegt die Kurve auf dem kürzesten Weg zum Zielkurs, so eng wie möglich, mit höchstens 30° Querneigung (absolutes Maximum).
+•	Kopplung: Dabei verliert er weder Kurs noch Höhe, und die Geschwindigkeit bleibt im Toleranzband.
+
+
+2). Funktionsprinzip (Anforderungen)
+-	Höhe:
+•	Steigen und Sinken mit konstanter Vertikalgeschwindigkeit.
+•	Das Abfangen beginnt bei Resthöhe ≤ 10 s × Vz.
+•	Kein Überschwingen.
+-	Kurve:
+•	Die Solldrehrate ist die maximale. Sie wird durch Bank, Geschwindigkeit und Rollrate begrenzt.
+•	Die Querneigung läuft sanft ein und aus, ohne Nachpendeln.
+•	Schub: A/THR hält die IAS und gleicht den Mehrbedarf in der Kurve (1,155 g bei 30°) mit Schub aus.
+-	Schub und Triebwerk:
+•	Steigflug mit Steigleistung, Sinkflug im Leerlauf.
+•	Luftbremse nur bei Bedarf.
+•	Drehzahl, N1 und Drehmoment bleiben unter den Typgrenzen.
+•	Kein Pumpen.
+-	Vorrang bei Konflikt: Reicht die Leistung nicht (z. B. Kurve und Steigflug), geht die Geschwindigkeit vor der Steigrate. Die Querneigung wird nur reduziert, wenn die Mindestfahrt sonst unterschritten würde.
+-	Eingaben werden begrenzt: IAS auf 1,3 × VS1 bis VNO bzw. VMO − 15 kt, Höhe bis Dienstgipfel.
+
+
+3). Abnahmekriterien (Klein / Groß)
+Klein = Kleinflugzeug. Groß = Airliner mit mehr als 10 Sitzen.
+
+Genauigkeit (stationär, nach dem Einschwingen)
+Maß	Klein	Groß
+Höhe	±20 ft	±50 ft
+Kurs	±1,5°	±1,5°
+IAS	±3 kt	±5 kt
+Querneigung im Geradeausflug	≤ 2°	≤ 2°
+
+Schnelligkeit und Dynamik
+Maß	Klein	Groß
+Reaktion auf Zielwechsel (erste Stellbewegung)	≤ 2 s	≤ 2 s
+Höhenänderung bis stabil	≤ Δh / Soll-Vz + 60 s	wie Klein
+Höhen-Überschwingen	≤ 1 % der Änderung, mind. 10 ft, höchstens 20 ft	mind. 25 ft, höchstens 50 ft
+Kursänderung bis stabil	≤ Δψ / ωmax + 20 s	wie Klein
+Kurs-Überschwingen	≤ 1 % der Änderung, mind. 1°, höchstens 1,5°; höchstens 1 Nulldurchgang	wie Klein
+Engkurve: Drehrate	≥ 90 % von g·tan(Bank) / TAS	wie Klein
+IAS-Änderung bis ±Toleranz	≤ 30 s je 10 kt	≤ 60 s je 20 kt
+Steigrate konstant (mittlere 50 % der Änderung)	Streuung ≤ 5 %	wie Klein
+ωmax ist die maximale Drehrate bei Typ-Maximalbank (Beispiele unten).
+
+Kopplung (Hauptforderung: „ohne Kurs und Höhe zu verlieren")
+Maß	Klein	Groß
+Höhe in der Kurve	±20 ft	±50 ft
+IAS in der Kurve	±5 kt	±10 kt
+Höhe bei IAS-Änderung	≤ 30 ft	≤ 60 ft
+Schub ohne Pumpen	Spanne in der Haltephase ≤ 5 Punkte; nach dem Abfangen ≤ 2 Richtungswechsel größer 5 Punkte	wie Klein
+
+Grenzen (nie verletzt, auch nicht kurzzeitig)
+Maß	Klein	Groß
+Querneigung	≤ 30° absolut	≤ 30° absolut
+Soll-Querneigung (Typwert, Vorschlag)	max. 28°	max. 25°
+IAS	≥ 1,3 × VS1	wie Klein
+IAS nach oben	≤ VNE bzw. VMO − 5 kt	wie Klein
+Drehzahl, N1, Drehmoment	unter Typgrenze	wie Klein
+Nicklage (Typwert, Vorschlag)	−8…+12°	−5…+10°
+Lastvielfaches	0,8…1,25 g	0,85…1,15 g
+Vz	≤ Typ-Maximum	wie Klein
+Eine Soll-Bank von 28° statt 30° lässt der Regelung Spielraum, damit das Überschwingen die 30° nie erreicht. Bei Groß entspricht 25° einer Last von 1,10 g und passt damit in den Komfortbereich.
+Beispiele für ωmax: C172 bei 90 kt etwa 6,5°/s (Radius etwa 400 m). Airliner bei 250 kt IAS und 25° etwa 2°/s (Radius etwa 4 km).
+
+
+4). Abnahmeflug
+-Ausgangslage: ruhiger Horizontalflug auf 2000 ft (Klein) bzw. 3000 ft (Groß), AP + ALT + HDG + A/THR an. Das IAS-Feld bekommt die aktuelle IAS. Beste Bedingungen: ruhige Luft, Wind ≤ 5 kt, keine Turbulenz. Wettereinflüsse folgen später.
+-Segmente (Kursänderung relativ zum Kurs zu Beginn, rechts positiv, Höhe angezeigt in MSL)
+Nr.	Klein	Groß
+1	1000 ft, +60°	3000 ft (keine Höhenänderung), +60°
+2	3000 ft, +120°	9500 ft, +120°
+3	2000 ft, +90°	1000 ft, +180°
+4	–	2000 ft, −90°
+
+Zusatzprüfungen in Abnahmeflug integrieren
+•	Engkurve: Vollkreis 360° rechts bei konstanter Höhe (Drehrate, Höhe und IAS in der Kurve).
+•	IAS-Sprung im Horizontalflug: erst −Δ, dann +Δ (Klein 10 kt, Groß 20 kt).
+•	Zielwechsel mitten im Manöver: z. B. Höhenziel +1000 ft im Steigflug und Kurs +60° in der Kurve. Die Ziele werden erreicht, die Toleranzen gelten unverändert, und die Vz wechselt dabei nicht das Vorzeichen.
+
+Gelände: Alle Sollhöhen haben mindestens 500 ft Abstand zum Gelände entlang der Route. Wird das verletzt, werden alle Sollhöhen um ganze 500 ft angehoben.
+
+Ein Flug besteht nur, wenn alle Kriterien erfüllt sind. Die Anpassung erfolgt nur über Typwerte.
+
+
+5). Typdaten (aircraft-speeds.json, Recherche im Netz, Freigabe durch dich)
+•	Klein/Groß.
+•	Maximale Soll-Querneigung.
+•	Nick min/max.
+•	Soll-Vz Steigen und Sinken sowie Maximalwerte.
+•	Steigleistung, Leerlauf, Dauerleistung und Schubänderungsrate.
+•	Drehzahl-, N1- und Drehmoment-Grenze.
+•	VS1, VNO, VNE/VMO.
+•	Dienstgipfel.
+•	Luftbremse ja/nein.
+•	g-Grenzen.
+
+Ausgangslage:
+•	AP, ALT, HDG und A/THR sind an.
+•	Der Horizontalflug ist ruhig auf 2000 ft (Klein) bzw. 3000 ft (Groß).
+•	Die IAS ist die Reisegeschwindigkeit des Typs (cruiseSpeedKnots in aircraft-speeds.json, C172 110 kt).
+•	Der Treiber setzt diese Werte und wartet auf ruhigen Flug (Höhe ±30 ft, |Vz| ≤ 100 ft/min, IAS ±2 kt).
+Route (bei jedem Lauf neu erzeugt aus der Position P0 und dem wahren Kurs ψ0 zu Beginn der Phase):
+Maß	Klein	Groß
+Abstand P0 → WP1 (auf Kurs ψ0)	3 km	5 km
+Kantenlänge WP1→WP2 … WP4→WP5	3 km	6 km
+Kursänderung an WP1…WP4 (rechts positiv, gegenüber der ankommenden Kante)	+60°, −80°, +100°, −45°	+45°, −60°, +70°, −40° (vorläufig)
+Höhen WP1…WP5 (Abstand über Grund am Wegpunkt)	2300, 2000, 2300, 2650, 3000 ft	4600, 4000, 4600, 5300, 6000 ft (vorläufig)
+•	Beispiel Klein bei ψ0 = 0° (Nord), in km relativ zu P0: WP1 (0 O | 3,00 N), WP2 (2,60 O | 4,50 N), WP3 (1,57 O | 7,32 N), WP4 (4,53 O | 7,84 N), WP5 (6,26 O | 10,30 N). Die Route kreuzt sich nicht, die Winkel wechseln Richtung und Größe (45° bis 100°).
+•	Höhenfolge: Der Höhenunterschied zwischen zwei Punkten ist Klein höchstens 350 ft, damit er auf einer Kante erreichbar ist. 3 km dauern bei 110 kt etwa 51 s, das Steigen im Level-Change schafft ca. 450 ft/min. Alle Werte liegen im Vorgabebereich 2000–3000 ft (Groß 4000–6000 ft).
+•	Geometrieprüfung:
+•	Der Kurvenvorhalt a = R·tan(θ/2) mit R = TAS²/(g·tan(Typ-Soll-Querneigung)) darf am Anfang und Ende einer Kante zusammen höchstens 80 % der Kantenlänge betragen.
+•	C172 (TAS ca. 59 m/s, 28°): R ≈ 670 m, Vorhalte 387/562/798/277 m, größte Summe 1360 m von 2400 m erlaubt.
+•	Für Großflugzeuge ist die Prüfung mit den Typwerten des ersten Großflugzeugs nachzuholen. Bis dahin sind Winkel und Höhen dort vorläufig.
+•	Gelände: Alle Sollhöhen haben entlang der Route mindestens 500 ft Abstand zum Gelände. Wird das verletzt, werden alle Sollhöhen um ganze 500 ft angehoben.
+Erzeugung:
+•	Die Punkte werden bei jedem Start der Phase neu erzeugt und nie wiederverwendet, weil erst dabei die Höhe an der jeweiligen Position festgelegt wird.
+•	Die Höhen sind Abstände über dem Gelände am jeweiligen Wegpunkt. AutoFly fragt die Geländehöhen neu ab und addiert den Abstand.
+•	Erst wenn alle fünf Sollhöhen feststehen, wird „folgen“ eingeschaltet.
+•	phasen.json, fuenfeck.json und fuenfeck.resolved.json dokumentieren Position, Abstand, Geländehöhe und Sollhöhe je Punkt (die Dateinamen bleiben).
+•	Fehlende Höhendaten werden gemeldet, die Route wird dann nicht geflogen.
+Übergabe (wie bisher): Der Treiber lädt die Route mit dem Button „laden“ und schaltet danach den Button „folgen“ ein. Von da an übergibt die Wegpunktfolge die Ziele nacheinander an den Autopiloten. Nach dem fünften Wegpunkt wird „folgen“ ausgeschaltet. Kurs und Höhe sind dann wieder frei setzbar, bevor die nächste Phase beginnt.
+Umschalten:
+•	Der Wechsel zum nächsten Wegpunkt beginnt flugzeug- und geschwindigkeitsabhängig vor dem Wegpunkt (Kurvenvorhalt), damit die Flugbahn nach dem Wegpunkt möglichst genau auf der Folgekante liegt.
+•	Der Vorhalt wird aus wahrer Fluggeschwindigkeit, Geschwindigkeit über Grund, Richtungsänderung, Typ-Soll-Querneigung und Reaktionszeit der Profilwerte berechnet.
+•	Das Debugprotokoll hält den Umschaltabstand fest.
+Ende: P1 bis P5 sind in Folge passiert.
+•	Ein Wegpunkt gilt als passiert, wenn der Abstand sein Minimum (unter 1500 m) durchlaufen hat und danach um 300 m wächst.
+•	Nach dem Zeitlimit von 600 s (Groß 1200 s) wird eine unvollständige Route als Zeitüberschreitung beendet.
+•	Weder Dauer noch Abstände brechen den Flug ab.
+Beobachtungswerte (ohne Bewertung):
+Maß	Inhalt
+Passierabstand je Wegpunkt	kleinster Abstand; zum Vergleich der ideale Vorbeiflug R·(1/cos(θ/2) − 1) (Klein: 104/204/372/55 m); Richtwert ≤ 500 m
+Umschaltabstand je Wegpunkt	Abstand beim Wechsel des Ziels, zum Vergleich der Vorhalt a
+Bahnhaltung	größte Seitenabweichung je Kante und RMS über die Route (Abstand zur Linie Vorgänger → Ziel)
+Höhe	Höhenfehler beim Passieren und RMS zur Wegpunkthöhe
+IAS	Minimum, Maximum und Wert beim Passieren (Soll: Reisegeschwindigkeit)
+Kurve	größte Querneigung, Kursüberschwingen nach dem Eindrehen auf die Folgekante
+Vz	größter Betrag, Vorzeichenwechsel je Kante
+Gesamt	Dauer, geflogene Strecke, Anzahl passierter Wegpunkte
+Grenzen (nur zur Information mitgeführt):
+•	Querneigung ≤ 30°.
+•	Nicklage Klein −8…+12°.
+•	Lastvielfaches 0,8…1,25 g.
+•	IAS ≥ 1,3 × VS1 und ≤ VNE − 5 kt.
+•	Vz ≤ Typ-Maximum.
+•	Drehzahl unter Typgrenze.
+•	Anstellwinkel unter Typgrenze.
+
+
+
+C) Wegpunktfolge (Sollablauf, verbindlich für alle bisherigen und künftigen Tests)
+---------------------------------------------------------------------------------------------
+
+Einfacher Testflug ohne Abnahmekriterien.
+•	5 neue Wegpunkte, bei jedem Lauf neu erzeugt, weil erst beim Erstellen die Höhe am jeweiligen Ort festgelegt wird.
+•	Verschiedene Winkel zueinander, Abstand der Wegpunkte untereinander 4 km (Klein) bzw. 8 km (Groß).
+•	WP1 liegt 4 km (Klein) bzw. 8 km (Groß) von der aktuellen Flugzeugposition entfernt.
+•	Unterschiedliche Höhen: 2000–3000 ft (Klein), 4000–6000 ft (Groß) über Grund.
+•	Die Wegpunkte werden dem Autopiloten nacheinander zum Abfliegen übergeben (Button „laden“, dann „folgen“).
+•	Treiberwerte: Kursänderungen +60/−80/+100/−45° (Groß +45/−60/+70/−40°), Höhen 2300/2000/2300/2650/3000 ft (Groß 4600/4000/4600/5300/6000 ft).
+•	Ende: Der fünfte Wegpunkt ist passiert, spätestens nach 600 s (Groß 1200 s). Die Daten des letzten Wegpunkts bleiben im Autopilot, der mit diesen weiterfliegt. „folgen“ wird ausgeschaltet.
+
+
+
+D) Abfliegen der Auto-Höhe (Sollablauf, verbindlich für alle bisherigen und künftigen Tests)
+---------------------------------------------------------------------------------------------
+
+Einfacher Testflug ohne Abnahmekriterien. Ausgewertet wird nur das Diagramm, wie die Höhen eingehalten werden.
+•	Das Flugzeug wird nach Bad Grund (51,810° N / 10,237° E) auf 2500 ft (Klein) bzw. 3000 ft (Groß) versetzt und fliegt Kurs 90° über den Harz, damit messbare Höhenunterschiede gefordert werden. AP, ALT, HDG und A/THR sind an.
+•	„Auto-Höhe“ wird eingeschaltet. Sie übergibt dem Autopiloten laufend die Soll-Höhe aus dem Gelände voraus; die Wegpunktfolge ist aus.
+•	Dauer: 7 Minuten (Klein) bzw. 10 Minuten (Groß) Simulatorzeit ab bestätigtem Versatz, nicht länger. Die verbleibenden Minuten werden jede Minute ausgegeben.
+•	Ende: Die Zeit ist abgelaufen, „Auto-Höhe“ wird ausgeschaltet. Nach zeitablauf bleiben die Daten im Autopilot, der mit diesen Kurs 300° weiterfliegt.
+
+
+
+E) Auto-Landung (Sollablauf, verbindlich für alle bisherigen und künftigen Tests)
+---------------------------------------------------------------------------------
+
+Die Auto-Landung besteht aus 3 Stufen:
+1. Anflug auf den Landeanflug (Flughafenauswahl, Planung und Markierung, Eindrehen auf PA)
+2. Landeanflug (PA - P1 - P2 - P3 - P4) auf einer Sollkurve mit ca. 2° und 3° Gleitwinkel
+3. Landung (Abfangen, Aufsetzen hinter P4, Ausrollen bis zum Stillstand vor P5)
+
+Anflugpunkte (für alle Flugzeuge, bahnbezogen, Höhen über Bahn, Abstände vor P4 bei langer Bahn):
+  PA  ca. 6,9 NM, 1500 ft      P1  ca. 5,9 NM, 1500 ft      P2  ca. 4,5 NM, ca. 1190 ft
+  P3  ca. 1,4 NM, 500 ft       P4  Bahnschwelle (Punkthöhe bis 60 ft, auf kurzen Bahnen niedriger)
+  P5  Bahnende
+  Aufsetzen ca. 20 % der Bahnlänge hinter P4 (höchstens 600 m, zuzüglich Typkorrektur), Stillstand bei ca. 40 %.
+
+1. Anflug auf den Landeanflug (Eindrehen auf PA)
+
+Das Bild "Anflug Landsanflug.jpg" zeigt Beispiele für das Eindrehen auf PA (Beginn des Endanflugs).
+- AutoFly wählt den Flughafen (Bahn mindestens landingMinimumRunwayMeters des Typs; im Test ohne Versetzen
+  Abstand mindestens 15 NM Groß / 8 NM Klein), berechnet ab der Flugzeugposition den kürzesten Weg
+  Kurve - Gerade - Kurve auf die Anfluglinie und markiert ihn in der Karte. Der Kurvenradius folgt aus TAS und 24° Soll-Querneigung (mindestens 1 NM, höchstens 30° Querneigung).
+- Kleinflugzeug: enger Bogen bei ca. 75-85 kt (die Platzrunde im Bild ist Beispiel, keine Vorgabe).
+- Großflugzeug: großer Bogen mit flachem Anschneidewinkel, ca. 10-15 NM vor der Schwelle bei ca. 180-210 kt.
+- Ausrichten mit AP, ALT, HDG und A/THR auf Kurs und Höhe der Anfluglinie bis PA.
+
+2. Der Landeanflug (PA - P1 - P2 - P3 - P4)
+
+Ab PA ist das Flugzeug auf der verlängerten Mittellinie und baut kontrolliert Geschwindigkeit und Höhe ab.
+- PA bis P1: Horizontalflug 1500 ft über Bahn, Geschwindigkeit reduzieren. Ab PA bleibt der AP-Hauptschalter an; HDG wird ausgeschaltet, die Querruderführung folgt direkt der Mittellinie (ALT bleibt aktiv).
+- P1 bis P3: Sinken mit ca. 2,1° (1500 auf 500 ft). Soll-IAS = DESIGN SPEED CLIMB + 20 kt.
+  Ab P1 25 % Gas anfordern; Einziehfahrwerk fährt aus. Klappen Stufe 1 frühestens ab P2, wenn die IAS innerhalb ±2 kt der Soll-IAS liegt; Stufe 2 mittig zwischen tatsächlicher Freigabe und P3; voll bei P3
+  (Stufen 1 - 2 - voll, Kleinflugzeug: 10° / 20° / 30°). Großflugzeug: Slats und Flaps typabhängig in gleicher Staffelung.
+- P3 bis P4: Endanflug mit 3,0° bis knapp über die Schwelle. Soll-IAS = DESIGN SPEED CLIMB (Kleinflugzeug ca. 74 kt).
+- Die Sinkrate folgt aus Bodengeschwindigkeit mal tan(Gleitwinkel): Kleinflugzeug ca. 350-400 ft/min,
+  Großflugzeug (135-145 kt) ca. 500 ft/min bis P3, ca. 700-800 ft/min ab P3.
+
+3. Die Landung (P4 - Aufsetzen - P5)
+
+- Abfangen: Es beginnt tangential aus der 3°-Linie (Teil der Sollkurve, Zeitkonstante 1,5 s mal Anfluggeschwindigkeit). Die Nase hebt sich, die Sinkrate geht auf ca. 0,6 ft/s. Schub auf Leerlauf bei Abfangbeginn, spätestens bei Typwert LandingThrottleCutAglFeet über Grund.
+- Aufsetzen (Hauptfahrwerk) ca. 20 % der Bahnlänge hinter P4, höchstens 600 m. Kleinflugzeug bei ca. 50 kt sanft; Großflugzeug gezielt und fest auf die Aufsetzzone, nicht ausgehungert.
+- Ausrollen: Bugrad senkt sich gedämpft ab (keine Nickschwingung). Radbremsen. Großflugzeug: Spoiler (Auto-Spoiler), Autobrake und Schubumkehr, soweit das Modell sie hat. Stillstand bei ca. 40 % der Bahnlänge, vor P5. Rollweg Kleinflugzeug oft 200-400 m, Großflugzeug ca. 1500-2000 m.
+- Lichter: Mit dem Start der Auto-Landung an (Position, Beacon, Strobe, Landelicht, Instrumente); nach der Landung Landelicht und Strobe aus. Standardflug und Messung
+- Test wie in der Ablauftabelle (Versetzen nach Burgdorf, Großflugzeug Katensen, AP/ALT/HDG/A/THR, 20 s stabilisieren, Auto-Landung auf EDDV, ein durchgehender Flug ohne Eingriff. Teilwiederholung (-Ab Landung) zur Fehlersuche, Abnahme nur im Gesamtlauf.
+- Bahnkoordinaten: s = Längsabstand von P4 (vorwärts positiv), q = Querablage zur Mittellinie, aus lat/lon in
+  flugdaten.csv und dem Bahnplan im app-debug.log. Soll-Höhe und Soll-Steigung aus der Sollkurve (AutoLandDescentCurve).
+
+Abnahmekriterien (Klein / Groß; alle müssen erfüllt sein; vorläufig, siehe Vormerkung Kriterien)
+
+Stufe 1: Eindrehen
+ E1  Gewählter Flughafen = vorgegeben (EDDV); gewählte Bahn länger als landingMinimumRunwayMeters des Typs.
+ E2  Querneigung im Eindrehen höchstens 30°; IAS unter VNO (ohne VNO: VNE minus 10 kt).
+ E3  Ab PA: Querablage höchstens 100 m / 200 m, Kursabweichung zur Bahn höchstens 5°,
+     Höhe 1500 ft über Bahn ±100 ft.
+
+Stufe 2: Landeanflug
+ E4  Höhenabweichung zur Sollkurve: P1 bis P3 höchstens 50 ft / 75 ft; P3 bis Abfangbeginn höchstens 30 ft / 50 ft.
+ E5  Querablage ab P1 höchstens 30 m / 50 m; ab P3 höchstens 10 m / 20 m; Kursabweichung über Grund höchstens 3°.
+ E6  Stetiger Sinkflug: VS höchstens +100 ft/min zwischen P1 und Abfangbeginn (keine Steigphase);
+     Vertikalbeschleunigung 0,9 bis 1,1 g / 0,9 bis 1,15 g; Abweichung der VS von Soll (Steigung mal Bodengeschwindigkeit) höchstens 150 ft/min / 250 ft/min.
+ E7  Klappen- oder Fahrwerkswechsel (kein Hüpfer): VS-Änderung binnen 10 s höchstens 200 ft/min / 300 ft/min
+     gegenüber 2 s vor dem Wechsel.
+ E8  IAS: ab 20 s nach P1 und P3 höchstens 5 kt / 8 kt vom Soll; ab P1 nie unter 1,2 mal VS1;
+     bei jedem Klappenwechsel IAS höchstens flapLimit der Stufe, bei Fahrwerk höchstens gearExtendMax.
+ E9  Konfiguration: Klappen Stufe 1 nicht vor P2; Klappen voll und Fahrwerk unten und verriegelt spätestens bei P3; Stufen in Folge, keine übersprungen (außer Freigabe an oder nach P3).
+ E10 Nick: Spitze-Spitze höchstens 2,5° in jedem 10-s-Fenster zwischen P1 und Abfangbeginn (3 s um Klappenwechsel ausgenommen); keine Durchstart-Auslösung.
+
+Stufe 3: Landung und Ausrollen
+ E11 Schub auf Leerlauf spätestens bei Abfangbeginn bzw. LandingThrottleCutAglFeet; danach nicht wieder angehoben.
+ E12 Aufsetzpunkt: Abweichung zum Soll (20 % der Bahnlänge, höchstens 600 m, plus Typkorrektur) höchstens ±100 m / ±200 m und innerhalb 0 bis 40 % der Bahnlänge hinter P4.
+ E13 Beim Aufsetzen: Querablage höchstens 5 m / 8 m, Kursabweichung höchstens 3°, Querneigung höchstens 3°.
+ E14 Sinkrate beim Aufsetzen (letzte 2 s) höchstens 300 ft/min / 360 ft/min; maximale g in den ersten 2 s höchstens 1,3 g / 1,5 g.
+ E15 Nicklage beim Aufsetzen +1° bis +10° / +1° bis +8° (kein Heckaufsetzer); IAS zwischen VS1 und der Soll-IAS ab P3.
+ E16 Kein Prellen: kein Wiederabheben über 3 ft über Grund nach dem Erstkontakt.
+ E17 Ausrollen: Querablage höchstens 5 m / 10 m, Kursabweichung höchstens 3°, Bahn nicht verlassen; Radbremsen binnen 3 s; Spoiler (falls vorhanden) binnen 2 s mindestens 80 %; Nickwinkel fällt gedämpft (höchstens ein Richtungswechsel über 1°).
+ E18 Stillstand (GS unter 2 kt) innerhalb der Bahn bei höchstens 60 % der Bahnlänge hinter P4, vor P5.
+ E19 Lichter wie oben (Landelicht und Strobe nach der Landung aus).
+ 
+
+Alle Freigaben und Berechtigungen erteilt und Test ohne User Eingriff erbeten.

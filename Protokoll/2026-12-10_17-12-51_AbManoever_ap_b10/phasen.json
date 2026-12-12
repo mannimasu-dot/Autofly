@@ -1,0 +1,31 @@
+{
+    "stamp":  "2026-12-10_17-12-51",
+    "ab":  "Manoever",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-10_14-31-05_AbManoever_ap_b6",
+    "status":  "abgebrochen: Landeversatz nicht per frischer Telemetrie bestaetigt",
+    "flugzeug":  "",
+    "commit":  "abdba68",
+    "geaendert":  523,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  10000,
+                      "RouteTimeoutSeconds":  1500,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+
+               ]
+}

@@ -1,0 +1,96 @@
+﻿{
+    "stamp":  "2026-12-05_09-18-18",
+    "ab":  "Landung",
+    "referenz":  ".\\Protokoll\\2026-12-03_13-30-58_AbLandung_jet_diag1",
+    "status":  "ok",
+    "flugzeug":  "Microsoft Vision Jet Executive Seating",
+    "commit":  "abdba68",
+    "geaendert":  157,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "FirstPointMeters":  10000
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "vorversatz",
+                       "name":  "Landevorbereitung AP/ATT/LVL",
+                       "t0":  26.76,
+                       "t1":  292.95,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.448277,
+                                    "lon":  10.082039,
+                                    "alt":  714.6877,
+                                    "agl":  515.3656,
+                                    "hdgTrue":  275.1089,
+                                    "hdgMag":  271.0837,
+                                    "ias":  150.406,
+                                    "thr":  0.1937682,
+                                    "trim":  -4.905345,
+                                    "flaps":  1
+                                },
+                       "stabil":  {
+                                      "lat":  52.475128,
+                                      "lon":  9.717152,
+                                      "alt":  1489.339,
+                                      "agl":  1321.399,
+                                      "hdgTrue":  276.9591,
+                                      "hdgMag":  273.0412,
+                                      "ias":  193.8693,
+                                      "thr":  64.71468,
+                                      "trim":  -4.084093,
+                                      "flaps":  0
+                                  },
+                       "luftversatz":  {
+                                           "lat":  52.44616,
+                                           "lon":  9.960916,
+                                           "alt":  1499.865,
+                                           "agl":  1305.109,
+                                           "hdgTrue":  276.9999,
+                                           "hdgMag":  273.0175,
+                                           "ias":  193.7056,
+                                           "thr":  64.70871,
+                                           "trim":  -4.090298,
+                                           "flaps":  0
+                                       }
+                   },
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  292.95,
+                       "t1":  596.83,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.447318,
+                                    "lon":  9.945594,
+                                    "alt":  1491.916,
+                                    "agl":  1297.211,
+                                    "hdgTrue":  276.9745,
+                                    "hdgMag":  272.9922,
+                                    "ias":  192.8942,
+                                    "thr":  63.92546,
+                                    "trim":  -4.047654,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "9,6",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  577.19
+                   }
+               ]
+}

@@ -14,12 +14,14 @@ function Find-AfByName([string]$name) {
 
 function Click-Af([string]$name) {
 	# UIA liefert gelegentlich kurzzeitig keinen Treffer; deshalb einige Wiederholungen.
+	# Gesperrte Tasten (z. B. AP am Boden, Wegpunkt-Tasten ohne Wegpunkte) werden bis zur Freigabe abgewartet (App gleicht alle 500 ms ab).
 	$b = $null
-	for ($i = 0; $i -lt 8 -and -not $b; $i++) {
+	for ($i = 0; $i -lt 24 -and -not $b; $i++) {
 		$b = Find-AfByName $name
+		if ($b -and -not $b.Current.IsEnabled) { $b = $null }
 		if (-not $b) { Start-Sleep -Milliseconds 750 }
 	}
-	if (-not $b) { throw "button $name not found" }
+	if (-not $b) { throw "button $name not found or disabled" }
 	$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
@@ -51,8 +53,8 @@ function Get-AfEditNumber([int]$idx) {
 }
 
 # Setzt ein Eingabefeld und prueft den angezeigten Wert (die Felder sind waehrend des Autostarts gesperrt).
-function Set-AfEditVerified([int]$idx, [int]$value, [bool]$circular = $false) {
-	for ($i = 0; $i -lt 8; $i++) {
+function Set-AfEditVerified([int]$idx, [int]$value, [bool]$circular = $false, [int]$tries = 8) {
+	for ($i = 0; $i -lt $tries; $i++) {
 		try { Set-AfEdit $idx "$value" } catch { }
 		Start-Sleep -Milliseconds 400
 		try {
@@ -67,8 +69,10 @@ function Set-AfEditVerified([int]$idx, [int]$value, [bool]$circular = $false) {
 	return $false
 }
 
-function Set-AfAltVerified([int]$v) { Set-AfEditVerified 0 $v $false }
+function Set-AfAltVerified([int]$v, [int]$tries = 8) { Set-AfEditVerified 0 $v $false $tries }
 function Set-AfHdgVerified([int]$v) { Set-AfEditVerified 1 $v $true }
+# Index 2 = Ziel-IAS (nach dem Zielkurs-Feld)
+function Set-AfIasVerified([int]$v, [int]$tries = 8) { Set-AfEditVerified 2 $v $false $tries }
 
 # Liste der Flugplaetze im Auswahldialog: je Zeile Zellentexte (ICAO, Name, Entfernung, Bahnlaenge)
 function Get-AfAirportRows {

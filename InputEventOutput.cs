@@ -15,12 +15,12 @@ internal static class InputEventOutput
 
     private sealed class State
     {
-        public readonly Dictionary<string, ulong> Hashes = new(StringComparer.Ordinal);
+        public readonly Dictionary<string, ulong> Hashes = [with(StringComparer.Ordinal)];
         public readonly object Sync = new();
         public long LastRequestTick = -10000;
     }
 
-    private static readonly ConditionalWeakTable<SimConnect, State> States = new();
+    private static readonly ConditionalWeakTable<SimConnect, State> States = [];
 
     private static State Attach(SimConnect connection)
     {
@@ -34,6 +34,7 @@ internal static class InputEventOutput
                 foreach (object entry in data.rgData ?? [])
                     if (entry is SIMCONNECT_INPUT_EVENT_DESCRIPTOR descriptor && !string.IsNullOrEmpty(descriptor.Name))
                         state.Hashes[descriptor.Name] = descriptor.Hash;
+                Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [InputEvent] {data.rgData?.Length ?? 0} Eingabeereignisse empfangen, gesamt {state.Hashes.Count}");
             }
         };
         States.Add(connection, state);
@@ -52,6 +53,7 @@ internal static class InputEventOutput
                 return;
             state.LastRequestTick = Environment.TickCount64;
         }
+        Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [InputEvent] Eingabeereignisse angefordert");
         connection.EnumerateInputEvents(InputEventRequestId.Enumerate);
     }
 

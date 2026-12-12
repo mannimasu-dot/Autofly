@@ -1,0 +1,25 @@
+{
+  "aircraftSpeeds": [
+    { "column": "Cessna 152", "vnoKnots": 111, "vneKnots": 149, "flapLimitFirstKnots": 85, "flapLimitLastKnots": 85, "gearRetractMaxKnots": 0, "gearExtendMaxKnots": 0, "landingMinimumRunwayMeters": 703 },
+    { "column": "Cessna 172S", "vnoKnots": 129, "vneKnots": 163, "flapLimitFirstKnots": 110, "flapLimitLastKnots": 85, "gearRetractMaxKnots": 0, "gearExtendMaxKnots": 0, "landingMinimumRunwayMeters": 980,
+      "autostart": { "targetAltitudeFeet": 2000, "vrKnots": 60, "v2Knots": 65, "climbSpeedKnots": 80, "accelerationSpeedKnots": 88, "accelerationAltitudeFeet": 1010,
+        "rotationPitchDegrees": 7, "climbPitchDegrees": 10, "climbPitchMinDegrees": 6, "climbPitchMaxDegrees": 11.5, "accelerationPitchDegrees": 9, "flapsUpMinimumKnots": 65, "levelThrottlePercent": 70, "maximumRpm": 2650, "autoThrottleAfterHandover": true,
+        "speedPitchPerKnotDegrees": 0.15, "speedPitchIntegralPerKnotSecond": 0.006, "speedPitchAccelerationSeconds": 1.0, "pitchProportionalGain": 0.015, "climbElevatorPercent": 5.5, "pitchIntegralGain": 0.004, "pitchRateGain": 0.010, "rotationGainScale": 3.0 },
+      "autopilot": { "large": false, "maxBankDegrees": 28, "pitchMinDegrees": -8, "pitchMaxDegrees": 12,
+        "climbVerticalSpeedFpm": 400, "descentVerticalSpeedFpm": 700, "maxClimbVerticalSpeedFpm": 1300, "maxDescentVerticalSpeedFpm": 1000,
+        "climbThrottlePercent": 96, "cruiseThrottlePercent": 85, "descentThrottlePercent": 50, "cruiseSpeedKnots": 110, "bestClimbSpeedKnots": 80, "bestClimbRateFpm": 600, "idleThrottlePercent": 0, "continuousThrottlePercent": 100, "maximumRpm": 2650, "maxAlphaDegrees": 8,
+        "serviceCeilingFeet": 14000, "hasSpeedbrake": false, "loadFactorMinimum": 0.8, "loadFactorMaximum": 1.25 } },
+    { "column": "Cirrus SF50 Vision Jet", "vnoKnots": 0, "vneKnots": 250, "flapLimitFirstKnots": 190, "flapLimitLastKnots": 150, "gearRetractMaxKnots": 150, "gearExtendMaxKnots": 210, "landingMinimumRunwayMeters": 1110 },
+    { "column": "Cessna Citation Longitude", "vnoKnots": 310, "vneKnots": 325, "flapLimitFirstKnots": 250, "flapLimitLastKnots": 180, "gearRetractMaxKnots": 230, "gearExtendMaxKnots": 230, "landingMinimumRunwayMeters": 1257 },
+    { "column": "A320neo", "vnoKnots": 0, "vneKnots": 350, "flapLimitFirstKnots": 230, "flapLimitLastKnots": 177, "gearRetractMaxKnots": 220, "gearExtendMaxKnots": 250, "landingMinimumRunwayMeters": 1500 },
+    { "column": "ATR 42-600", "vnoKnots": 0, "vneKnots": 250, "flapLimitFirstKnots": 170, "flapLimitLastKnots": 150, "gearRetractMaxKnots": 160, "gearExtendMaxKnots": 170, "landingMinimumRunwayMeters": 1016 },
+    { "column": "ATR 72-600", "vnoKnots": 0, "vneKnots": 250, "flapLimitFirstKnots": 185, "flapLimitLastKnots": 150, "gearRetractMaxKnots": 160, "gearExtendMaxKnots": 170, "landingMinimumRunwayMeters": 915 },
+    { "column": "L-39 Albatros", "vnoKnots": 0, "vneKnots": 0, "flapLimitFirstKnots": 167, "flapLimitLastKnots": 167, "gearRetractMaxKnots": 162, "gearExtendMaxKnots": 162 },
+    { "column": "Optica", "vnoKnots": 0, "vneKnots": 140, "flapLimitFirstKnots": 110, "flapLimitLastKnots": 90, "gearRetractMaxKnots": 0, "gearExtendMaxKnots": 0 },
+    { "column": "Aero Ae145", "vnoKnots": 0, "vneKnots": 152.27, "flapLimitFirstKnots": 80.99, "flapLimitLastKnots": 80.99, "gearRetractMaxKnots": 0, "gearExtendMaxKnots": 0 },
+    { "column": "Aero Ae45", "vnoKnots": 0, "vneKnots": 0, "flapLimitFirstKnots": 0, "flapLimitLastKnots": 0, "gearRetractMaxKnots": 0, "gearExtendMaxKnots": 0 },
+    { "column": "AT802 Aerial Application Sprayer", "vnoKnots": 145, "vneKnots": 197, "flapLimitFirstKnots": 123, "flapLimitLastKnots": 123, "gearRetractMaxKnots": 0, "gearExtendMaxKnots": 0 }
+  ],
+  "mainWindow": null,
+  "chartWindow": null
+}

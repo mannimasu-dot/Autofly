@@ -1,0 +1,136 @@
+﻿{
+    "stamp":  "2026-12-05_11-14-11",
+    "ab":  "Fuenfeck",
+    "referenz":  ".\\Protokoll\\2026-12-05_10-33-06_c152_aerobat_bad_grund",
+    "status":  "abgebrochen: Telemetrie steht still",
+    "flugzeug":  "Cessna C152 Aerobat",
+    "commit":  "abdba68",
+    "geaendert":  160,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  10000
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "fuenfeck",
+                       "name":  "Fuenfeck-Route",
+                       "t0":  27.7,
+                       "t1":  1051.91,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.469131,
+                                    "lon":  7.653159,
+                                    "alt":  1777.752,
+                                    "agl":  1744.134,
+                                    "hdgTrue":  184.7067,
+                                    "hdgMag":  181.3766,
+                                    "ias":  106.0754,
+                                    "thr":  99.97965,
+                                    "trim":  0.1785419,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "waypoints":  [
+                                         {
+                                             "lat":  53.379603,
+                                             "lon":  7.640735,
+                                             "alt":  1516.4041994750655,
+                                             "heightAboveGroundFeet":  1500,
+                                             "groundElevationFeet":  16.404199475065617
+                                         },
+                                         {
+                                             "lat":  53.321016,
+                                             "lon":  7.754691,
+                                             "alt":  2019.6850393700788,
+                                             "heightAboveGroundFeet":  2000,
+                                             "groundElevationFeet":  19.68503937007874
+                                         },
+                                         {
+                                             "lat":  53.238148,
+                                             "lon":  7.696663,
+                                             "alt":  1750,
+                                             "heightAboveGroundFeet":  1750,
+                                             "groundElevationFeet":  0
+                                         },
+                                         {
+                                             "lat":  53.245519,
+                                             "lon":  7.546844,
+                                             "alt":  2759.8425196850394,
+                                             "heightAboveGroundFeet":  2750,
+                                             "groundElevationFeet":  9.84251968503937
+                                         },
+                                         {
+                                             "lat":  53.332943,
+                                             "lon":  7.512279,
+                                             "alt":  2500,
+                                             "heightAboveGroundFeet":  2500,
+                                             "groundElevationFeet":  0
+                                         }
+                                     ],
+                       "start_pos":  {
+                                         "lat":  53.469131,
+                                         "lon":  7.653159
+                                     },
+                       "passiert":  [
+                                        {
+                                            "wp":  1,
+                                            "t":  219.02,
+                                            "min_m":  400
+                                        },
+                                        {
+                                            "wp":  2,
+                                            "t":  428.3,
+                                            "min_m":  390
+                                        },
+                                        {
+                                            "wp":  3,
+                                            "t":  626.69,
+                                            "min_m":  394
+                                        },
+                                        {
+                                            "wp":  4,
+                                            "t":  856.36,
+                                            "min_m":  390
+                                        },
+                                        {
+                                            "wp":  5,
+                                            "t":  1051.86,
+                                            "min_m":  396
+                                        }
+                                    ]
+                   },
+                   {
+                       "typ":  "gelaende",
+                       "name":  "Auto-Hoehe Bad Grund (420 s ab Versatz)",
+                       "t0":  1055.12,
+                       "t1":  1444.64,
+                       "ergebnis":  "abgebrochen",
+                       "snap":  {
+                                    "lat":  51.809986,
+                                    "lon":  10.237404,
+                                    "alt":  2499.798,
+                                    "agl":  1265.182,
+                                    "hdgTrue":  93.71042,
+                                    "hdgMag":  89.68156,
+                                    "ias":  93.73389,
+                                    "thr":  100,
+                                    "trim":  0.8192744,
+                                    "flaps":  0
+                                },
+                       "sim_start":  63916248717.403,
+                       "t_auto_hoehe":  1065.13,
+                       "athr":  true
+                   }
+               ]
+}

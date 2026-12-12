@@ -10,18 +10,16 @@ public partial class AutoflyMain
     private FlightChartForm? flightChart;
     private System.Windows.Forms.Timer? flightChartTimer;
     private System.Windows.Forms.Timer? flightChartKeyTimer;
-    private bool flightChartEnabled;
     private bool flightChartKeyDown;
 
-    // Das Diagrammfenster entsteht erst, wenn Shift+Strg+Ö gedrückt wird (Ö = Keys.Oem3 im deutschen Layout).
     private void InitializeFlightChart()
     {
         if (!string.Equals(Environment.MachineName, FlightChartMachineName, StringComparison.OrdinalIgnoreCase))
             return;
 
-        flightChartEnabled = true;
         tsbFlightChart.Visible = true;
         tsbFlightChart.Click += (_, _) => ShowFlightChart();
+        Shown += (_, _) => ShowFlightChart();
         FormClosed += (_, _) => CloseFlightChart();
 
         // Die Karte (WebView2) behält oft den Tastaturfokus; die Taste erreicht dann weder ProcessCmdKey noch KeyDown des
@@ -41,19 +39,19 @@ public partial class AutoflyMain
         if (!newPress)
             return;
 
-        GetWindowThreadProcessId(GetForegroundWindow(), out uint processId);
+        _ = GetWindowThreadProcessId(GetForegroundWindow(), out uint processId);
         if (processId == (uint)Environment.ProcessId)
             ShowFlightChart();
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern short GetAsyncKeyState(int virtualKey);
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    private static partial short GetAsyncKeyState(int virtualKey);
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    private static partial IntPtr GetForegroundWindow();
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint processId);
 
     private void ShowFlightChart()
     {
@@ -73,6 +71,7 @@ public partial class AutoflyMain
             flightChart.Location = new Point(Math.Max(area.Left, x), y);
         }
         flightChart.Show(this);
+        tsbFlightChart.Enabled = false;
 
         flightChartTimer = new System.Windows.Forms.Timer { Interval = 500 };
         flightChartTimer.Tick += FlightChartTimer_Tick;
@@ -93,12 +92,25 @@ public partial class AutoflyMain
         DataItem powerItem = piston ? Flight_Data.GENERAL_ENG_RPM_1 : Flight_Data.GENERAL_ENG_THROTTLE_LEVER_POSITION_1;
         double? power = powerItem.Value is { } powerValue
             ? Convert.ToDouble(powerValue, CultureInfo.InvariantCulture) : null;
+        // Ab zwei Triebwerken zeichnet das Diagramm den Schub bzw. die Drehzahl von Triebwerk 2 als zweite Linie.
+        double? power2 = null;
+        if (Flight_Model.NUMBER_OF_ENGINES.Value is { } engineCount && Convert.ToInt32(engineCount, CultureInfo.InvariantCulture) >= 2)
+        {
+            DataItem powerItem2 = piston ? Flight_Data.GENERAL_ENG_RPM_2 : Flight_Data.GENERAL_ENG_THROTTLE_LEVER_POSITION_2;
+            if (powerItem2.Value is { } powerValue2)
+                power2 = Convert.ToDouble(powerValue2, CultureInfo.InvariantCulture);
+        }
         flightChart.SetAircraft(Flight_Model.TITLE.Value as string);
         // Autostart und AutoLand-Direktanflug steuern ohne ALT-Regler; ihre Vorgabe steht in der Zielhöhe-Anzeige.
         double? target = autopilot?.ActiveTargetAltitudeFeet;
         if (target == null && (IsAutostartActive || autoLandDirectActive) && _targetAltitude > 0)
             target = _targetAltitude;
-        flightChart.AddSample(altitude, verticalSpeed, target, power, piston);
+        double? ias = TryGetWaypointTelemetry(Flight_Data.AIRSPEED_INDICATED.Value, out double knots) ? knots : null;
+        double? elevatorPercent = simconnect != null && Flight_Data.ELEVATOR_POSITION.Value is double elevator
+            ? elevator : null;
+        double? trimDegrees = simconnect != null && Flight_Data.ELEVATOR_TRIM_POSITION.Value is double trimRadians
+            ? trimRadians * (180.0 / Math.PI) : null;
+        flightChart.AddSample(altitude, verticalSpeed, target, power, piston, power2, ias, elevatorPercent, trimDegrees);
     }
 
     // Vom Benutzer geschlossene Fenster werden von WinForms selbst freigegeben.
@@ -108,6 +120,7 @@ public partial class AutoflyMain
         flightChartTimer?.Dispose();
         flightChartTimer = null;
         flightChart = null;
+        tsbFlightChart.Enabled = true;
     }
 
     private void CloseFlightChart()

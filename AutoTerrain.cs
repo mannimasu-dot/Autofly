@@ -4,7 +4,10 @@ using System.Security;
 
 namespace AutoFly;
 
-/// <summary>Wartet bei Flugzeughöhe über der Gelände-Zielhöhe 30 Sekunden und führt den ALT-Sollwert über 60 Sekunden abwärts.</summary>
+/// <summary>
+/// Führt den ALT-Sollwert der Auto-Höhe über dem Gelände. Mit Geländedatei gilt: Boden unter dem Flugzeug (Simulator) plus 1000 ft, rechtzeitig
+/// angehoben vor höherem Gelände laut Datei (<see cref="TerrainProfile"/>); Absenken gedrosselt. Ohne Datei: 30 s warten, dann 60 s linear abwärts.
+/// </summary>
 public sealed class TerrainFollow : IAsyncDisposable
 {
     public const double HeightAboveGroundFeet = 2000.0;             // Abstand über dem Boden in Fuß, der als Zielhöhe verwendet wird.
@@ -18,6 +21,22 @@ public sealed class TerrainFollow : IAsyncDisposable
     private const double FileHeightAboveGroundFeet = 1000.0;        // Abstand über dem Boden in Fuß, der als Zielhöhe verwendet wird,
                                                                     // wenn eine GeoPoints-Datei verwendet wird.
     private const double FeetPerMeter = 1.0 / 0.3048;               // Umrechnung von Metern in Fuß.
+    public const double LookAheadSeconds = 150.0;                   // Vorausschau in Flugsekunden: Gelände entlang des Tracks bis dahin geht in die Höhenplanung ein.
+    private const double FileBandTrust = 0.5;                       // Vertrauen in die Dateihöhe: 1 = Dateihöhe gilt als wahr (sicher), 0,5 = Mitte der Höhenstufe.
+                                                                    // Bei 0,5 bleibt vor höherem Gelände mindestens 1000 ft - halbe Stufe (ca. 500 ft) Abstand zum wahren Gelände.
+    private const double FileDescentFeetPerMinute = 500.0;          // Größte Absenkrate des Sollwerts mit Geländedatei; Anheben geschieht sofort (Rampe der Planung).
+    private const double MaximumFileStepSeconds = 2.0;              // Längster Zeitschritt für die Absenkung (Datenlücken zählen nicht mit).
+    private const double FileRiseSmoothingSeconds = 3.0;            // Zeitkonstante, mit der der Sollwert dem Bedarf nach oben folgt. Der Simulatorboden ändert sich in Stufen von ca. 50 ft,
+                                                                    // ein Sprung im Sollwert regt den Höhenfang (Steigrate = 6 · Fehler) zu Nickschwingungen an.
+    private const double FileRiseDirectFeet = 300.0;                // Liegt der Bedarf mehr als so weit über dem Sollwert, gilt er sofort (Sicherheit vor Gelände).
+    private const double DefaultFileUpdateSeconds = 0.5;            // Zeitschritt, wenn der letzte Zeitpunkt fehlt (erste Aktualisierung nach einer Datenlücke).
+    private const int EdgeRefinementSteps = 6;                      // Halbierungen zur Bestimmung der Geländestufe zwischen zwei Abtastpunkten (250 m / 64 ≈ 4 m).
+    public const double DefaultClimbRateFeetPerMinute = 600.0;      // Steigrate für die Rampe, wenn der Typ keine bestClimbRateFpm angibt.
+    private const double MinimumLookAheadMeters = 200.0;             // Mindestlänge der Vorausschau (z. B. im Stand oder ohne Geschwindigkeitswert).
+    private const double MaximumLookAheadMeters = 20000.0;           // Obergrenze der Vorausschau (schnelle Flugzeuge).
+    private const double MinimumSampleStepMeters = 100.0;           // Kleinster Abstand der Abtastpunkte entlang des Tracks.
+    private const int MaximumSampleCount = 120;                      // Höchstzahl der Abtastpunkte entlang des Tracks je Abfrage.
+    private const double LateralOffsetKilometers = 0.03;             // Seitlicher Abstand der Zusatzpunkte links und rechts des Tracks.
     private readonly System.Threading.Lock stateGate = new();       // Sperre für den Zugriff auf den internen Zustand,
                                                                     // der von mehreren Threads gelesen und geschrieben wird.
     private readonly TimeProvider timeProvider;                     // Monotone Zeitquelle für die Absenkberechnung.
@@ -45,7 +64,11 @@ public sealed class TerrainFollow : IAsyncDisposable
                                                                     // um die Absenkberechnung zu steuern.
     private double lastDescentElapsedSeconds;                       // Zeit in Sekunden, die seit der letzten Absenkberechnung vergangen ist,
                                                                     // um die Absenkberechnung zu steuern.
-    private double? requestedTargetAltitudeFeet;                    // Gelände-/Dateihöhe plus Bodenabstand, vor der zeitlichen Führung.
+    private double? requestedTargetAltitudeFeet;                    // Nötige Höhe laut Planung (Bedarf), vor der Absenkdrosselung.
+    private double? fileTargetFeet;                                 // Geführter Sollwert mit Geländedatei (Anheben sofort, Absenken gedrosselt).
+    private long? fileTargetTimestamp;                              // Zeitstempel der letzten Aktualisierung des geführten Sollwerts.
+    private string lastPlanDescription = string.Empty;              // Kurzbeschreibung der letzten Planung (nur für die Diagnoseausgabe).
+    private double lastLookAheadMeters;                             // Länge der zuletzt verwendeten Vorausschau (nur für die Diagnoseausgabe).
     public bool Enabled { get; private set; }                       // Schaltet die Höhenquelle ein oder aus.
 
     /// <summary>Erstellt eine Geländeführung mit der monotonen Systemzeit.</summary>
@@ -66,6 +89,14 @@ public sealed class TerrainFollow : IAsyncDisposable
         (!fileSearchCompleted || fileSearchFailed || GeoPointsFilePath is not null);
     internal long Version { get { lock (stateGate) return version; } }
     internal double? RequestedTargetAltitudeFeet { get { lock (stateGate) return requestedTargetAltitudeFeet; } }
+    internal double LastLookAheadMeters { get { lock (stateGate) return lastLookAheadMeters; } }
+    internal string LastPlanDescription { get { lock (stateGate) return lastPlanDescription; } }
+
+    /// <summary>Länge der Vorausschau in Metern: <see cref="LookAheadSeconds"/> Flugzeit bei der Geschwindigkeit über Grund, mindestens 200 m, höchstens 20 km.</summary>
+    public static double LookAheadMeters(double? groundSpeedKnots) =>
+        groundSpeedKnots is double speed && double.IsFinite(speed) && speed > 0.0
+            ? Math.Clamp(speed * 0.514444 * LookAheadSeconds, MinimumLookAheadMeters, MaximumLookAheadMeters)
+            : MinimumLookAheadMeters;
 
     internal async Task FindGeoPointsFileAsync(CancellationToken cancellationToken)
     {
@@ -127,6 +158,8 @@ public sealed class TerrainFollow : IAsyncDisposable
         requestedTargetAltitudeFeet = null;
         descentRequestedTimestamp = null;
         lastDescentElapsedSeconds = 0.0;
+        fileTargetFeet = null;
+        fileTargetTimestamp = null;
     }
 
     internal void HoldFileTargetAltitude(bool invalidatePending = false)
@@ -138,18 +171,23 @@ public sealed class TerrainFollow : IAsyncDisposable
             // Eine Datenlücke darf weder die Absenkung fortsetzen noch ihre Wartezeit verbrauchen.
             descentRequestedTimestamp = null;
             lastDescentElapsedSeconds = 0.0;
+            fileTargetTimestamp = null;
         }
     }
 
     /// <summary>
-    /// Liest außerhalb des Aufruferthreads das gültige Höhenmaximum 200 m entlang des wahren GPS-Tracks
-    /// voraus sowie dort 30 m links und rechts. Liefert Meter direkt als Fuß plus 1000 ft, ohne Datum-
-    /// oder Druckkorrektur. Bei fehlenden Daten, Lesefehlern, Zustandswechsel oder belegtem Reader
-    /// bedeutet null: den zuletzt angewendeten ALT-Sollwert unverändert halten.
-    /// Mit currentAltitudeFeet startet die Wartezeit bei Ist über Datei-Ziel; ohne Isthöhe bleibt die bisherige API kompatibel.
+    /// Liest außerhalb des Aufruferthreads die Datei-Höhen entlang des wahren GPS-Tracks für die nächsten <see cref="LookAheadSeconds"/> Sekunden
+    /// Flugzeit (Geschwindigkeit über Grund, mindestens 200 m), abgetastet im halben Zellraster der Datei, jeweils mit Punkten 30 m links und
+    /// rechts, und plant daraus mit <see cref="TerrainProfile"/> die nötige Höhe: Boden unter dem Flugzeug (groundAltitudeFeet, Simulator)
+    /// plus Bodenabstand, rechtzeitig angehoben vor höherem Gelände der Datei. Der Sollwert steigt sofort auf den Bedarf und sinkt höchstens
+    /// mit <see cref="FileDescentFeetPerMinute"/>, nie unter den Bedarf. Dateihöhen gelten als Meter direkt in Fuß, ohne Datum- oder Druckkorrektur.
+    /// Bei fehlenden Daten, Lesefehlern, Zustandswechsel oder belegtem Reader bedeutet null: den zuletzt angewendeten ALT-Sollwert unverändert halten.
+    /// Mit currentAltitudeFeet beginnt das Absenken bei der aktuellen Höhe, wenn diese beim Einschalten über dem Bedarf liegt.
     /// </summary>
     public Task<double?> GetFileTargetAltitudeAsync(string path, double latitude, double longitude,
-        double groundTrueTrack, double? currentAltitudeFeet = null, CancellationToken cancellationToken = default)
+        double groundTrueTrack, double? currentAltitudeFeet = null, double? groundSpeedKnots = null,
+        double? groundAltitudeFeet = null, double climbRateFeetPerMinute = DefaultClimbRateFeetPerMinute,
+        CancellationToken cancellationToken = default)
     {
         lock (stateGate)
         {
@@ -172,7 +210,8 @@ public sealed class TerrainFollow : IAsyncDisposable
                 return Task.FromResult<double?>(null);
             readInProgress = true;
             Task<double?> operation = ReadFileTargetAltitudeAsync(ioTask, path, latitude, longitude,
-                groundTrueTrack, version, currentAltitudeFeet, cancellationToken);
+                groundTrueTrack, version, currentAltitudeFeet, LookAheadMeters(groundSpeedKnots),
+                groundSpeedKnots ?? 0.0, groundAltitudeFeet, climbRateFeetPerMinute, cancellationToken);
             ioTask = operation;
 
             return operation;
@@ -181,32 +220,41 @@ public sealed class TerrainFollow : IAsyncDisposable
 
     private async Task<double?> ReadFileTargetAltitudeAsync(Task previous, string path, double latitude,
         double longitude, double track, long requestVersion, double? currentAltitudeFeet,
-        CancellationToken cancellationToken)
+        double lookAheadMeters, double groundSpeedKnots, double? groundAltitudeFeet,
+        double climbRateFeetPerMinute, CancellationToken cancellationToken)
     {
         try
         {
             await previous.ConfigureAwait(false);
-            double? ground = await Task.Run(() =>
+            (IReadOnlyList<TerrainSample> Samples, double BandFeet)? profile = await Task.Run(() =>
             {
                 lock (stateGate)
                 {
                     if (disposed || !Enabled || requestVersion != version || cancellationToken.IsCancellationRequested)
-                        return (double?)null;
+                        return ((IReadOnlyList<TerrainSample> Samples, double BandFeet)?)null;
                 }
 
-                return QueryGroundAltitude(path, latitude, longitude, track, requestVersion);
+                return QueryTerrainProfile(path, latitude, longitude, track, requestVersion, lookAheadMeters);
             }).ConfigureAwait(false);
             lock (stateGate)
             {
                 if (disposed || !Enabled || requestVersion != version)
                     return null;
-                if (cancellationToken.IsCancellationRequested || ground is not double height)
+                TerrainProfilePlan? plan = profile is null || cancellationToken.IsCancellationRequested ? null :
+                    TerrainProfile.Plan(new TerrainProfileInput(profile.Value.Samples, groundAltitudeFeet, groundSpeedKnots, profile.Value.BandFeet),
+                        new TerrainProfileSettings(FileHeightAboveGroundFeet, FileBandTrust, climbRateFeetPerMinute));
+                if (plan is null || !double.IsFinite(plan.RequiredAltitudeFeet) ||
+                    plan.RequiredAltitudeFeet < int.MinValue || plan.RequiredAltitudeFeet > int.MaxValue)
                 {
                     HoldFileTargetAltitude();
                     return null;
                 }
 
-                return UpdateTarget(height, FileHeightAboveGroundFeet, currentAltitudeFeet);
+                lastLookAheadMeters = lookAheadMeters;
+                lastPlanDescription = plan.GoverningDistanceMeters is double distance
+                    ? $"Steigung:{plan.GradientFeetPerMeter * 1000.0:F0} ft/km bestimmt von:{distance:F0} m Datei:{plan.GoverningFileHeightFeet:F0} ft"
+                    : $"Steigung:{plan.GradientFeetPerMeter * 1000.0:F0} ft/km bestimmt vom Boden:{groundAltitudeFeet:F0} ft";
+                return UpdateFileTarget(plan, currentAltitudeFeet);
             }
         }
         finally
@@ -215,7 +263,39 @@ public sealed class TerrainFollow : IAsyncDisposable
         }
     }
 
-    private double? QueryGroundAltitude(string path, double latitude, double longitude, double track, long requestVersion)
+    /// <summary>
+    /// Anheben auf den Bedarf mit der Zeitkonstante <see cref="FileRiseSmoothingSeconds"/> (bei mehr als <see cref="FileRiseDirectFeet"/> Abstand sofort),
+    /// Absenken höchstens mit <see cref="FileDescentFeetPerMinute"/> und nie unter den Bedarf.
+    /// </summary>
+    private double UpdateFileTarget(TerrainProfilePlan plan, double? currentAltitudeFeet)
+    {
+        long timestamp = timeProvider.GetTimestamp();
+        double required = plan.RequiredAltitudeFeet;
+        requestedTargetAltitudeFeet = required;
+        double seconds = fileTargetTimestamp is long last
+            ? Math.Min(timeProvider.GetElapsedTime(last, timestamp).TotalSeconds, MaximumFileStepSeconds)
+            : DefaultFileUpdateSeconds;
+        if (fileTargetFeet is not double previous)
+        {
+            // Beim Einschalten über dem Bedarf von der aktuellen Höhe aus absenken, nicht abrupt.
+            fileTargetFeet = Math.Max(required, currentAltitudeFeet ?? required);
+        }
+        else if (required >= previous)
+        {
+            double blend = required - previous > FileRiseDirectFeet ? 1.0 : 1.0 - Math.Exp(-seconds / FileRiseSmoothingSeconds);
+            fileTargetFeet = previous + (required - previous) * blend;
+        }
+        else
+        {
+            fileTargetFeet = Math.Max(required, previous - FileDescentFeetPerMinute / 60.0 * seconds);
+        }
+        fileTargetTimestamp = timestamp;
+
+        return fileTargetFeet.Value;
+    }
+
+    private (IReadOnlyList<TerrainSample> Samples, double BandFeet)? QueryTerrainProfile(string path, double latitude, double longitude, double track,
+        long requestVersion, double lookAheadMeters)
     {
         try
         {
@@ -229,26 +309,64 @@ public sealed class TerrainFollow : IAsyncDisposable
                 readerVersion = requestVersion;
             }
             double bearing = (track % 360.0 + 360.0) % 360.0;
-            (double Latitude, double Longitude) center = WaypointManager.Destination(latitude, longitude, bearing, 0.2);
-            (double Latitude, double Longitude) left = WaypointManager.Destination(center.Latitude, center.Longitude, bearing - 90.0, 0.03);
-            (double Latitude, double Longitude) right = WaypointManager.Destination(center.Latitude, center.Longitude, bearing + 90.0, 0.03);
-            double? maximum = null;
-            foreach ((double lat, double lon) in new[] { center, left, right })
+            // Abtastung entlang des Tracks von der eigenen Position bis zum Ende der Vorausschau, im halben Zellraster der Datei,
+            // damit auch schräg durchflogene Zellen nicht übersprungen werden.
+            double stepMeters = Math.Max(Math.Max(reader.Metadata.CellSizeMeters / 2.0, MinimumSampleStepMeters),
+                lookAheadMeters / MaximumSampleCount);
+            TransformedTerrainReader terrain = reader;
+            // Höchste Dateihöhe (Mitte, links, rechts) in Metern an der Strecke ahead; null ohne gültige Daten.
+            double? MaximumMetersAt(double ahead)
             {
-                TransformedTerrainResult result = reader.QueryPoint(lat, lon);
-                if (result.Status is not (TransformedCellStatus.Observed or TransformedCellStatus.Water or
-                    TransformedCellStatus.Estimated or TransformedCellStatus.Partial) ||
-                    result.HeightMeters is not double meters || !double.IsFinite(meters))
-                    continue;
-                maximum = maximum is double height ? Math.Max(height, meters) : meters;
+                (double Latitude, double Longitude) center = WaypointManager.Destination(latitude, longitude, bearing, ahead / 1000.0);
+                (double Latitude, double Longitude) left = WaypointManager.Destination(center.Latitude, center.Longitude, bearing - 90.0, LateralOffsetKilometers);
+                (double Latitude, double Longitude) right = WaypointManager.Destination(center.Latitude, center.Longitude, bearing + 90.0, LateralOffsetKilometers);
+                double? maximum = null;
+                foreach ((double lat, double lon) in new[] { center, left, right })
+                {
+                    TransformedTerrainResult result = terrain.QueryPoint(lat, lon);
+                    if (result.Status is not (TransformedCellStatus.Observed or TransformedCellStatus.Water or
+                        TransformedCellStatus.Estimated or TransformedCellStatus.Partial) ||
+                        result.HeightMeters is not double meters || !double.IsFinite(meters))
+                        continue;
+                    maximum = maximum is double height ? Math.Max(height, meters) : meters;
+                }
+
+                return maximum;
             }
-            if (maximum is double maximumMeters)
+            List<TerrainSample> samples = [];
+            double? previousMeters = null;
+            double previousAhead = 0.0;
+            for (double distance = 0.0; ; distance += stepMeters)
             {
-                double feet = maximumMeters * FeetPerMeter;
-                double target = feet + FileHeightAboveGroundFeet;
-                if (double.IsFinite(target) && target >= int.MinValue && target <= int.MaxValue)
-                    return feet;
+                double ahead = Math.Min(distance, lookAheadMeters);
+                double? maximum = MaximumMetersAt(ahead);
+                if (maximum is double maximumMeters)
+                {
+                    double sampleAhead = ahead;
+                    if (previousMeters is double lowerMeters && maximumMeters > lowerMeters)
+                    {
+                        // Stufe nach oben zwischen zwei Abtastpunkten: Kante genau bestimmen, damit die Rampe der Planung stetig
+                        // mit der Flugstrecke wächst und nicht in Stufen des Abtastrasters springt.
+                        double low = previousAhead, high = ahead;
+                        for (int step = 0; step < EdgeRefinementSteps; step++)
+                        {
+                            double middle = 0.5 * (low + high);
+                            if (MaximumMetersAt(middle) is double middleMeters && middleMeters >= maximumMeters)
+                                high = middle;
+                            else
+                                low = middle;
+                        }
+                        sampleAhead = high;
+                    }
+                    samples.Add(new TerrainSample(sampleAhead, maximumMeters * FeetPerMeter));
+                    previousMeters = maximumMeters;
+                    previousAhead = ahead;
+                }
+                if (ahead >= lookAheadMeters)
+                    break;
             }
+            if (samples.Count > 0)
+                return (samples, reader.Metadata.HeightStepMeters * FeetPerMeter);
         }
         catch (InvalidDataException) { }
         catch (IOException) { }
@@ -407,7 +525,17 @@ public partial class AutoflyMain
     private bool terrainLongitudeReceived;
     private bool terrainTrackReceived;
     private sealed record TerrainSnapshot(double Latitude, double Longitude, double Track, double AircraftAltitudeFeet, string Path,
-        long Version, int Session);
+        long Version, int Session, double? GroundSpeedKnots, double? GroundAltitudeFeet, double ClimbRateFeetPerMinute);
+
+    // Steigflug der Auto-Höhe: Liegt die Soll-Höhe deutlich über der Ist-Höhe, fliegt der Autopilot mit Vy (beste Steigrate, Typwert
+    // bestClimbSpeedKnots in aircraft-speeds.json, sonst DESIGN SPEED CLIMB des Simulators) statt mit der eingestellten IAS.
+    private const double TerrainClimbEnterFeet = 100.0;                // Soll über Ist: ab hier gilt Vy (die Rampe der Planung liegt nur wenig vor dem Flugzeug).
+    private const double TerrainClimbExitFeet = 40.0;                  // Soll über Ist: darunter gilt wieder die eingestellte IAS.
+    private const long TerrainClimbMinimumMilliseconds = 15000;        // Mindestdauer je Zustand gegen Hin- und Herschalten.
+    private bool terrainClimbSpeedActive;                              // Vy gilt gerade statt der eingestellten IAS.
+    private int terrainClimbSpeedApplied;                              // Die als Vy an den Autopiloten übergebene IAS.
+    private int terrainClimbSpeedSaved;                                // Die eingestellte IAS, die nach dem Steigflug wieder gilt.
+    private long terrainClimbSpeedChangedTick = long.MinValue / 2;     // Zeitpunkt des letzten Wechsels (Environment.TickCount64).
 
     private async void TerrainFollow_ShownAsync(object? sender, EventArgs e)
     {
@@ -447,6 +575,7 @@ public partial class AutoflyMain
             terrainFollow.SetEnabled(false);
             TsbAutoElevation.BackColor = System.Drawing.Color.LightGray;
             System.Diagnostics.Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [TerrainFollow] Auto-Höhe AUS");
+            ApplyOperationLock();
             ApplyWaypointNavigation();
             return;
         }
@@ -464,8 +593,6 @@ public partial class AutoflyMain
         }
         if (!_isLocalAutopilotActive)
             TsbAP_Click(TsbAutoElevation, e);
-        if (!_isLVLActive)
-            TsbLVL_Click(TsbAutoElevation, e);
         if (!_isHDGActive)
             TsbHDG_Click(TsbAutoElevation, e);
         if (!_isALTActive)
@@ -476,6 +603,7 @@ public partial class AutoflyMain
 
         terrainFollow.SetEnabled(true);
         TsbAutoElevation.BackColor = System.Drawing.Color.LightGreen;
+        ApplyOperationLock();
         System.Diagnostics.Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [TerrainFollow] Auto-Höhe EIN");
         ApplyTerrainFollow();
     }
@@ -547,7 +675,10 @@ public partial class AutoflyMain
             return Task.CompletedTask;
         }
 
-        pendingTerrainSnapshot = new(latitude, longitude, track, aircraftAltitudeFeet, path, terrainFollow.Version, terrainTelemetrySession);
+        pendingTerrainSnapshot = new(latitude, longitude, track, aircraftAltitudeFeet, path, terrainFollow.Version, terrainTelemetrySession,
+            TryGetWaypointTelemetry(Flight_Data.GROUND_VELOCITY.Value, out double groundSpeed) ? groundSpeed : null,
+            TryGetWaypointTelemetry(Flight_Data.GROUND_ALTITUDE.Value, out double groundAltitude) ? groundAltitude : null,
+            TerrainClimbRateFeetPerMinute());
         if (!terrainFollowUpdateTask.IsCompleted)
             return Task.CompletedTask;
 
@@ -567,7 +698,8 @@ public partial class AutoflyMain
 
             double? target = await terrainFollow.GetFileTargetAltitudeAsync(snapshot.Path,
                 snapshot.Latitude, snapshot.Longitude, snapshot.Track,
-                currentAltitudeFeet: snapshot.AircraftAltitudeFeet);
+                currentAltitudeFeet: snapshot.AircraftAltitudeFeet, groundSpeedKnots: snapshot.GroundSpeedKnots,
+                groundAltitudeFeet: snapshot.GroundAltitudeFeet, climbRateFeetPerMinute: snapshot.ClimbRateFeetPerMinute);
             if (target is not double targetAltitude || snapshot.Session != terrainTelemetrySession ||
                 snapshot.Version != terrainFollow.Version || !terrainFollow.Enabled || IsAutostartActive ||
                 relocationControlsSuspended || simconnect == null || autopilot == null || IsDisposed || Disposing ||
@@ -578,8 +710,96 @@ public partial class AutoflyMain
             autopilot.localTargetAltDeg = _targetAltitude;
             tstbAltitude.Text = _targetAltitude.ToString(CultureInfo.InvariantCulture);
             System.Diagnostics.Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [TerrainFollow File ] " +
-                $"ALT Ist:{snapshot.AircraftAltitudeFeet:F0} ALT Soll:{requestedAltitudeFeet:F0} " +
-                $"diff:{requestedAltitudeFeet - snapshot.AircraftAltitudeFeet:F0} ft");
+                $"ALT Ist:{snapshot.AircraftAltitudeFeet:F0} ALT Soll:{targetAltitude:F0} Bedarf:{requestedAltitudeFeet:F0} " +
+                $"diff:{targetAltitude - snapshot.AircraftAltitudeFeet:F0} ft Vorausschau:{terrainFollow.LastLookAheadMeters:F0} m {terrainFollow.LastPlanDescription}");
         }
+    }
+
+    /// <summary>Steigrate (ft/min) des Typs für die Rampe der Auto-Höhe: Typwert bestClimbRateFpm, sonst die Hälfte der maximalen Steigrate des Autopiloten.</summary>
+    private static double TerrainClimbRateFeetPerMinute()
+    {
+        AutopilotTypeValues? typed = AircraftProfile.Active.Speeds?.Autopilot;
+        if (typed?.BestClimbRateFpm is double rate && double.IsFinite(rate) && rate > 0.0)
+            return rate;
+        if (typed?.MaxClimbVerticalSpeedFpm is double maximum && double.IsFinite(maximum) && maximum > 0.0)
+            return 0.5 * maximum;
+
+        return TerrainFollow.DefaultClimbRateFeetPerMinute;
+    }
+
+    /// <summary>Vy der Auto-Höhe: Typwert bestClimbSpeedKnots, sonst DESIGN SPEED CLIMB des Simulators; 0 = nicht bekannt.</summary>
+    private static double TerrainClimbSpeedKnots(out string source)
+    {
+        if (AircraftProfile.Active.Speeds?.Autopilot?.BestClimbSpeedKnots is double typed && double.IsFinite(typed) && typed > 0.0)
+        {
+            source = "aircraft-speeds.json";
+            return typed;
+        }
+        if (TryGetWaypointTelemetry(Flight_Model.DESIGN_SPEED_CLIMB.Value, out double simulator) && simulator > 0.0)
+        {
+            source = "DESIGN SPEED CLIMB";
+            return simulator;
+        }
+        source = string.Empty;
+
+        return 0.0;
+    }
+
+    /// <summary>
+    /// Setzt im Steigflug der Auto-Höhe die Ziel-IAS des Autopiloten auf Vy und stellt danach die eingestellte IAS wieder her.
+    /// Greift nur bei eingeschalteter Auto-Höhe, lokalem AP und A/THR; ändert die Eingabe der IAS nicht dauerhaft.
+    /// </summary>
+    private void UpdateTerrainClimbSpeed()
+    {
+        if (autopilot == null)
+            return;
+        if (!terrainFollow.Enabled || !_isLocalAutopilotActive || !_isAutoThrottleActive)
+        {
+            EndTerrainClimbSpeed();
+            return;
+        }
+
+        if (terrainClimbSpeedActive && autopilot.LocalTargetSpeedKnots != terrainClimbSpeedApplied)
+        {
+            // Eine neue IAS-Eingabe während des Steigflugs gilt nach dem Steigflug; im Steigflug bleibt Vy.
+            terrainClimbSpeedSaved = autopilot.LocalTargetSpeedKnots;
+            autopilot.LocalTargetSpeedKnots = terrainClimbSpeedApplied;
+        }
+
+        double vy = TerrainClimbSpeedKnots(out string source);
+        if (vy <= 0.0 || !TryGetWaypointTelemetry(Flight_Data.INDICATED_ALTITUDE.Value, out double altitudeFeet))
+            return;
+        double errorFeet = _targetAltitude - altitudeFeet;
+        int selectedSpeed = terrainClimbSpeedActive ? terrainClimbSpeedSaved : autopilot.LocalTargetSpeedKnots;
+        bool wanted = (terrainClimbSpeedActive ? errorFeet > TerrainClimbExitFeet : errorFeet > TerrainClimbEnterFeet) &&
+            selectedSpeed > RoundTargetSpeed(vy);
+        if (wanted == terrainClimbSpeedActive ||
+            Environment.TickCount64 - terrainClimbSpeedChangedTick < TerrainClimbMinimumMilliseconds)
+            return;
+
+        if (wanted)
+        {
+            terrainClimbSpeedSaved = selectedSpeed;
+            terrainClimbSpeedApplied = RoundTargetSpeed(vy);
+            autopilot.LocalTargetSpeedKnots = terrainClimbSpeedApplied;
+            terrainClimbSpeedActive = true;
+            terrainClimbSpeedChangedTick = Environment.TickCount64;
+            System.Diagnostics.Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [TerrainFollow] Steigflug: IAS {terrainClimbSpeedSaved} -> " +
+                $"{terrainClimbSpeedApplied} kt (Vy, {source}), ALT Ist:{altitudeFeet:F0} Soll:{_targetAltitude}");
+        }
+        else
+            EndTerrainClimbSpeed();
+    }
+
+    private void EndTerrainClimbSpeed()
+    {
+        if (!terrainClimbSpeedActive)
+            return;
+        terrainClimbSpeedActive = false;
+        terrainClimbSpeedChangedTick = Environment.TickCount64;
+        // Nur zurücksetzen, wenn niemand sonst (z. B. AutoLand) die IAS inzwischen verändert hat.
+        if (autopilot != null && autopilot.LocalTargetSpeedKnots == terrainClimbSpeedApplied)
+            autopilot.LocalTargetSpeedKnots = terrainClimbSpeedSaved;
+        System.Diagnostics.Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [TerrainFollow] Steigflug beendet: IAS wieder {terrainClimbSpeedSaved} kt");
     }
 }

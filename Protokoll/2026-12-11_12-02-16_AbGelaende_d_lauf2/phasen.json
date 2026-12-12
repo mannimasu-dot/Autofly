@@ -1,0 +1,52 @@
+{
+    "stamp":  "2026-12-11_12-02-16",
+    "ab":  "Gelaende",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-11_11-22-27_ad_lauf1",
+    "status":  "abgebrochen: Bodenkontakt in Phase Auto-Hoehe Bad Grund (420 s ab Versatz) (Absturz?)",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "abdba68",
+    "geaendert":  528,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  4000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  4000,
+                      "RouteTimeoutSeconds":  600,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "gelaende",
+                       "name":  "Auto-Hoehe Bad Grund (420 s ab Versatz)",
+                       "t0":  26.5,
+                       "t1":  328.55,
+                       "ergebnis":  "abgebrochen",
+                       "snap":  {
+                                    "lat":  51.809998,
+                                    "lon":  10.237056,
+                                    "alt":  2495.008,
+                                    "agl":  1265.571,
+                                    "hdgTrue":  93.4447,
+                                    "hdgMag":  89.41583,
+                                    "ias":  113.2773,
+                                    "thr":  86.62109,
+                                    "trim":  1.899536,
+                                    "flaps":  0
+                                },
+                       "sim_start":  63916778456.645,
+                       "t_auto_hoehe":  37.02,
+                       "athr":  true
+                   }
+               ]
+}

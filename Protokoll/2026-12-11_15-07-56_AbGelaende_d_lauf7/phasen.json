@@ -1,0 +1,53 @@
+{
+    "stamp":  "2026-12-11_15-07-56",
+    "ab":  "Gelaende",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-11_11-22-27_ad_lauf1",
+    "status":  "ok",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "abdba68",
+    "geaendert":  534,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  4000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2234,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  4000,
+                      "RouteTimeoutSeconds":  600,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "gelaende",
+                       "name":  "Auto-Hoehe Bad Grund (420 s ab Versatz)",
+                       "t0":  5.7,
+                       "t1":  425.78,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  51.81,
+                                    "lon":  10.23701,
+                                    "alt":  2201.765,
+                                    "agl":  999.5591,
+                                    "hdgTrue":  93.66799,
+                                    "hdgMag":  89.63913,
+                                    "ias":  80.08549,
+                                    "thr":  60,
+                                    "trim":  3,
+                                    "flaps":  1
+                                },
+                       "sim_start":  63916789576.512,
+                       "t_auto_hoehe":  17.85,
+                       "athr":  true,
+                       "dauer_sim_s":  420.08200073242188
+                   }
+               ]
+}

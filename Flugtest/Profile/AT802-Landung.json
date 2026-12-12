@@ -1,0 +1,20 @@
+{
+  "AT802 Aerial Application Sprayer": {
+    "Name": "AT802 MSFS Testprofil - P4 60 kt, gedaempfte Rollfuehrung",
+    "AutostartRotationSpeedKnots": 85,
+    "AutostartTakeoffFlapsStage": 1,
+    "AutostartClimbThrottlePercent": 85,
+    "AutoThrottleMaximumPercent": 85,
+    "LandingMaximumThrottlePercent": 85,
+    "LandingFinalSpeedKnots": 93,
+    "LandingThresholdSpeedKnots": 60,
+    "LandingThresholdSpeedMinimumFlapStage": 2,
+    "LandingBlendP3LateralGuidance": true,
+    "LandingRolloutTrackCenterline": true,
+    "LandingRolloutUsePositionDrift": true,
+    "LandingRolloutLightDifferentialBraking": true,
+    "LandingGroundContactConfirmSeconds": 0.6,
+    "LandingRolloutBlendAtFirstContact": true,
+    "LandingRolloutNoseDownMaximum": 0.2
+  }
+}

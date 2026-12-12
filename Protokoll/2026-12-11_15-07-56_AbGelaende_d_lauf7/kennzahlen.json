@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-11_15-07-56",
+ "flugzeug": "C172SP G1000 Passengers",
+ "ab": "Gelaende",
+ "status": "ok",
+ "kennzahlen": {
+  "gelaende_hoehe.dauer": 420.08,
+  "gelaende_hoehe.dauer_sim": 420.08,
+  "gelaende_hoehe.agl_soll": 1000.0,
+  "gelaende_hoehe.agl_err_mean": 262.23,
+  "gelaende_hoehe.agl_err_std": 239.56,
+  "gelaende_hoehe.agl_unterschreitung": 290.65,
+  "gelaende_hoehe.agl_ueberschreitung": 645.14,
+  "gelaende_hoehe.agl_min": 709.35,
+  "gelaende_hoehe.agl_max": 1645.14,
+  "gelaende_hoehe.anteil_200ft": 39.19,
+  "gelaende_hoehe.gelaende_min": 1128.13,
+  "gelaende_hoehe.gelaende_max": 2556.04,
+  "gelaende_hoehe.vs_max": 990.45,
+  "gelaende_hoehe.ias_min": 71.98,
+  "gelaende_hoehe.ias_max": 90.34,
+  "gelaende_hoehe.bank_max": 0.39,
+  "gelaende_hoehe.kurs_abw_max": 0.23
+ }
+}

@@ -1,0 +1,152 @@
+{
+    "stamp":  "2026-12-08_14-15-56",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "ok",
+    "flugzeug":  "A320neo V2",
+    "commit":  "abdba68",
+    "geaendert":  292,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  2000,
+                      "SideMeters":  25000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  3000,
+                      "Grossflugzeug":  true,
+                      "OhneGelaende":  true,
+                      "OhneFuenfeck":  true,
+                      "TerrainStartAltFeet":  3000,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  25000,
+                      "RouteTimeoutSeconds":  1500,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 3000 ft",
+                       "t0":  4.06,
+                       "t1":  179.94,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.545681,
+                                    "lon":  7.649905,
+                                    "alt":  36.42588,
+                                    "agl":  12.07493,
+                                    "hdgTrue":  77.78175,
+                                    "hdgMag":  74.45182,
+                                    "ias":  0,
+                                    "thr":  80.09355,
+                                    "trim":  -0.0004769843,
+                                    "flaps":  0
+                                },
+                       "ziel_alt":  3000,
+                       "t_handover":  49.33,
+                       "athr":  true,
+                       "t_settled":  179.94
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 1",
+                       "t0":  180.01,
+                       "t1":  229.31,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.585756,
+                                    "lon":  7.956924,
+                                    "alt":  2996.331,
+                                    "agl":  2995.055,
+                                    "hdgTrue":  77.60942,
+                                    "hdgMag":  74.19843,
+                                    "ias":  252.9516,
+                                    "thr":  45.98999,
+                                    "trim":  0.8829894,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "nr":  1,
+                       "ziel_alt":  3000,
+                       "ziel_hdg":  60,
+                       "hdg_soll":  60,
+                       "t_settled":  208.61,
+                       "halte_s":  20
+                   },
+                   {
+                       "typ":  "vorversatz",
+                       "name":  "Landevorbereitung AP/ATT/LVL",
+                       "t0":  229.33,
+                       "t1":  378.97,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.608322,
+                                    "lon":  8.050574,
+                                    "alt":  2998.892,
+                                    "agl":  2996.736,
+                                    "hdgTrue":  63.76399,
+                                    "hdgMag":  60.31565,
+                                    "ias":  248.3973,
+                                    "thr":  45.78146,
+                                    "trim":  0.9850449,
+                                    "flaps":  0
+                                },
+                       "stabil":  {
+                                      "lat":  53.707145,
+                                      "lon":  8.029214,
+                                      "alt":  3000.824,
+                                      "agl":  3000.567,
+                                      "hdgTrue":  278.9484,
+                                      "hdgMag":  275.4944,
+                                      "ias":  242.2169,
+                                      "thr":  45.38069,
+                                      "trim":  1.105951,
+                                      "flaps":  0
+                                  },
+                       "luftversatz":  {
+                                           "lat":  52.446002,
+                                           "lon":  10.005972,
+                                           "alt":  3000.009,
+                                           "agl":  2821.853,
+                                           "hdgTrue":  276.9995,
+                                           "hdgMag":  273.0041,
+                                           "ias":  241.8584,
+                                           "thr":  44.63806,
+                                           "trim":  1.105615,
+                                           "flaps":  0
+                                       }
+                   },
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  378.97,
+                       "t1":  617.93,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.447591,
+                                    "lon":  9.986335,
+                                    "alt":  2973.081,
+                                    "agl":  2782.84,
+                                    "hdgTrue":  277.951,
+                                    "hdgMag":  273.9557,
+                                    "ias":  240.7382,
+                                    "thr":  45.00122,
+                                    "trim":  1.137071,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "11,1",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  580.23
+                   }
+               ]
+}

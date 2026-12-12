@@ -65,6 +65,9 @@ public record WaypointNavigation(double MagneticHeadingDegrees, double? Altitude
     }
 }
 
+public sealed record WaypointTurnInput(double TrueAirspeedKnots, double GroundSpeedKnots,
+    double BankDegrees, double ResponseSeconds);
+
 /// <summary>Verwaltet eine Route im aufrufenden Thread, unabhängig von WinForms, WebView2 und Simulator.</summary>
 public sealed class WaypointManager
 {
@@ -84,7 +87,7 @@ public sealed class WaypointManager
     private DateTimeOffset? navigationActivatedAt;
     private bool navigationRepeating;
     private (double Latitude, double Longitude)? initialLegStart;
-    private (double Latitude, double Longitude, double Radius)? previousTransition;
+    private (double Latitude, double Longitude, double Radius, double ExitDistance)? previousTransition;
     private (WaypointSnapshot Point, double MinimumDistance)? altitudeHold;
 
     /// <summary>Wird synchron nach einer tatsächlichen Zustandsänderung ausgelöst.</summary>
@@ -370,8 +373,9 @@ public sealed class WaypointManager
     /// <param name="speedKnots">Endliche, nicht negative angezeigte Fluggeschwindigkeit in Knoten.</param>
     /// <param name="stallSpeedKnots">Endliche positive Modellgeschwindigkeit VS1 in Knoten.</param>
     /// <param name="cruiseSpeedKnots">Endliche Modellgeschwindigkeit VC in Knoten, größer als VS1.</param>
+    /// <param name="turnInput">Optionale Flugzeug- und Geschwindigkeitswerte für den Kurvenvorhalt.</param>
     public WaypointNavigation? GetNavigation(double latitude, double longitude, double declination,
-        double speedKnots, double stallSpeedKnots, double cruiseSpeedKnots)
+        double speedKnots, double stallSpeedKnots, double cruiseSpeedKnots, WaypointTurnInput? turnInput = null)
     {
         ValidatePosition(latitude, longitude);
         if (!double.IsFinite(declination))
@@ -382,6 +386,8 @@ public sealed class WaypointManager
             throw new ArgumentOutOfRangeException(nameof(stallSpeedKnots));
         if (!double.IsFinite(cruiseSpeedKnots) || cruiseSpeedKnots <= stallSpeedKnots)
             throw new ArgumentOutOfRangeException(nameof(cruiseSpeedKnots));
+        if (turnInput is not null && !ValidTurnInput(turnInput))
+            throw new ArgumentOutOfRangeException(nameof(turnInput));
         int index = waypoints.FindIndex(IsActive);
         if (index < 0)
             return null;
@@ -412,7 +418,7 @@ public sealed class WaypointManager
         (double startLatitude, double startLongitude) = previous >= 0
             ? (waypoints[previous].Latitude, waypoints[previous].Longitude) : initialLegStart.Value;
         double incomingLength = DistanceKilometers(startLatitude, startLongitude, target.Latitude, target.Longitude);
-        double speedKilometersPerSecond = speedKnots * (1.852 / 3600.0);
+        double speedKilometersPerSecond = (turnInput?.GroundSpeedKnots ?? speedKnots) * (1.852 / 3600.0);
         double turn = next < 0 || incomingLength < 1e-9 ? 0.0 : Math.Abs(SignedHeadingDifference(
             Bearing(target.Latitude, target.Longitude, startLatitude, startLongitude) + 180.0,
             Bearing(target.Latitude, target.Longitude, waypoints[next].Latitude, waypoints[next].Longitude)));
@@ -422,34 +428,43 @@ public sealed class WaypointManager
         double speedMetersPerSecond = speedKnots * 0.514444;
         double turnRadiusKilometers = speedMetersPerSecond * speedMetersPerSecond /
             (9.80665 * Math.Tan(FlyByDesignBankDegrees * Math.PI / 180.0)) / 1000.0;
-        double flyByLead = turnRadiusKilometers * Math.Tan(Math.Min(turn, 165.0) / 2.0 * Math.PI / 180.0) +
-            speedKilometersPerSecond * FlyByControllerLagSeconds;
+        double flyByLead = turnInput is not null ? CalculateTurnLeadKilometers(turn, turnInput) :
+            turnRadiusKilometers * Math.Tan(Math.Min(turn, 165.0) / 2.0 * Math.PI / 180.0) +
+                speedKilometersPerSecond * FlyByControllerLagSeconds;
         double radius = Math.Max(speedKilometersPerSecond * 20.0, flyByLead);
         // Disjunkte Übergangsbereiche verhindern radiusbedingtes Überspringen dichter Ziele.
         radius = Math.Min(radius, incomingLength * 0.45);
         if (next >= 0)
             radius = Math.Min(radius, DistanceKilometers(target.Latitude, target.Longitude,
                 waypoints[next].Latitude, waypoints[next].Longitude) * 0.45);
+        double transitionRadius = radius;
         double distance = DistanceKilometers(latitude, longitude, target.Latitude, target.Longitude);
-        if (previousTransition is { Radius: > 0.0 } prior &&
+        if (turnInput is null && previousTransition is { Radius: > 0.0 } prior &&
             DistanceKilometers(latitude, longitude, prior.Latitude, prior.Longitude) < distance)
             radius = prior.Radius;
 
+        // Vorhalt für den nächsten Wegpunkt und Spurvorschau auf dem aktuellen Leg sind unabhängig.
+        double trackingRadius = turnInput is null ? radius : Math.Min(incomingLength, speedKilometersPerSecond * 20.0);
+        double exitDistance = turnInput is not null && previous >= 0 ? previousTransition?.ExitDistance ?? 0.0 : 0.0;
         (double Latitude, double Longitude) aim = ProjectAhead(startLatitude, startLongitude,
-            target.Latitude, target.Longitude, latitude, longitude, radius);
+            target.Latitude, target.Longitude, latitude, longitude, trackingRadius, exitDistance);
         bool singleRepeating = repeating && waypoints.Count == 1;
         bool alreadyTransitionedHere = previousTransition is { } lastTransition &&
             latitude == lastTransition.Latitude && longitude == lastTransition.Longitude;
         bool transition = speedKnots > 0.0 && !singleRepeating && !alreadyTransitionedHere &&
-            next >= 0 && distance <= radius;
+            next >= 0 && distance <= (turnInput is null ? radius : transitionRadius);
         // Ein Endziel wird erst innerhalb von zwei Flugsekunden erreicht, nicht bereits am Vorhaltkreis.
         bool arrived = speedKnots > 0.0 && !singleRepeating && !alreadyTransitionedHere && next < 0 &&
             distance <= Math.Min(radius, speedKilometersPerSecond * 2.0);
         if (transition)
         {
             WaypointSnapshot successor = waypoints[next];
+            // Der Schnitt mit dem Vorhaltkreis kann beim Umschalten noch auf dem alten Eckpunkt liegen.
+            // Mindestens den theoretischen Ausrollpunkt anvisieren, ohne die Reaktionsstrecke zur Tangente zu zählen.
+            exitDistance = turnInput is null ? 0.0 : Math.Clamp(flyByLead - speedKilometersPerSecond * turnInput.ResponseSeconds,
+                0.0, transitionRadius);
             aim = ProjectAhead(target.Latitude, target.Longitude, successor.Latitude, successor.Longitude,
-                latitude, longitude, radius);
+                latitude, longitude, turnInput is null ? radius : trackingRadius, exitDistance);
         }
         double aimDistance = DistanceKilometers(latitude, longitude, aim.Latitude, aim.Longitude);
         double trueHeading = aimDistance > 1e-9
@@ -460,6 +475,8 @@ public sealed class WaypointManager
                 : double.NaN;
         if (transition || arrived)
         {
+            if (transition && turnInput is not null)
+                Debug.WriteLine(FormattableString.Invariant($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Waypoint] {target.Number}->{waypoints[next].Number}: IAS={speedKnots:F1}kt TAS={turnInput.TrueAirspeedKnots:F1}kt GS={turnInput.GroundSpeedKnots:F1}kt Winkel={turn:F1}deg Bank={turnInput.BankDegrees:F1}deg Vorhalt={transitionRadius * 1000:F0}m Abstand={distance * 1000:F0}m"));
             waypoints[index] = target with { Completed = true };
             if (next == 0)
                 ResetCore();
@@ -470,7 +487,7 @@ public sealed class WaypointManager
             navigationActivatedAt = next >= 0 ? waypoints[next].ActivatedAt : null;
             Commit();
             navigationRevision = expectedRevision;
-            previousTransition = (target.Latitude, target.Longitude, radius);
+            previousTransition = (target.Latitude, target.Longitude, radius, exitDistance);
             altitudeHold = next >= 0 ? (target, distance) : null;
         }
         int activeIndex = waypoints.FindIndex(IsActive);
@@ -501,11 +518,32 @@ public sealed class WaypointManager
         };
     }
 
+    private static bool ValidTurnInput(WaypointTurnInput input) =>
+        double.IsFinite(input.TrueAirspeedKnots) && input.TrueAirspeedKnots > 0 &&
+        double.IsFinite(input.GroundSpeedKnots) && input.GroundSpeedKnots >= 0 &&
+        double.IsFinite(input.BankDegrees) && input.BankDegrees is > 0 and <= 30 &&
+        double.IsFinite(input.ResponseSeconds) && input.ResponseSeconds >= 0;
+
+    public static double CalculateTurnLeadKilometers(double turnDegrees, WaypointTurnInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (!ValidTurnInput(input))
+            throw new ArgumentOutOfRangeException(nameof(input));
+        if (!double.IsFinite(turnDegrees) || turnDegrees is < 0 or > 180)
+            throw new ArgumentOutOfRangeException(nameof(turnDegrees));
+        const double knotsToMetersPerSecond = 1.852 / 3.6;
+        double groundSpeed = input.GroundSpeedKnots * knotsToMetersPerSecond;
+        // Kurvenrate aus TAS und Querneigung, Strecke über Grund aus GS. Bei Wind ist das eine lokale Näherung.
+        double turnRate = 9.80665 * Math.Tan(input.BankDegrees * Math.PI / 180.0) /
+            (input.TrueAirspeedKnots * knotsToMetersPerSecond);
+        return groundSpeed * (Math.Tan(Math.Min(turnDegrees, 165.0) * Math.PI / 360.0) / turnRate + input.ResponseSeconds) / 1000.0;
+    }
+
     private static double SignedHeadingDifference(double first, double second) =>
         NormalizeHeading(second - first + 180.0) - 180.0;
 
     private static (double Latitude, double Longitude) ProjectAhead(double startLatitude, double startLongitude,
-        double endLatitude, double endLongitude, double latitude, double longitude, double radius)
+        double endLatitude, double endLongitude, double latitude, double longitude, double radius, double minimumAlong = 0.0)
     {
         double length = DistanceKilometers(startLatitude, startLongitude, endLatitude, endLongitude);
         if (length < 1e-9)
@@ -519,7 +557,7 @@ public sealed class WaypointManager
         // Schnitt des Vorhaltkreises mit dem Großkreis; außerhalb des Kreises wird der Lotfuß angeflogen.
         double forward = Math.Abs(crossTrack) >= angularRadius ? 0.0 : Math.Atan2(Math.Sqrt(Math.Max(0.0,
             Math.Pow(Math.Sin(angularRadius), 2) - Math.Pow(Math.Sin(crossTrack), 2))), Math.Cos(angularRadius));
-        double along = Math.Clamp((alongTrack + forward) * EarthRadiusKilometers, 0.0, length);
+        double along = Math.Clamp((alongTrack + forward) * EarthRadiusKilometers, Math.Min(minimumAlong, length), length);
 
         return Destination(startLatitude, startLongitude, course, along);
     }
@@ -754,13 +792,14 @@ public partial class AutoflyMain
     private readonly CancellationTokenSource waypointElevationCancellation = new();
     private readonly SemaphoreSlim waypointElevationGate = new(2);
     private readonly Dictionary<long, (double Latitude, double Longitude)> waypointElevationRequests = [];
+    private long[]? flightTestWaypointIds;
+    private string? flightTestWaypointResult;
     private bool waypointBridgeAttached;
     private bool waypointClientReady;
     private bool waypointClientInstalling;
     private bool waypointCommandInProgress;
     private ulong waypointNavigationId;
     private const double WaypointMaximumBankDegrees = 30.0;
-    private bool waypointBankLimitApplied;
 
     private void InitializeWaypointControls()
     {
@@ -775,17 +814,6 @@ public partial class AutoflyMain
         enabled = enabled && !IsAutostartActive;
         _isWayPointFollow = enabled;
         TsbFollow.BackColor = enabled ? System.Drawing.Color.LightGreen : System.Drawing.Color.LightGray;
-        // Engste Kurve: Die Wegpunktfolge darf bis 30 Grad Bank fliegen; das übrige HDG-Tuning bleibt unverändert.
-        if (autopilot != null && enabled)
-        {
-            autopilot.HeadingMaximumBankDegrees = WaypointMaximumBankDegrees;
-            waypointBankLimitApplied = true;
-        }
-        else if (autopilot != null && waypointBankLimitApplied)
-        {
-            autopilot.HeadingMaximumBankDegrees = HeadingTurnController.DefaultMaximumBankDegrees;
-            waypointBankLimitApplied = false;
-        }
     }
 
     private void TsbFollow_Click(object? sender, EventArgs e)
@@ -797,6 +825,9 @@ public partial class AutoflyMain
             SetWaypointFollowing(false);
             return;
         }
+        // Folgen ist nur ohne laufende Auto-Höhe, Auto-Start oder Auto-Landung möglich (die Taste ist dann gesperrt).
+        if (OperationLocked)
+            return;
         if (autopilot == null || simconnect == null || waypointManager.GetWaypoints().Count == 0)
             return;
         if (!TryGetWaypointTelemetry(Flight_Data.INDICATED_ALTITUDE.Value, out _))
@@ -812,13 +843,10 @@ public partial class AutoflyMain
             _isLocalAutopilotActive = true;
             tsbAP.BackColor = System.Drawing.Color.LightGreen;
         }
-        autopilot.LvlOnOff(true);
         autopilot.HdgOnOff(true);
         autopilot.AltOnOff(true);
-        _isLVLActive = true;
         _isHDGActive = true;
         _isALTActive = true;
-        TsbLVL.BackColor = System.Drawing.Color.LightGreen;
         tsbHDG.BackColor = System.Drawing.Color.LightGreen;
         tsbALT.BackColor = System.Drawing.Color.LightGreen;
         SetWaypointFollowing(true);
@@ -855,14 +883,24 @@ public partial class AutoflyMain
         };
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return;
+        waypointLoadInProgress = true;
         TsbLoad.Enabled = false;
         try
         {
             string json = await System.IO.File.ReadAllTextAsync(dialog.FileName);
             if (IsDisposed || Disposing)
                 return;
+            flightTestWaypointIds = null;
+            flightTestWaypointResult = null;
             waypointManager.LoadWaypoints(json);
             SetWaypointFollowing(false);
+            string? flightTestInput = Environment.GetEnvironmentVariable("AUTOFLY_FLIGHTTEST_WAYPOINT_INPUT");
+            if (string.Equals(flightTestInput, dialog.FileName, StringComparison.OrdinalIgnoreCase))
+            {
+                flightTestWaypointIds = [.. waypointManager.GetWaypoints().Select(point => point.Id)];
+                flightTestWaypointResult = System.IO.Path.ChangeExtension(dialog.FileName, ".resolved.json");
+                PublishFlightTestWaypointHeights();
+            }
         }
         catch (System.IO.IOException ex)
         {
@@ -882,8 +920,9 @@ public partial class AutoflyMain
         }
         finally
         {
+            waypointLoadInProgress = false;
             if (!IsDisposed && !Disposing)
-                TsbLoad.Enabled = true;
+                ApplyOperationLock();
         }
     }
 
@@ -1074,7 +1113,7 @@ public partial class AutoflyMain
                 if (!root.TryGetProperty("lat", out JsonElement lat) || !lat.TryGetDouble(out double latitude) ||
                     !root.TryGetProperty("lng", out JsonElement lng) || !lng.TryGetDouble(out double longitude))
                     throw new ArgumentException(Resources_DE.GetString("Waypoint_InvalidMessageCoordinates"), nameof(e));
-                string? error = IsAutostartActive ? AutostartText("RelocationBlocked") :
+                string? error = OperationLocked ? AutostartText("RelocationBlocked") :
                     await RelocateAircraftAsync(latitude, longitude);
                 if (!IsDisposed && !Disposing && ReferenceEquals(core, webView2.CoreWebView2) &&
                     string.Equals(core.Source, WaypointSource, StringComparison.Ordinal))
@@ -1083,6 +1122,20 @@ public partial class AutoflyMain
                         version = 1, channel = "autoFly.waypoints", action = "relocationResult",
                         requestId, accepted = error == null, error
                     }));
+                return;
+            }
+            // Solange eine Automatikfunktion läuft, bleiben die Wegpunkte unverändert; nur die Liste bleibt abrufbar.
+            if (OperationLocked && !(root.TryGetProperty("action", out JsonElement lockedCommand) &&
+                lockedCommand.ValueKind == JsonValueKind.String && lockedCommand.GetString() == "list"))
+            {
+                PushWaypointState(requestId, false);
+                return;
+            }
+            // Während „folgen“ läuft, lässt sich die Route auch über die Karte nicht löschen oder zurücksetzen.
+            if (_isWayPointFollow && root.TryGetProperty("action", out JsonElement followCommand) &&
+                followCommand.ValueKind == JsonValueKind.String && followCommand.GetString() is "clear" or "reset")
+            {
+                PushWaypointState(requestId, false);
                 return;
             }
             waypointCommandInProgress = true;
@@ -1124,6 +1177,7 @@ public partial class AutoflyMain
 
     private void WaypointManagerChanged(object? sender, EventArgs e)
     {
+        ApplyOperationLock();
         if (!waypointManager.GetWaypoints().Any(point => point.ActivatedAt.HasValue && !point.Completed))
             SetWaypointFollowing(false);
         if (!waypointCommandInProgress)
@@ -1164,8 +1218,9 @@ public partial class AutoflyMain
                 return;
             ElevationClient client = new(waypointElevationHttpClient);
             double elevation = await client.GetElevationFeetAsync(point.Latitude, point.Longitude, cancellationToken);
-            if (!IsDisposed && !Disposing && !cancellationToken.IsCancellationRequested)
-                waypointManager.TrySetGroundElevation(point.Id, point.Latitude, point.Longitude, elevation);
+            if (!IsDisposed && !Disposing && !cancellationToken.IsCancellationRequested &&
+                waypointManager.TrySetGroundElevation(point.Id, point.Latitude, point.Longitude, elevation))
+                PublishFlightTestWaypointHeights();
         }
         catch (OperationCanceledException ex)
         {
@@ -1197,6 +1252,29 @@ public partial class AutoflyMain
             if (entered)
                 waypointElevationGate.Release();
         }
+    }
+
+    private void PublishFlightTestWaypointHeights()
+    {
+        if (flightTestWaypointResult is not string result || flightTestWaypointIds is null)
+            return;
+        IReadOnlyList<WaypointSnapshot> points = waypointManager.GetWaypoints();
+        if (points.Count == 0 || !points.Select(point => point.Id).SequenceEqual(flightTestWaypointIds) ||
+            points.Any(point => !point.GroundElevationFeet.HasValue || !point.TargetAltitudeFeet.HasValue))
+            return;
+        try
+        {
+            string json = JsonSerializer.Serialize(points.Select(point => new
+            {
+                lat = point.Latitude, lon = point.Longitude, heightAboveGroundFeet = point.HeightAboveGroundFeet,
+                groundElevationFeet = point.GroundElevationFeet, alt = point.TargetAltitudeFeet
+            }), waypointExportOptions);
+            System.IO.File.WriteAllText(result + ".tmp", json);
+            System.IO.File.Move(result + ".tmp", result);
+            flightTestWaypointResult = null;
+        }
+        catch (System.IO.IOException ex) { LogWaypointError(ex); }
+        catch (UnauthorizedAccessException ex) { LogWaypointError(ex); }
     }
 
     private void PushWaypointState(string? requestId = null, bool accepted = true)
@@ -1247,11 +1325,11 @@ public partial class AutoflyMain
         }
     }
 
-    // Unmittelbar vor autopilot.ProcessCurrentValues aufrufen; schaltet keine Regelungsfunktion ein.
+    // Vor der Anzeige der Autopilot-Ziele aufrufen; schaltet keine Regelungsfunktion ein.
     private void ApplyWaypointNavigation()
     {
         if (IsAutostartActive || !_isWayPointFollow || autopilot == null || !_isLocalAutopilotActive ||
-            (!(_isLVLActive && _isHDGActive) && !_isALTActive))
+            (!_isHDGActive && !_isALTActive))
             return;
         if (!TryGetWaypointTelemetry(Flight_Data.PLANE_LATITUDE.Value, out double latitude) ||
             !TryGetWaypointTelemetry(Flight_Data.PLANE_LONGITUDE.Value, out double longitude) ||
@@ -1264,11 +1342,25 @@ public partial class AutoflyMain
             latitude < -90.0 || latitude > 90.0 || longitude < -180.0 || longitude > 180.0)
             return;
         double declination = (((trueHeading % 360.0 - magneticHeading % 360.0) % 360.0 + 540.0) % 360.0) - 180.0;
+        AircraftProfile profile = AircraftProfile.Active;
+        WaypointTurnInput? turnInput = null;
+        if (profile.WaypointTurnBankDegrees is double bank)
+        {
+            if (!TryGetWaypointTelemetry(Flight_Data.AIRSPEED_TRUE.Value, out double tas) || tas <= 0 ||
+                !TryGetWaypointTelemetry(Flight_Data.GROUND_VELOCITY.Value, out double gs) || gs < 0 ||
+                !double.IsFinite(bank) || bank is <= 0 or > WaypointMaximumBankDegrees ||
+                !double.IsFinite(profile.WaypointTurnResponseSeconds) || profile.WaypointTurnResponseSeconds < 0)
+            {
+                Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Waypoint] Kurvenvorhalt: TAS, GS oder Profilwerte ungültig; Sollwerte unverändert.");
+                return;
+            }
+            turnInput = new(tas, gs, bank, profile.WaypointTurnResponseSeconds);
+        }
         WaypointNavigation? navigation = waypointManager.GetNavigation(latitude, longitude, declination,
-            speedKnots, stallSpeedKnots, cruiseSpeedKnots);
+            speedKnots, stallSpeedKnots, cruiseSpeedKnots, turnInput);
         if (navigation == null)
             return;
-        if (_isLVLActive && _isHDGActive)
+        if (_isHDGActive)
         {
             _targetHeading = RoundTargetHeading(navigation.MagneticHeadingDegrees);
             autopilot.LocalTargetHdgDeg = _targetHeading;

@@ -1,0 +1,24 @@
+{
+ "stamp": "2026-12-11_12-02-16",
+ "flugzeug": "C172SP G1000 Passengers",
+ "ab": "Gelaende",
+ "status": "abgebrochen: Bodenkontakt in Phase Auto-Hoehe Bad Grund (420 s ab Versatz) (Absturz?)",
+ "kennzahlen": {
+  "gelaende_hoehe.dauer": 302.05,
+  "gelaende_hoehe.agl_soll": 1000.0,
+  "gelaende_hoehe.agl_err_mean": -495.11,
+  "gelaende_hoehe.agl_err_std": 214.88,
+  "gelaende_hoehe.agl_unterschreitung": 996.37,
+  "gelaende_hoehe.agl_ueberschreitung": 133.83,
+  "gelaende_hoehe.agl_min": 3.63,
+  "gelaende_hoehe.agl_max": 1133.83,
+  "gelaende_hoehe.anteil_200ft": 6.41,
+  "gelaende_hoehe.gelaende_min": 1229.89,
+  "gelaende_hoehe.gelaende_max": 2538.71,
+  "gelaende_hoehe.vs_max": 1183.51,
+  "gelaende_hoehe.ias_min": 18.62,
+  "gelaende_hoehe.ias_max": 128.41,
+  "gelaende_hoehe.bank_max": 33.26,
+  "gelaende_hoehe.kurs_abw_max": 32.27
+ }
+}

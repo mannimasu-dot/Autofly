@@ -1,0 +1,59 @@
+﻿{
+    "stamp":  "2026-12-03_13-07-54",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-01_11-30-12_AbLandung_c172_kurve1",
+    "status":  "ok",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "abdba68",
+    "geaendert":  93,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  500,
+                      "SideMeters":  10000,
+                      "FirstPointMeters":  10000,
+                      "RouteTimeoutSeconds":  900,
+                      "LandingIcao":  "EDDV",
+                      "ClickAutoThrottle":  false,
+                      "TrimDiagnose":  false,
+                      "StartDannLandung":  false,
+                      "VorversatzMitATT":  false,
+                      "StartAltitudeFeet":  1500,
+                      "Grossflugzeug":  false
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  21.54,
+                       "t1":  445.22,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.438725,
+                                    "lon":  9.96465,
+                                    "alt":  2721.545,
+                                    "agl":  2518.995,
+                                    "hdgTrue":  232.5756,
+                                    "hdgMag":  228.5872,
+                                    "ias":  142.5858,
+                                    "thr":  99.9939,
+                                    "trim":  -0.4207498,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "min_bahn_m":  500,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "10,4",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  417.23
+                   }
+               ]
+}

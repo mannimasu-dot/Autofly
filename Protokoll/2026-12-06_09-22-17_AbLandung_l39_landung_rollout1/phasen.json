@@ -1,0 +1,103 @@
+﻿{
+    "stamp":  "2026-12-06_09-22-17",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-06_08-35-35_l39_referenz",
+    "status":  "ok",
+    "flugzeug":  "L-39 Albatros",
+    "commit":  "abdba68",
+    "geaendert":  200,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  true,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  true,
+                      "OhneFuenfeck":  true,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  10000,
+                      "RouteTimeoutSeconds":  1500,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "vorversatz",
+                       "name":  "Landevorbereitung AP/ATT/LVL",
+                       "t0":  16.07,
+                       "t1":  118.54,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.449637,
+                                    "lon":  10.074773,
+                                    "alt":  1368.96,
+                                    "agl":  1111.257,
+                                    "hdgTrue":  284.5593,
+                                    "hdgMag":  280.5384,
+                                    "ias":  197.11,
+                                    "thr":  42.1936,
+                                    "trim":  1.234692,
+                                    "flaps":  0
+                                },
+                       "stabil":  {
+                                      "lat":  52.467499,
+                                      "lon":  9.941325,
+                                      "alt":  1508.283,
+                                      "agl":  1313.514,
+                                      "hdgTrue":  276.3772,
+                                      "hdgMag":  272.3926,
+                                      "ias":  196.0437,
+                                      "thr":  37.69241,
+                                      "trim":  1.715679,
+                                      "flaps":  0
+                                  },
+                       "luftversatz":  {
+                                           "lat":  52.446172,
+                                           "lon":  9.960757,
+                                           "alt":  1500.127,
+                                           "agl":  1308.585,
+                                           "hdgTrue":  277.0015,
+                                           "hdgMag":  273.0191,
+                                           "ias":  194.9581,
+                                           "thr":  37.69241,
+                                           "trim":  1.685132,
+                                           "flaps":  0
+                                       }
+                   },
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  118.54,
+                       "t1":  405.27,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.447273,
+                                    "lon":  9.945399,
+                                    "alt":  1496.928,
+                                    "agl":  1300.243,
+                                    "hdgTrue":  276.3602,
+                                    "hdgMag":  272.3779,
+                                    "ias":  194.2189,
+                                    "thr":  44.06214,
+                                    "trim":  2.043671,
+                                    "flaps":  0
+                                },
+                       "athr":  true,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "9,6",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  382.52
+                   }
+               ]
+}

@@ -1,0 +1,81 @@
+{
+    "stamp":  "2026-12-10_11-53-23",
+    "ab":  "Manoever",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-10_11-11-05_ap_neu1",
+    "status":  "ok",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "abdba68",
+    "geaendert":  509,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  10000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  10000,
+                      "RouteTimeoutSeconds":  1500,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 1",
+                       "t0":  146.16,
+                       "t1":  354.91,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.036217,
+                                    "lon":  8.416826,
+                                    "alt":  2996.267,
+                                    "agl":  2843.566,
+                                    "hdgTrue":  267.6691,
+                                    "hdgMag":  264.1118,
+                                    "ias":  80.77173,
+                                    "thr":  65.97412,
+                                    "trim":  7.22198,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "nr":  1,
+                       "ziel_alt":  1000,
+                       "ziel_hdg":  60,
+                       "hdg_soll":  60,
+                       "t_settled":  334.26,
+                       "halte_s":  20
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 2",
+                       "t0":  354.94,
+                       "t1":  494.17,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.074092,
+                                    "lon":  8.519227,
+                                    "alt":  990.7109,
+                                    "agl":  895.3749,
+                                    "hdgTrue":  63.67543,
+                                    "hdgMag":  60.09578,
+                                    "ias":  75.75061,
+                                    "thr":  60.00086,
+                                    "trim":  7.281006,
+                                    "flaps":  0
+                                },
+                       "nr":  2,
+                       "ziel_alt":  1500,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  60,
+                       "t_settled":  473.5,
+                       "halte_s":  20
+                   }
+               ]
+}

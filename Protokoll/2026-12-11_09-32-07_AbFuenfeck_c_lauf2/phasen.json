@@ -1,0 +1,135 @@
+{
+    "stamp":  "2026-12-11_09-32-07",
+    "ab":  "Fuenfeck",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-11_08-41-22_ac_lauf1",
+    "status":  "ok",
+    "flugzeug":  "C172SP G1000 Passengers",
+    "commit":  "abdba68",
+    "geaendert":  526,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  4000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  2000,
+                      "Grossflugzeug":  false,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2500,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  4000,
+                      "RouteTimeoutSeconds":  600,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "fuenfeck",
+                       "name":  "Wegpunktfolge",
+                       "t0":  333.47,
+                       "t1":  649.56,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.307172,
+                                    "lon":  8.416303,
+                                    "alt":  2000.318,
+                                    "agl":  2000.983,
+                                    "hdgTrue":  327.6849,
+                                    "hdgMag":  324.1246,
+                                    "ias":  110.3392,
+                                    "thr":  82.44927,
+                                    "trim":  1.324474,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "gross":  false,
+                       "zeitlimit_s":  600,
+                       "ias_soll":  110,
+                       "erster_punkt_m":  4000,
+                       "kante_m":  4000,
+                       "kurs_start_true":  327.6849,
+                       "waypoints":  [
+                                         {
+                                             "lat":  53.337539,
+                                             "lon":  8.384156,
+                                             "alt":  2296.7191601049867,
+                                             "turn_deg":  60,
+                                             "kurs_ein":  327.68,
+                                             "heightAboveGroundFeet":  2300,
+                                             "groundElevationFeet":  -3.280839895013123
+                                         },
+                                         {
+                                             "lat":  53.369358,
+                                             "lon":  8.412115,
+                                             "alt":  2000,
+                                             "turn_deg":  -80,
+                                             "kurs_ein":  27.68,
+                                             "heightAboveGroundFeet":  2000,
+                                             "groundElevationFeet":  0
+                                         },
+                                         {
+                                             "lat":  53.391324,
+                                             "lon":  8.364456,
+                                             "alt":  2296.7191601049867,
+                                             "turn_deg":  100,
+                                             "kurs_ein":  307.68,
+                                             "heightAboveGroundFeet":  2300,
+                                             "groundElevationFeet":  -3.280839895013123
+                                         },
+                                         {
+                                             "lat":  53.415514,
+                                             "lon":  8.409011,
+                                             "alt":  2650,
+                                             "turn_deg":  -45,
+                                             "kurs_ein":  47.68,
+                                             "heightAboveGroundFeet":  2650,
+                                             "groundElevationFeet":  0
+                                         },
+                                         {
+                                             "lat":  53.451407,
+                                             "lon":  8.411835,
+                                             "alt":  3003.2808398950133,
+                                             "turn_deg":  null,
+                                             "kurs_ein":  2.68,
+                                             "heightAboveGroundFeet":  3000,
+                                             "groundElevationFeet":  3.280839895013123
+                                         }
+                                     ],
+                       "start_pos":  {
+                                         "lat":  53.307172,
+                                         "lon":  8.416303
+                                     },
+                       "passiert":  [
+                                        {
+                                            "wp":  1,
+                                            "t":  408.29,
+                                            "min_m":  381
+                                        },
+                                        {
+                                            "wp":  2,
+                                            "t":  469.24,
+                                            "min_m":  471
+                                        },
+                                        {
+                                            "wp":  3,
+                                            "t":  527.58,
+                                            "min_m":  566
+                                        },
+                                        {
+                                            "wp":  4,
+                                            "t":  586.48,
+                                            "min_m":  262
+                                        },
+                                        {
+                                            "wp":  5,
+                                            "t":  649.48,
+                                            "min_m":  13
+                                        }
+                                    ],
+                       "route_completed":  true
+                   }
+               ]
+}

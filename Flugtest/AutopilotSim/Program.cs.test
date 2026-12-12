@@ -1,0 +1,544 @@
+using System.Globalization;
+using System.Text;
+using AutoFly;
+
+// Offline-Validierung des Autopilot-Kerns (Testvorschrift B) mit einem vereinfachten C172-Flugmodell.
+// Nutzt nur die öffentliche API von AutopilotCore.cs. Aufruf: dotnet run -- [Segmente|Kurz]
+var runner = new SimRunner();
+return runner.Run(args);
+
+internal sealed class Sample
+{
+	public double T, Alt, Hdg, Ias, Bank, Pitch, Vs, Throttle, G, Elev, Ail, Rpm, Trim;
+}
+
+/// <summary>Vereinfachtes C172-Modell: 4 Längsfreiheitsgrade, Rollrate erster Ordnung, koordinierte Kurve.</summary>
+internal sealed class AircraftSim
+{
+	private const double Gravity = 9.80665;
+	private const double Rho0 = 1.225;
+	public double V, Gamma, Theta, Q, H, Phi, P, Psi, Power;
+	public double ElevActual, AilActual, Trim;
+	public double ElevCmd, AilCmd, ThrottleCmdPercent, TrimCmd, SpeedbrakeCmd;
+	public double Time;
+	public double LoadFactor = 1.0;
+	public double Mass = 1060.0, Area = 16.2, Chord = 1.49, Iy = 1825.0;
+	public double CL0 = 0.3833, CLa = 3.0, CD0 = 0.015, Kind = 0.15;
+	public double Cm0 = -0.0357, Cma = -0.6043, Cmq = -19.32, CmDe = 0.5968, CmP = 0.041;
+	public double ElevatorAuthority = 0.49, TrimAuthority = 1.579;
+	public double ElevDelay = 0.10, AilDelay = 0.05, ThrottleLeverTau = 0.9;
+	public double ThrottleLever;
+	private readonly Queue<(double T, double V)> elevQueue = new(), ailQueue = new();
+	private double elevApplied, ailApplied;
+	public double PowerMaxWatts = 94946, StaticThrust = 2400.0;
+	public double RollRateFullDegPerSec = 38.5, RollTau = 0.33;
+	public double Vs1 = 48.0, WindowRpmIdle = 700.0;
+
+	public double Sigma => Math.Pow(1.0 - 6.8756e-6 * H / 0.3048, 4.2559);
+	public double IasKnots => V * Math.Sqrt(Sigma) / 0.514444;
+	public double TasKnots => V / 0.514444;
+	public double Rpm => WindowRpmIdle + 1950.0 * Math.Pow(Math.Clamp(Power, 0, 1), 0.85) + 3.0 * (IasKnots - 90.0);
+
+	public static AircraftSim Trimmed(double altitudeFeet, double iasKnots, double headingDeg, IReadOnlyDictionary<string, double>? overrides = null)
+	{
+		var s = new AircraftSim { H = altitudeFeet * 0.3048, Psi = headingDeg * Math.PI / 180.0 };
+		if (overrides is not null)
+			foreach (var pair in overrides)
+				typeof(AircraftSim).GetField(pair.Key)?.SetValue(s, pair.Value);
+		s.V = iasKnots * 0.514444 / Math.Sqrt(s.Sigma);
+		double qbar = 0.5 * Rho0 * s.Sigma * s.V * s.V;
+		double cl = s.Mass * Gravity / (qbar * s.Area);
+		double alpha = (cl - s.CL0) / s.CLa;
+		s.Theta = alpha;
+		double cd = s.CD0 + s.Kind * cl * cl + 0.012;
+		double drag = qbar * s.Area * cd;
+		s.Power = Math.Clamp(drag * s.V / (s.PowerMaxWatts * Math.Pow(s.Sigma, 0.9)), 0.02, 1.0);
+		s.ThrottleCmdPercent = s.Power * 100.0;
+		s.ThrottleLever = s.Power * 100.0;
+		double deUp = -(s.Cm0 + s.Cma * alpha + s.CmP * s.Power) / s.CmDe;
+		s.ElevActual = s.ElevCmd = Math.Clamp(deUp / s.ElevatorAuthority, -1, 1);
+		s.elevApplied = s.ElevActual;
+		return s;
+	}
+
+	public void Step(double dt)
+	{
+		elevQueue.Enqueue((Time + ElevDelay, ElevCmd));
+		while (elevQueue.Count > 0 && elevQueue.Peek().T <= Time) elevApplied = elevQueue.Dequeue().V;
+		ailQueue.Enqueue((Time + AilDelay, AilCmd));
+		while (ailQueue.Count > 0 && ailQueue.Peek().T <= Time) ailApplied = ailQueue.Dequeue().V;
+		double sigma = Sigma;
+		double qbar = 0.5 * Rho0 * sigma * V * V;
+		double alpha = Theta - Gamma;
+		double cl = CL0 + CLa * Math.Clamp(alpha, -0.3, 0.27);
+		double lift = qbar * Area * cl;
+		double idleDrag = 0.012 * (1.0 - Math.Clamp(Power, 0, 1)) + 0.03 * SpeedbrakeCmd;
+		double drag = qbar * Area * (CD0 + Kind * cl * cl + idleDrag);
+		double thrust = Math.Min(StaticThrust * Math.Pow(sigma, 0.9) * Math.Clamp(Power, 0, 1) * 1.0,
+			PowerMaxWatts * Math.Pow(sigma, 0.9) * Math.Clamp(Power, 0, 1) / Math.Max(V, 20.0));
+		double cosPhi = Math.Cos(Phi);
+		double vDot = (thrust * Math.Cos(alpha) - drag) / Mass - Gravity * Math.Sin(Gamma);
+		double gammaDot = (lift * cosPhi + thrust * Math.Sin(alpha) - Mass * Gravity * Math.Cos(Gamma)) / (Mass * V);
+		double deUp = (ElevActual + Trim * TrimAuthority) * ElevatorAuthority;
+		double cm = Cm0 + Cma * alpha + Cmq * Q * Chord / (2.0 * V) + CmDe * deUp + CmP * Math.Clamp(Power, 0, 1);
+		double qDot = qbar * Area * Chord * cm / Iy;
+		double psiDot = Gravity * Math.Tan(Phi) / V;
+		double pSteady = RollRateFullDegPerSec * Math.PI / 180.0 * AilActual * (V / 46.0);
+		double pDot = (pSteady - P) / RollTau;
+		LoadFactor = lift * cosPhi / (Mass * Gravity) / Math.Max(Math.Cos(Gamma), 0.5) * 1.0;
+		LoadFactor = lift / (Mass * Gravity);
+		V += vDot * dt;
+		Gamma += gammaDot * dt;
+		Q += qDot * dt;
+		Theta += Q * dt;
+		H += V * Math.Sin(Gamma) * dt;
+		P += pDot * dt;
+		Phi += P * dt;
+		Psi += psiDot * dt;
+		ThrottleLever += (Math.Clamp(ThrottleCmdPercent, 0, 100) - ThrottleLever) * dt / ThrottleLeverTau;
+		double throttle = Math.Clamp(ThrottleLever / 100.0, 0.0, 1.0);
+		Power += (throttle - Power) * dt / 0.8;
+		ElevActual += (elevApplied - ElevActual) * dt / 0.15;
+		AilActual += (ailApplied - AilActual) * dt / 0.15;
+		double trimRate = Math.Clamp(TrimCmd - Trim, -0.05 * dt, 0.05 * dt);
+		Trim += trimRate;
+		Time += dt;
+	}
+}
+
+internal sealed class SimRunner
+{
+	private const double SimStep = 0.005;
+	private const double FrameStep = 1.0 / 30.0;
+	private const double Vs1Knots = 48.0;
+	private readonly List<Sample> samples = new();
+	private Dictionary<string, double> modelOverrides = new();
+	private readonly StringBuilder report = new();
+	private int failures;
+	private AircraftSim sim = AircraftSim.Trimmed(2000, 90, 0);
+	private AutopilotController controller = new();
+	private AutopilotSettings settings = Settings();
+	private DateTime baseUtc = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+	private double nextFrame;
+	private double aloftTargetAlt = 2000, aloftTargetHdg, aloftTargetIas = 90;
+	private bool autothrottle = true;
+	private double unwrappedHeading;
+	private double lastHeadingRaw;
+	private double firstReactionTime = double.NaN;
+	private double reactionBaselineElev, reactionBaselineAil, reactionBaselineThr;
+	private double reactionStart;
+
+	private static AutopilotSettings Settings(string[]? overrides = null)
+	{
+		var model = new AutopilotModel(Vs1Knots, 124, 79, 800, 129, 163, 2650);
+		var typed = new AutopilotTypeValues { Large = false, ClimbVerticalSpeedFpm = 700, MaxClimbVerticalSpeedFpm = 1500 };
+		foreach (string argument in overrides ?? [])
+		{
+			int eq = argument.IndexOf('=');
+			if (eq <= 0) continue;
+			var property = typeof(AutopilotTypeValues).GetProperty(argument[..eq]);
+			if (property is null) continue;
+			property.SetValue(typed, double.Parse(argument[(eq + 1)..], CultureInfo.InvariantCulture));
+		}
+		return AutopilotSettings.Resolve(typed, model);
+	}
+
+	public int Run(string[] args)
+	{
+		settings = Settings(args);
+		foreach (string argument in args.Where(a => a.StartsWith("M:", StringComparison.Ordinal)))
+		{
+			int eq = argument.IndexOf('=');
+			if (eq > 2)
+				modelOverrides[argument[2..eq]] = double.Parse(argument[(eq + 1)..], CultureInfo.InvariantCulture);
+		}
+		bool quick = args.Contains("Kurz");
+		if (args.Contains("Stoerung"))
+		{
+			Start(3000, 90, 0);
+			sim.V -= 5.0;
+			Advance(150);
+			var tail = samples.Where(s => s.T >= sim.Time - 40).ToList();
+			var all = samples.ToList();
+			Console.WriteLine(FormattableString.Invariant($"Stoerung: max Höhen-Abw {all.Max(s => Math.Abs(s.Alt - 3000)):F0} ft, Rest(letzte 40 s) {tail.Max(s => Math.Abs(s.Alt - 3000)):F1} ft, IAS-Abw Rest {tail.Max(s => Math.Abs(s.Ias - 90)):F1} kt, Schub Spanne Rest {tail.Max(s => s.Throttle) - tail.Min(s => s.Throttle):F1}"));
+			if (args.Contains("Csv")) WriteCsv();
+			return 0;
+		}
+		Start(2000, 90, 0);
+		Hold(20);
+		var segments = new (double Alt, double Dhdg)[] { (1000, 60), (3000, 120), (2000, 90) };
+		for (int i = 0; i < segments.Length; i++)
+		{
+			Segment($"Segment {i + 1}", segments[i].Alt, segments[i].Dhdg);
+			if (quick && i == 0) break;
+		}
+		if (!quick)
+		{
+			Circle();
+			IasStep();
+			TargetChange();
+		}
+		Console.Write(report.ToString());
+		Console.WriteLine(failures == 0 ? "ERGEBNIS: alle Kriterien erfüllt" : $"ERGEBNIS: {failures} Kriterien nicht erfüllt");
+		if (args.Contains("Csv"))
+			WriteCsv();
+		return failures == 0 ? 0 : 1;
+	}
+
+	private void Start(double altitude, double ias, double heading)
+	{
+		sim = AircraftSim.Trimmed(altitude, ias, heading, modelOverrides);
+		controller = new AutopilotController();
+		samples.Clear();
+		nextFrame = 0;
+		aloftTargetAlt = altitude;
+		aloftTargetHdg = heading;
+		aloftTargetIas = ias;
+		unwrappedHeading = heading;
+		lastHeadingRaw = heading;
+		baseUtc = baseUtc.AddMinutes(10);
+	}
+
+	private void Hold(double seconds) => Advance(seconds);
+
+	private void Advance(double seconds)
+	{
+		double end = sim.Time + seconds;
+		double lastSample = sim.Time - 1;
+		while (sim.Time < end)
+		{
+			if (sim.Time >= nextFrame)
+			{
+				Frame();
+				nextFrame += FrameStep;
+			}
+			sim.Step(SimStep);
+			if (sim.Time - lastSample >= 0.1)
+			{
+				lastSample = sim.Time;
+				Record();
+			}
+		}
+	}
+
+	private AutopilotInput BuildInput()
+	{
+		double hdg = (sim.Psi * 180 / Math.PI % 360 + 360) % 360;
+		return new AutopilotInput(baseUtc.AddSeconds(sim.Time), sim.IasKnots, sim.TasKnots, sim.H / 0.3048,
+			sim.V * Math.Sin(sim.Gamma) / 0.00508, sim.Theta * 180 / Math.PI, sim.Phi * 180 / Math.PI, hdg,
+			sim.ElevActual, sim.AilActual, sim.Trim, 0.3, sim.ThrottleLever, sim.Rpm, 0, 0, false,
+			double.NaN, sim.P * 180 / Math.PI);
+	}
+
+	private void Frame()
+	{
+		var input = BuildInput();
+		var output = controller.Update(input, new AutopilotTargets(aloftTargetAlt, aloftTargetHdg, aloftTargetIas),
+			new AutopilotModes(true, true, true, autothrottle), settings);
+		if (!output.IsNewSample)
+			return;
+		if (output.ElevatorPosition is double e) sim.ElevCmd = e;
+		if (output.AileronPosition is double a) sim.AilCmd = a;
+		if (output.ThrottlePercent is double t) sim.ThrottleCmdPercent = t;
+		if (output.ElevatorTrimRadians is double tr) sim.TrimCmd = tr;
+		sim.SpeedbrakeCmd = output.SpeedbrakePosition;
+		if (double.IsNaN(firstReactionTime) && sim.Time >= reactionStart &&
+			(Math.Abs(sim.ElevCmd - reactionBaselineElev) > 0.01 || Math.Abs(sim.AilCmd - reactionBaselineAil) > 0.01 ||
+			 Math.Abs(sim.ThrottleCmdPercent - reactionBaselineThr) > 0.5))
+			firstReactionTime = sim.Time - reactionStart;
+	}
+
+	private void Record()
+	{
+		double raw = (sim.Psi * 180 / Math.PI % 360 + 360) % 360;
+		double delta = SimDelta(raw - lastHeadingRaw);
+		unwrappedHeading += delta;
+		lastHeadingRaw = raw;
+		samples.Add(new Sample
+		{
+			T = sim.Time, Alt = sim.H / 0.3048, Hdg = unwrappedHeading, Ias = sim.IasKnots, Bank = sim.Phi * 180 / Math.PI,
+			Pitch = sim.Theta * 180 / Math.PI, Vs = sim.V * Math.Sin(sim.Gamma) / 0.00508, Throttle = sim.ThrottleCmdPercent,
+			G = sim.LoadFactor, Elev = sim.ElevCmd, Ail = sim.AilCmd, Rpm = sim.Rpm, Trim = sim.Trim
+		});
+	}
+
+	private static double SimDelta(double d)
+	{
+		while (d > 180) d -= 360;
+		while (d <= -180) d += 360;
+		return d;
+	}
+
+	private void SetTargets(double alt, double hdgRelative)
+	{
+		double startHdg = unwrappedHeading;
+		aloftTargetAlt = alt;
+		aloftTargetHdg = ((startHdg + hdgRelative) % 360 + 360) % 360;
+		reactionBaselineElev = sim.ElevCmd;
+		reactionBaselineAil = sim.AilCmd;
+		reactionBaselineThr = sim.ThrottleCmdPercent;
+		reactionStart = sim.Time;
+		firstReactionTime = double.NaN;
+	}
+
+	private void Check(string name, string value, string limit, bool ok)
+	{
+		if (!ok) failures++;
+		report.AppendLine(FormattableString.Invariant($"  {(ok ? "ok  " : "FAIL")} {name,-46} {value,-16} {limit}"));
+	}
+
+	private static string F(double v, string unit = "") => v.ToString("0.##", CultureInfo.InvariantCulture) + unit;
+
+	private void Segment(string name, double targetAlt, double dHdg)
+	{
+		int first = samples.Count;
+		double startAlt = sim.H / 0.3048;
+		double startHdg = unwrappedHeading;
+		double dAlt = targetAlt - startAlt;
+		SetTargets(targetAlt, dHdg);
+		double vsSoll = dAlt >= 0 ? settings.ClimbVerticalSpeedFpm : settings.DescentVerticalSpeedFpm;
+		double omegaMax = 9.80665 * Math.Tan(settings.MaxBankDegrees * Math.PI / 180) / (sim.V) * 180 / Math.PI;
+		double limitAlt = Math.Abs(dAlt) / vsSoll * 60.0 + 60.0;
+		double limitHdg = Math.Abs(dHdg) / omegaMax + 20.0;
+		double duration = Math.Max(limitAlt, limitHdg) + 50.0;
+		double tStart = sim.Time;
+		Advance(duration);
+		var seg = samples.Skip(first).ToList();
+		report.AppendLine($"{name}: {F(startAlt)} -> {F(targetAlt)} ft, Kurs {(dHdg >= 0 ? "+" : "")}{F(dHdg)}°");
+		Evaluate(seg, tStart, startAlt, startHdg, targetAlt, dHdg, vsSoll, limitAlt, limitHdg, omegaMax, dAlt);
+	}
+
+	private void Evaluate(List<Sample> seg, double tStart, double startAlt, double startHdg, double targetAlt, double dHdg,
+		double vsSoll, double limitAlt, double limitHdg, double omegaMax, double dAlt)
+	{
+		double tol = settings.Large ? 50 : 20;
+		double targetHdg = startHdg + dHdg;
+		double lastBadAlt = tStart, lastBadHdg = tStart, lastBadIas = tStart;
+		double ovAlt = 0, ovHdg = 0;
+		double minBank = 0, maxBank = 0, minPitch = 99, maxPitch = -99, minG = 9, maxG = 0, minIas = 999, maxIas = 0;
+		int zeroCross = 0;
+		int lastSign = 0;
+		bool reachedHdg = false;
+		foreach (var s in seg)
+		{
+			if (Math.Abs(s.Alt - targetAlt) > tol) lastBadAlt = s.T;
+			double he = s.Hdg - targetHdg;
+			if (Math.Abs(he) > 1.5) lastBadHdg = s.T;
+			if (Math.Abs(s.Ias - aloftTargetIas) > 3) lastBadIas = s.T;
+			if (dAlt != 0)
+				ovAlt = Math.Max(ovAlt, Math.Sign(dAlt) * (s.Alt - targetAlt));
+			else
+				ovAlt = Math.Max(ovAlt, Math.Abs(s.Alt - targetAlt));
+			ovHdg = Math.Max(ovHdg, Math.Sign(dHdg == 0 ? 1 : dHdg) * he);
+			int sign = Math.Abs(he) < 0.3 ? 0 : Math.Sign(he);
+			if (sign != 0)
+			{
+				if (lastSign != 0 && sign != lastSign) zeroCross++;
+				lastSign = sign;
+			}
+			if (Math.Abs(he) < 1.5) reachedHdg = true;
+			minBank = Math.Min(minBank, s.Bank); maxBank = Math.Max(maxBank, s.Bank);
+			minPitch = Math.Min(minPitch, s.Pitch); maxPitch = Math.Max(maxPitch, s.Pitch);
+			minG = Math.Min(minG, s.G); maxG = Math.Max(maxG, s.G);
+			minIas = Math.Min(minIas, s.Ias); maxIas = Math.Max(maxIas, s.Ias);
+		}
+		double stableAlt = lastBadAlt - tStart, stableHdg = lastBadHdg - tStart;
+		Check("Reaktion auf Zielwechsel (erste Stellbewegung)", F(firstReactionTime, " s"), "≤ 2 s", firstReactionTime <= 2.0);
+		Check("Höhenänderung bis stabil", F(stableAlt, " s"), $"≤ {F(limitAlt)} s", stableAlt <= limitAlt);
+		double ovAltLimit = Math.Clamp(0.01 * Math.Abs(dAlt), settings.Large ? 25 : 10, settings.Large ? 50 : 20);
+		Check("Höhen-Überschwingen", F(ovAlt, " ft"), $"≤ {F(ovAltLimit)} ft", ovAlt <= ovAltLimit);
+		Check("Kursänderung bis stabil", F(stableHdg, " s"), $"≤ {F(limitHdg)} s", stableHdg <= limitHdg);
+		double ovHdgLimit = Math.Clamp(0.01 * Math.Abs(dHdg), 1.0, 1.5);
+		Check("Kurs-Überschwingen", F(ovHdg, "°"), $"≤ {F(ovHdgLimit)}°", ovHdg <= ovHdgLimit);
+		Check("Kurs-Nulldurchgänge", zeroCross.ToString(), "≤ 1", zeroCross <= 1 || !reachedHdg);
+		// Steigrate im mittleren Teil der Änderung
+		if (Math.Abs(dAlt) >= 400)
+		{
+			var mid = seg.Where(s => Math.Sign(dAlt) * (s.Alt - startAlt) >= 0.25 * Math.Abs(dAlt) &&
+				Math.Sign(dAlt) * (s.Alt - startAlt) <= 0.75 * Math.Abs(dAlt)).Select(s => s.Vs).ToList();
+			if (mid.Count > 10)
+			{
+				var smooth = SmoothSeconds(mid, 10);
+				double mean = smooth.Average();
+				double std = Math.Sqrt(smooth.Select(v => (v - mean) * (v - mean)).Average());
+				double rel = Math.Abs(mean) > 1 ? std / Math.Abs(mean) * 100 : 999;
+				Check("Steigrate-Streuung (mittlere 50 %)", F(rel, " %") + $" (Vz {F(mean)})", "≤ 5 %", rel <= 5);
+			}
+		}
+		var tail = seg.Where(s => s.T >= seg[^1].T - 20).ToList();
+		double tailAlt = tail.Max(s => Math.Abs(s.Alt - targetAlt));
+		double tailHdg = tail.Max(s => Math.Abs(s.Hdg - targetHdg));
+		double tailIas = tail.Max(s => Math.Abs(s.Ias - aloftTargetIas));
+		double tailBank = tail.Max(s => Math.Abs(s.Bank));
+		Check("Stationär Höhe", F(tailAlt, " ft"), $"≤ {F(tol)} ft", tailAlt <= tol);
+		Check("Stationär Kurs", F(tailHdg, "°"), "≤ 1,5°", tailHdg <= 1.5);
+		Check("Stationär IAS", F(tailIas, " kt"), "≤ 3 kt", tailIas <= 3);
+		Check("Stationär Querneigung Geradeausflug", F(tailBank, "°"), "≤ 2°", tailBank <= 2);
+		Check("Querneigung absolut", F(Math.Max(maxBank, -minBank), "°"), "≤ 30°", Math.Max(maxBank, -minBank) <= 30);
+		Check("IAS im Segment (min/max)", $"{F(minIas)}/{F(maxIas)} kt", $"≥ {F(1.3 * Vs1Knots)} kt, ≤ 124 kt", minIas >= 1.3 * Vs1Knots && maxIas <= 124);
+		Check("Nicklage (min/max)", $"{F(minPitch)}/{F(maxPitch)}°", $"{F(settings.PitchMinDegrees)}…{F(settings.PitchMaxDegrees)}°",
+			minPitch >= settings.PitchMinDegrees - 0.5 && maxPitch <= settings.PitchMaxDegrees + 0.5);
+		Check("Lastvielfaches (min/max)", $"{F(minG)}/{F(maxG)} g", $"{F(settings.LoadFactorMinimum)}…{F(settings.LoadFactorMaximum)} g",
+			minG >= settings.LoadFactorMinimum && maxG <= settings.LoadFactorMaximum);
+		// Kopplung: Höhe und IAS in der Kurve (Bank > 5°) im Horizontalflug nach der Höhenänderung
+		var turn = seg.Where(s => Math.Abs(s.Bank) > 5 && Math.Abs(s.Alt - targetAlt) < 150).ToList();
+		if (turn.Count > 20)
+		{
+			double turnAlt = turn.Max(s => Math.Abs(s.Alt - targetAlt));
+			double turnIas = turn.Max(s => Math.Abs(s.Ias - aloftTargetIas));
+			Check("Kopplung Höhe in der Kurve (nach Fangen)", F(turnAlt, " ft"), $"≤ {F(tol)} ft", turnAlt <= tol);
+			Check("Kopplung IAS in der Kurve", F(turnIas, " kt"), "≤ 5 kt", turnIas <= 5);
+		}
+		ThrottleCheck(seg, FindSettle(seg, s => Math.Abs(s.Alt - targetAlt) <= tol && Math.Abs(s.Hdg - targetHdg) <= 1.5 &&
+			Math.Abs(s.Vs) <= 100 && Math.Abs(s.Ias - aloftTargetIas) <= 3));
+		report.AppendLine();
+	}
+
+	// Einschwingen: Bedingung für 8 s ununterbrochen erfüllt; liefert den Beginn dieser Zeitspanne.
+	private static double? FindSettle(List<Sample> seg, Func<Sample, bool> ok)
+	{
+		double? start = null;
+		foreach (var s in seg)
+		{
+			if (!ok(s)) { start = null; continue; }
+			start ??= s.T;
+			if (s.T - start.Value >= 8.0) return start;
+		}
+		return null;
+	}
+
+	// Haltephase: 20 s nach dem Einschwingen; Richtungswechsel zählen vom Einschwingen bis zum Ende.
+	private void ThrottleCheck(List<Sample> seg, double? settle)
+	{
+		if (settle is null)
+		{
+			Check("Schub: Einschwingen erreicht", "nein", "ja", false);
+			return;
+		}
+		var hold = seg.Where(s => s.T >= settle.Value + 8.0 && s.T <= settle.Value + 28.0).ToList();
+		var after = seg.Where(s => s.T >= settle.Value).ToList();
+		if (hold.Count < 20 || after.Count < 20) return;
+		double span = hold.Max(s => s.Throttle) - hold.Min(s => s.Throttle);
+		int reversals = 0;
+		double ext = after[0].Throttle;
+		int dir = 0;
+		foreach (var s in after)
+		{
+			if (dir >= 0 && s.Throttle < ext - 5) { if (dir == 1) reversals++; dir = -1; ext = s.Throttle; }
+			else if (dir <= 0 && s.Throttle > ext + 5) { if (dir == -1) reversals++; dir = 1; ext = s.Throttle; }
+			else if ((dir >= 0 && s.Throttle > ext) || (dir <= 0 && s.Throttle < ext)) ext = s.Throttle;
+		}
+		Check("Schub: Spanne in der Haltephase", F(span, " Pkt"), "≤ 5 Pkt", span <= 5);
+		Check("Schub: Richtungswechsel > 5 Punkte", reversals.ToString(), "≤ 2", reversals <= 2);
+	}
+
+	private void Circle()
+	{
+		report.AppendLine("Engkurve: Vollkreis 360° rechts, konstante Höhe");
+		int first = samples.Count;
+		double startAlt = sim.H / 0.3048;
+		double startHdg = unwrappedHeading;
+		reactionStart = sim.Time;
+		double endHdg = startHdg + 360.0;
+		double circleStart = sim.Time;
+		while (unwrappedHeading < endHdg - 2 && sim.Time < circleStart + 400)
+		{
+			// Zielkurs laufend 90° voraus: Drehrate ist durch die Querneigungsgrenze bestimmt.
+			aloftTargetHdg = ((unwrappedHeading + 90) % 360 + 360) % 360;
+			Advance(0.5);
+		}
+		aloftTargetHdg = ((endHdg) % 360 + 360) % 360;
+		var seg = samples.Skip(first).ToList();
+		var steady = seg.Where(s => s.Hdg > startHdg + 90 && s.Hdg < startHdg + 330).ToList();
+		if (steady.Count > 10)
+		{
+			double rate = (steady[^1].Hdg - steady[0].Hdg) / (steady[^1].T - steady[0].T);
+			double tas = sim.V;
+			double bankMax = settings.MaxBankDegrees * Math.PI / 180.0;
+			double expected = 9.80665 * Math.Tan(bankMax) / tas * 180 / Math.PI;
+			Check("Engkurve: Drehrate", F(rate, " °/s"), $"≥ {F(0.9 * expected)} °/s (Soll {F(expected)})", rate >= 0.9 * expected);
+			double alt = steady.Max(s => Math.Abs(s.Alt - startAlt));
+			double ias = steady.Max(s => Math.Abs(s.Ias - aloftTargetIas));
+			double bank = seg.Max(s => Math.Abs(s.Bank));
+			Check("Engkurve: Höhe", F(alt, " ft"), "≤ 20 ft", alt <= 20);
+			Check("Engkurve: IAS", F(ias, " kt"), "≤ 5 kt", ias <= 5);
+			Check("Engkurve: Querneigung max", F(bank, "°"), "≤ 30°", bank <= 30);
+			ThrottleCheck(steady, steady[0].T);
+		}
+		Advance(40);
+		report.AppendLine();
+	}
+
+	private void IasStep()
+	{
+		report.AppendLine("IAS-Sprung im Horizontalflug: -10 kt, dann +10 kt");
+		foreach (double delta in new[] { -10.0, 10.0 })
+		{
+			int first = samples.Count;
+			double startAlt = sim.H / 0.3048;
+			double oldIas = aloftTargetIas;
+			aloftTargetIas = oldIas + delta;
+			double t0 = sim.Time;
+			Advance(75);
+			var seg = samples.Skip(first).ToList();
+			double alt = seg.Max(s => Math.Abs(s.Alt - startAlt));
+			double settle = 0;
+			foreach (var s in seg) if (Math.Abs(s.Ias - aloftTargetIas) > 3) settle = s.T - t0;
+			Check($"IAS {F(delta)} kt: Zeit bis ±3 kt", F(settle, " s"), "≤ 30 s", settle <= 30);
+			Check($"IAS {F(delta)} kt: Höhe", F(alt, " ft"), "≤ 30 ft", alt <= 30);
+			ThrottleCheck(seg, FindSettle(seg, s => Math.Abs(s.Ias - aloftTargetIas) <= 1 && Math.Abs(s.Alt - startAlt) <= 20));
+		}
+		report.AppendLine();
+	}
+
+	private void TargetChange()
+	{
+		report.AppendLine("Zielwechsel mitten im Manöver: +1000 ft/+90°, nach 10 s +2000 ft/+150°");
+		int first = samples.Count;
+		double startAlt = sim.H / 0.3048;
+		double startHdg = unwrappedHeading;
+		SetTargets(startAlt + 1000, 90);
+		Advance(10);
+		aloftTargetAlt = startAlt + 2000;
+		aloftTargetHdg = ((startHdg + 150) % 360 + 360) % 360;
+		Advance(300);
+		var seg = samples.Skip(first).ToList();
+		double targetAlt = startAlt + 2000, targetHdg = startHdg + 150;
+		double tailAlt = seg.Where(s => s.T >= seg[^1].T - 20).Max(s => Math.Abs(s.Alt - targetAlt));
+		double tailHdg = seg.Where(s => s.T >= seg[^1].T - 20).Max(s => Math.Abs(s.Hdg - targetHdg));
+		int signChanges = 0;
+		int last = 0;
+		foreach (var s in seg.Where(s => s.T >= seg[0].T + 15 && Math.Abs(s.Alt - targetAlt) > 80))
+		{
+			int sign = s.Vs > 100 ? 1 : s.Vs < -100 ? -1 : 0;
+			if (sign != 0) { if (last != 0 && sign != last) signChanges++; last = sign; }
+		}
+		double ov = seg.Max(s => s.Alt - targetAlt);
+		Check("Zielwechsel: Höhe erreicht", F(tailAlt, " ft"), "≤ 20 ft", tailAlt <= 20);
+		Check("Zielwechsel: Kurs erreicht", F(tailHdg, "°"), "≤ 1,5°", tailHdg <= 1.5);
+		Check("Zielwechsel: Vz ohne Vorzeichenwechsel", signChanges.ToString(), "0", signChanges == 0);
+		Check("Zielwechsel: Höhen-Überschwingen", F(ov, " ft"), "≤ 20 ft", ov <= 20);
+		report.AppendLine();
+	}
+
+	private static List<double> SmoothSeconds(List<double> values, int window)
+	{
+		var result = new List<double>(values.Count);
+		for (int i = 0; i < values.Count; i++)
+		{
+			int a = Math.Max(0, i - window / 2), b = Math.Min(values.Count - 1, i + window / 2);
+			double sum = 0;
+			for (int j = a; j <= b; j++) sum += values[j];
+			result.Add(sum / (b - a + 1));
+		}
+		return result;
+	}
+
+	private void WriteCsv()
+	{
+		var sb = new StringBuilder("t;alt;hdg;ias;bank;pitch;vs;thr;g;elev;ail;rpm;trim\n");
+		foreach (var s in samples)
+			sb.AppendLine(FormattableString.Invariant($"{s.T:F1};{s.Alt:F1};{s.Hdg:F2};{s.Ias:F1};{s.Bank:F2};{s.Pitch:F2};{s.Vs:F0};{s.Throttle:F1};{s.G:F3};{s.Elev:F3};{s.Ail:F3};{s.Rpm:F0};{s.Trim:F4}"));
+		File.WriteAllText(Path.Combine(Path.GetTempPath(), "apsim.csv"), sb.ToString());
+	}
+}

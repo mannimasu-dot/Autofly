@@ -1,0 +1,20 @@
+{
+ "stamp": "2026-12-11_09-32-07",
+ "flugzeug": "C172SP G1000 Passengers",
+ "ab": "Fuenfeck",
+ "status": "ok",
+ "kennzahlen": {
+  "wegpunktfolge.dauer": 316.09,
+  "wegpunktfolge.passiert": 5,
+  "wegpunktfolge.wp1_abstand": 380.57,
+  "wegpunktfolge.wp1_hoehe": -16.1,
+  "wegpunktfolge.wp2_abstand": 470.4,
+  "wegpunktfolge.wp2_hoehe": 10.53,
+  "wegpunktfolge.wp3_abstand": 566.09,
+  "wegpunktfolge.wp3_hoehe": -12.59,
+  "wegpunktfolge.wp4_abstand": 261.77,
+  "wegpunktfolge.wp4_hoehe": -111.44,
+  "wegpunktfolge.wp5_abstand": 3.26,
+  "wegpunktfolge.wp5_hoehe": -127.84
+ }
+}

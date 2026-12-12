@@ -1,0 +1,9 @@
+{
+ "stamp": "2026-12-07_10-43-11",
+ "flugzeug": "AT802 Aerial Application Sprayer",
+ "ab": "Landung",
+ "status": "abgebrochen: Landevorbereitung: Sollwerte nicht gesetzt",
+ "kennzahlen": {
+  "landevorbereitungap/att/lvl.beobachtung_s": 48.24
+ }
+}

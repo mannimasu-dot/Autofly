@@ -36,12 +36,11 @@ namespace AutoFly
         private bool _isLocalAutopilotActive = false;
         private bool _isHDGActive = false;
         private bool _isALTActive = false;
-        private bool _isATTActive = false;
-        private bool _isLVLActive = false;
         private bool _isAutoThrottleActive = false;
         private bool _isWayPointFollow = false;
         private int _targetAltitude = 0;
         private int _targetHeading = 0;
+        private int _targetSpeed = 0;
         private double? _lastSentLat = null;
         private double? _lastSentLon = null;
 
@@ -160,6 +159,8 @@ namespace AutoFly
             public static readonly DataItem GENERAL_ENG_THROTTLE_LEVER_POSITION_4 = new(2042, 242, "percent", SIMCONNECT_DATATYPE.FLOAT64, "GENERAL ENG THROTTLE LEVER POSITION:4", null);
             public static readonly DataItem GPS_GROUND_TRUE_TRACK = new(2043, 243, "degrees", SIMCONNECT_DATATYPE.FLOAT64, "GPS GROUND TRUE TRACK", null);
             public static readonly DataItem GENERAL_ENG_RPM_1 = new(2044, 244, "rpm", SIMCONNECT_DATATYPE.FLOAT64, "GENERAL ENG RPM:1", null);
+            public static readonly DataItem GROUND_VELOCITY = new(2045, 245, "knots", SIMCONNECT_DATATYPE.FLOAT64, "GROUND VELOCITY", null);
+            public static readonly DataItem GENERAL_ENG_RPM_2 = new(2046, 246, "rpm", SIMCONNECT_DATATYPE.FLOAT64, "GENERAL ENG RPM:2", null);
 
         }
 
@@ -167,6 +168,8 @@ namespace AutoFly
         {
             LoadLanguagePreference();
             InitializeComponent();
+            InitializeTransparencySlider();
+            InitializeTopMostButton();
             LoadWindowPlacement();
             tsbGerman.Click += TsbGerman_Click;
             tsbEnglish.Click += TsbEnglish_Click;
@@ -190,6 +193,7 @@ namespace AutoFly
                 Interval = 100
             };
             autostartTimer.Tick += AutostartTimer_Tick;
+            InitializeOperationLock();
             ShowStatus(Resources_DE.GetString("MainForm_Starting"));
             InitializeAutopilotTargets();
             TryConnect();
@@ -206,7 +210,11 @@ namespace AutoFly
                 _targetAltitude = RoundTargetAltitude(altitude);
             tstbHeading.Text = _targetHeading.ToString(CultureInfo.InvariantCulture);
             tstbAltitude.Text = _targetAltitude.ToString(CultureInfo.InvariantCulture);
+            tstbSpeed.Text = _targetSpeed.ToString(CultureInfo.InvariantCulture);
         }
+
+        private static int RoundTargetSpeed(double speedKnots) =>
+            checked((int)Math.Round(speedKnots, MidpointRounding.AwayFromZero));
 
         private static int RoundTargetAltitude(double altitudeFeet) =>
             checked((int)Math.Round(altitudeFeet, MidpointRounding.AwayFromZero));
@@ -453,7 +461,8 @@ namespace AutoFly
                 autopilot = new AutoPilot(simconnect)
                 {
                     localTargetAltDeg = _targetAltitude,
-                    LocalTargetHdgDeg = _targetHeading
+                    LocalTargetHdgDeg = _targetHeading,
+                    LocalTargetSpeedKnots = _targetSpeed
                 };
                 if (_isAutoThrottleActive)
                     autopilot.AutoThrottleOnOff(true);
@@ -466,18 +475,29 @@ namespace AutoFly
             }
         }
 
+        // Reflection nur einmal: pro SimVar-Meldung (tausende pro Sekunde) blockierte der Feldscan den UI-Thread.
+        private static readonly Dictionary<Type, Dictionary<uint, DataItem>> dataItemLookup = [];
+
         private static DataItem? FindDataItemByRequestId(uint requestId, Type flightModelType)
         {
-            var fields = flightModelType.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            foreach (var fi in fields)
+            Dictionary<uint, DataItem>? lookup;
+            lock (dataItemLookup)
             {
-                if (fi.GetValue(null) is DataItem item)
+                if (!dataItemLookup.TryGetValue(flightModelType, out lookup))
                 {
-                    if (item.RequestId == requestId || item.DefinitionId == requestId)
-                        return item;
+                    lookup = [];
+                    foreach (var fi in flightModelType.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+                    {
+                        if (fi.GetValue(null) is DataItem item)
+                        {
+                            lookup.TryAdd(item.RequestId, item);
+                            lookup.TryAdd(item.DefinitionId, item);
+                        }
+                    }
+                    dataItemLookup[flightModelType] = lookup;
                 }
             }
-            return null;
+            return lookup.TryGetValue(requestId, out var found) ? found : null;
         }
 
         // errechnet die Entfernung zwischen zwei GPS-Koordinaten in Metern (Haversine-Formel)
@@ -569,6 +589,13 @@ namespace AutoFly
                 if (tstbAltitude.Text != text)
                     tstbAltitude.Text = text;
             }
+            if (autopilot.ActiveTargetSpeedKnots is int speed && !tstbSpeed.Focused)
+            {
+                _targetSpeed = speed;
+                string text = speed.ToString(CultureInfo.InvariantCulture);
+                if (tstbSpeed.Text != text)
+                    tstbSpeed.Text = text;
+            }
         }
 
         private async void AutopilotTimer_Tick(object? sender, EventArgs e)
@@ -588,28 +615,10 @@ namespace AutoFly
                 }
                 ApplyWaypointNavigation();
                 ApplyAutoLandAlignment();
+                UpdateTerrainClimbSpeed();
                 ShowActiveAutopilotTargets();
-                autopilot.ProcessCurrentValues(
-                    Flight_Data.INDICATED_ALTITUDE,                 //FlyLevel:Höhe (feet)
-                    Flight_Data.PLANE_HEADING_DEGREES_MAGNETIC,     //FlyLevel:Kurs (Grad)
-                    Flight_Data.PLANE_BANK_DEGREES,                 //FlyLevel:Rollwinkel (Grad)
-                    Flight_Data.AILERON_TRIM_PCT,                   //FlyLevel:Querrollwinkel (Grad)
-                    Flight_Data.VERTICAL_SPEED,                     //AltitudeHold:Vertikale Geschwindigkeit (feet/min)
-                    Flight_Data.AIRSPEED_INDICATED,                 //FlyLevel:Angezeigte Fluggeschwindigkeit (knots)
-                    Flight_Data.ELEVATOR_TRIM_POSITION,             //AltitudeHold:Höhe Trim Position (radians)
-                    Flight_Model.ELEVATOR_TRIM_UP_LIMIT,            //AltitudeHold:Höhe Trim UP Limit (radians)
-                    Flight_Model.ELEVATOR_TRIM_DOWN_LIMIT,          //AltitudeHold:Höhe Trim DOWN Limit (radians)
-                    Flight_Data.AUTOPILOT_MASTER,                   //Flugzeug Autopilot (bool)
-                    Flight_Model.DESIGN_SPEED_CLIMB,                //AltitudeHold:VY (knots)
-                    Flight_Model.TITLE,                             //Flugzeug Name (string)
-                    Flight_Model.TOTAL_WEIGHT,                      //Flugzeug Gewicht (kg)
-                    Flight_Data.AILERON_POSITION,                   //Rollwinkel (percent)
-                    Flight_Model.DESIGN_SPEED_VC,                   //Design Speed VC (knots)
-                    Flight_Model.NUMBER_OF_ENGINES,                 //Anzahl der Triebwerke (int)
-                    engineThrottlePositions,                       //Triebwerksdrosselstellungen (percent)
-                    Flight_Data.TURN_INDICATOR_RATE,                //Drehrate (degrees per second)
-                    Flight_Model.DESIGN_SPEED_VS1,                  //Überziehgeschwindigkeit (knots)
-                    Flight_Model.WING_AREA);                       //Flügelfläche (square feet)
+                // Die Regelung selbst läuft in jedem Simulatorbild (Simconnect_OnRecvSimobjectData); der Zeitgeber meldet nur Ausfälle.
+                autopilot.CheckTelemetry();
                 await QueueFileTerrainFollowUpdate();
             }
             catch (Exception ex)
@@ -619,10 +628,14 @@ namespace AutoFly
             }
         }
 
+        private long lastMapUpdateTicks;
+
         private async void Simconnect_OnRecvSimobjectData(SimConnect sender, SIMCONNECT_RECV_SIMOBJECT_DATA data)
         {
             try
             {
+                if (autopilot?.TryReceive(data, IsAutostartActive || relocationControlsSuspended) == true)
+                    return;
                 if (ReceiveAutoLandFlightSample(sender, data))
                     return;
                 if (ReceiveAutostartReadiness(data))
@@ -710,6 +723,10 @@ namespace AutoFly
                 try
                 {
                     if (webView2?.CoreWebView2 == null) return;
+                    // Kartenanzeige hoechstens 10-mal pro Sekunde; jede Meldung ruft sonst bis zu 8 WebView2-Skripte auf.
+                    long mapTicks = Environment.TickCount64;
+                    if (mapTicks - lastMapUpdateTicks < 100) return;
+                    lastMapUpdateTicks = mapTicks;
                     string js = string.Empty;
                     double value;
                     int valueInt;
@@ -999,6 +1016,7 @@ namespace AutoFly
                 autopilot.AutopilotLocalOnOff(false);
                 //Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Autopilot (AP) deaktiviert.");
             }
+            ApplyOperationLock();
         }
 
         private void TsbHDG_Click(object sender, EventArgs e)
@@ -1112,42 +1130,34 @@ namespace AutoFly
             tsbAutoThrottle.BackColor = enabled ? Color.LightGreen : Color.LightGray;
         }
 
-        private void TsbATT_Click(object sender, EventArgs e)
+        private void TstbSpeed_KeyDown(object sender, KeyEventArgs e)
         {
             if (IsAutostartActive) return;
-            if (autopilot == null) return;
-            _isATTActive = !_isATTActive;
-            if (_isATTActive)
+            if (e.KeyCode == Keys.Enter)
             {
-                autopilot.AttOnOff(true);
-                TsbATT.BackColor = Color.LightGreen;
-                //Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - ATT AKTIVIERT.");
-            }
-            else
-            {
-                autopilot.AttOnOff(false);
-                TsbATT.BackColor = Color.LightGray; // Zurück auf Standard-Grau
-                //Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - ATT DEAKTIVIERT.");
+                toolStripBottom.Select();
+                if (double.TryParse(tstbSpeed.Text, NumberStyles.Float | NumberStyles.AllowThousands,
+                    CultureInfo.InvariantCulture, out double newSpeed) && double.IsFinite(newSpeed) &&
+                    newSpeed > 0 && newSpeed <= 1000)
+                {
+                    _targetSpeed = RoundTargetSpeed(newSpeed);
+                    autopilot?.LocalTargetSpeedKnots = _targetSpeed;
+                    tstbSpeed.Text = _targetSpeed.ToString(CultureInfo.InvariantCulture);
+                }
+                e.Handled = true;
+                e.SuppressKeyPress = true;
             }
         }
 
-        private void TsbLVL_Click(object sender, EventArgs e)
+        // Übernimmt die aktuelle angezeigte Fluggeschwindigkeit (IAS) als Sollwert der Schubregelung.
+        private void GetCurrIAS_Click(object sender, EventArgs e)
         {
             if (IsAutostartActive) return;
-            if (autopilot == null) return;
-            _isLVLActive = !_isLVLActive;
-            if (_isLVLActive)
-            {
-                autopilot.LvlOnOff(true);
-                TsbLVL.BackColor = Color.LightGreen;
-                //Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - LVL AKTIVIERT.");
-            }
-            else
-            {
-                autopilot.LvlOnOff(false);
-                TsbLVL.BackColor = Color.LightGray; // Zurück auf Standard-Grau
-                //Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - LVL DEAKTIVIERT.");
-            }
+            if (!TryGetWaypointTelemetry(Flight_Data.AIRSPEED_INDICATED.Value, out double currentTarget) ||
+                !double.IsFinite(currentTarget) || currentTarget <= 0 || currentTarget > 1000) return;
+            _targetSpeed = RoundTargetSpeed(currentTarget);
+            autopilot?.LocalTargetSpeedKnots = _targetSpeed;
+            tstbSpeed.Text = _targetSpeed.ToString(CultureInfo.InvariantCulture);
         }
 
         private void TsbInfo_Click(object? sender, EventArgs e)
