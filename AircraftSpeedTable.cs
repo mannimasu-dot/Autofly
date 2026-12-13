@@ -77,6 +77,10 @@ public sealed record AutostartTypeValues
     public double AccelerationPitchDegrees { get; init; }
     /// <summary>Klappen werden in Phase 3 erst ab dieser IAS eingefahren.</summary>
     public double FlapsUpMinimumKnots { get; init; }
+    /// <summary>Schubhebel im Steigflug ab bestätigter positiver Steigrate (Steigleistung statt Startleistung); 0 = unverändert.</summary>
+    public double ClimbThrottlePercent { get; init; }
+    /// <summary>Höhe über Grund, ab der ClimbThrottlePercent gilt (0 = sofort nach bestätigter positiver Steigrate); darunter bleibt die Startleistung.</summary>
+    public double ClimbThrottleFromFeet { get; init; }
     /// <summary>Schubhebel im Höhenfang (Dauerleistung für den Reiseflug); 0 = unverändert.</summary>
     public double LevelThrottlePercent { get; init; }
     /// <summary>Obergrenze der Triebwerksdrehzahl (U/min) im Flug: darüber wird der Schub zurückgenommen; 0 = keine Begrenzung.</summary>
@@ -89,6 +93,15 @@ public sealed record AutostartTypeValues
     public double PitchProportionalGain { get; init; } = 0.015;
     /// <summary>Typisches Höhenruder (Prozent) im stationären Steigflug: Startwert des Integralanteils nach der Rotation.</summary>
     public double ClimbElevatorPercent { get; init; }
+    /// <summary>Festes Höhenruder im Steigflug: ClimbElevatorPercent (Phase 2; 0 = Nick-Regelung) und AccelerationElevatorPercent (Phase 3; 0 = wie Phase 2) statt Nick-Regelung; im Höhenfang regelt die Nicklage.</summary>
+    public bool HoldClimbElevator { get; init; }
+    public double AccelerationElevatorPercent { get; init; }
+    /// <summary>Höhe über Grund, ab der das feste Höhenruder gilt (0 = Standard 100 ft); darunter regelt die Nicklage.</summary>
+    public double ClimbElevatorHoldStartFeet { get; init; }
+    /// <summary>Schubhebel in Phase 3 (Beschleunigung und Steigflug über der Beschleunigungshöhe); 0 = wie ClimbThrottlePercent.</summary>
+    public double AccelerationThrottlePercent { get; init; }
+    /// <summary>Der Höhenfang vor der Zielhöhe wird vom Regelkern des Autopiloten (Flugbahnregelung) gerechnet statt vom einfachen Fanggesetz.</summary>
+    public bool CaptureWithAutopilot { get; init; }
     public double PitchIntegralGain { get; init; } = 0.004;
     public double PitchRateGain { get; init; } = 0.006;
     /// <summary>Verstärkung der Rotation (Faktor auf die Standard-I-Verstärkung 0,005 je Grad und Sekunde).</summary>
@@ -99,9 +112,9 @@ public sealed record AutostartTypeValues
 
     public bool IsValid => new[] { TargetAltitudeFeet, VrKnots, V2Knots, ClimbSpeedKnots, AccelerationSpeedKnots,
         AccelerationAltitudeFeet, RotationPitchDegrees, ClimbPitchDegrees, ClimbPitchMinDegrees, ClimbPitchMaxDegrees,
-        AccelerationPitchDegrees, FlapsUpMinimumKnots, LevelThrottlePercent, MaximumRpm, SpeedPitchPerKnotDegrees,
+        AccelerationPitchDegrees, FlapsUpMinimumKnots, ClimbThrottlePercent, ClimbThrottleFromFeet, LevelThrottlePercent, MaximumRpm, SpeedPitchPerKnotDegrees,
         SpeedPitchIntegralPerKnotSecond,
-        SpeedPitchAccelerationSeconds, PitchProportionalGain, ClimbElevatorPercent, PitchIntegralGain, PitchRateGain, RotationGainScale }.All(x => double.IsFinite(x) && x >= 0);
+        SpeedPitchAccelerationSeconds, PitchProportionalGain, ClimbElevatorPercent, AccelerationElevatorPercent, AccelerationThrottlePercent, ClimbElevatorHoldStartFeet, PitchIntegralGain, PitchRateGain, RotationGainScale }.All(x => double.IsFinite(x) && x >= 0);
 
     /// <summary>
     /// Der Sollablauf gilt für alle Flugzeuge. Fehlende Typwerte (0) werden aus den Simulator-Designgeschwindigkeiten und den

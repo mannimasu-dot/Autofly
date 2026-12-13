@@ -1,0 +1,100 @@
+{
+    "stamp":  "2026-12-12_09-57-49",
+    "ab":  "Manoever",
+    "referenz":  "C:\\Users\\manfr\\AppData\\Local\\Temp\\ref_atr72",
+    "status":  "laeuft",
+    "flugzeug":  "ATR 72-600 Highline 01",
+    "commit":  "bd22d19",
+    "geaendert":  191,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  2000,
+                      "SideMeters":  8000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  3000,
+                      "Grossflugzeug":  true,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2234,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  8000,
+                      "RouteTimeoutSeconds":  1200,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 1",
+                       "t0":  117.28,
+                       "t1":  347.58,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.026284,
+                                    "lon":  8.777696,
+                                    "alt":  3006.639,
+                                    "agl":  2992.884,
+                                    "hdgTrue":  267.6692,
+                                    "hdgMag":  263.9991,
+                                    "ias":  175.9514,
+                                    "thr":  26.80054,
+                                    "trim":  1.156048,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "nr":  1,
+                       "ziel_alt":  3400,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  264,
+                       "t_settled":  326.86,
+                       "halte_s":  20
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 2",
+                       "t0":  347.6,
+                       "t1":  452.19,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.018115,
+                                    "lon":  8.447848,
+                                    "alt":  3411.22,
+                                    "agl":  3291.294,
+                                    "hdgTrue":  267.503,
+                                    "hdgMag":  263.9351,
+                                    "ias":  181.055,
+                                    "thr":  31.98242,
+                                    "trim":  1.148718,
+                                    "flaps":  0
+                                },
+                       "nr":  2,
+                       "ziel_alt":  3000,
+                       "ziel_hdg":  null,
+                       "hdg_soll":  264,
+                       "t_settled":  431.5,
+                       "halte_s":  20
+                   },
+                   {
+                       "typ":  "manoever",
+                       "name":  "Manoever 3",
+                       "t0":  452.22,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  53.014183,
+                                    "lon":  8.294212,
+                                    "alt":  3003.684,
+                                    "agl":  2914.218,
+                                    "hdgTrue":  267.5061,
+                                    "hdgMag":  263.9904,
+                                    "ias":  173.523,
+                                    "thr":  27.82593,
+                                    "trim":  1.205434,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

@@ -103,7 +103,16 @@ internal sealed class AircraftConfiguration(string userDirectory, string program
         }
     }
 
-    private AircraftSpeeds[] ReadBundledSpeedsOr(AircraftSpeeds[] localSpeeds)
+    #if DEBUG
+        /// <summary>Entwicklungshilfe: liest die Flugzeugtabelle neben der EXE erneut; null bei Lese- oder Formatfehler (z. B. Datei halb geschrieben).</summary>
+        internal AircraftSpeeds[]? TryReadBundledSpeeds()
+        {
+            try { return Read(Path.Combine(programDirectory, AircraftSpeedTable.FileName)).AircraftSpeeds; }
+            catch (Exception ex) when (IsFileError(ex)) { return null; }
+        }
+    #endif
+
+        private AircraftSpeeds[] ReadBundledSpeedsOr(AircraftSpeeds[] localSpeeds)
     {
         try { return Read(Path.Combine(programDirectory, AircraftSpeedTable.FileName)).AircraftSpeeds; }
         catch (Exception ex) when (IsFileError(ex))

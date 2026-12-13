@@ -1,0 +1,21 @@
+{
+    "stamp":  "2026-12-12_12-23-23",
+    "ab":  "Manoever",
+    "referenz":  "C:\\Users\\manfr\\AppData\\Local\\Temp\\ref_atr72",
+    "status":  "abgebrochen: Keine Telemetrie vom Logger",
+    "flugzeug":  "",
+    "commit":  "bd22d19",
+    "geaendert":  221,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  4000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+
+               ]
+}

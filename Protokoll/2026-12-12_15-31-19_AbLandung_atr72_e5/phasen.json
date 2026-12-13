@@ -1,0 +1,103 @@
+{
+    "stamp":  "2026-12-12_15-31-19",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\AppData\\Local\\Temp\\ref_atr72",
+    "status":  "ok",
+    "flugzeug":  "ATR 72-600 Highline 01",
+    "commit":  "bd22d19",
+    "geaendert":  227,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  2000,
+                      "SideMeters":  8000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  3000,
+                      "Grossflugzeug":  true,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2234,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  8000,
+                      "RouteTimeoutSeconds":  1200,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "vorversatz",
+                       "name":  "Landevorbereitung AP/ALT/HDG/A-THR",
+                       "t0":  1.08,
+                       "t1":  101.13,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.467364,
+                                    "lon":  9.684957,
+                                    "alt":  177.08,
+                                    "agl":  5.459714,
+                                    "hdgTrue":  92.61051,
+                                    "hdgMag":  88.70653,
+                                    "ias":  0,
+                                    "thr":  0,
+                                    "trim":  1.325604,
+                                    "flaps":  0
+                                },
+                       "luftversatz":  {
+                                           "lat":  52.446044,
+                                           "lon":  10.005426,
+                                           "alt":  2938.228,
+                                           "agl":  2827.083,
+                                           "hdgTrue":  277.0048,
+                                           "hdgMag":  273.0095,
+                                           "ias":  199.6532,
+                                           "thr":  0,
+                                           "trim":  1.325604,
+                                           "flaps":  0
+                                       },
+                       "stabil":  {
+                                      "lat":  52.450411,
+                                      "lon":  9.844849,
+                                      "alt":  2970.917,
+                                      "agl":  2775.423,
+                                      "hdgTrue":  276.9504,
+                                      "hdgMag":  272.997,
+                                      "ias":  206.0573,
+                                      "thr":  27.45972,
+                                      "trim":  0.4657509,
+                                      "flaps":  0
+                                  }
+                   },
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  101.13,
+                       "t1":  712.16,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.450414,
+                                    "lon":  9.844809,
+                                    "alt":  2970.911,
+                                    "agl":  2775.419,
+                                    "hdgTrue":  276.9504,
+                                    "hdgMag":  272.997,
+                                    "ias":  206.0441,
+                                    "thr":  27.45972,
+                                    "trim":  0.4658631,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "icao":  "EDDV",
+                       "bahn_m":  3198,
+                       "zeile":  [
+                                     "EDDV",
+                                     "EDDV",
+                                     "Hannover",
+                                     "5,9",
+                                     "3.198"
+                                 ],
+                       "t_aufsetzen":  647.52
+                   }
+               ]
+}

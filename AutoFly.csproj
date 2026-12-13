@@ -123,6 +123,7 @@
   <ItemGroup>
     <None Include="Flugtest\AutopilotSim\AutopilotSim.csproj" />
     <None Include="Flugtest\AutopilotSim\Program.cs.test" />
+    <None Include="Flugtest\Imflug.ps1" />
     <None Include="Flugtest\InterneSimulation.py" />
     <None Include="Flugtest\ocr_tmp.ps1" />
     <None Include="Flugtest\Steigkurven.py" />

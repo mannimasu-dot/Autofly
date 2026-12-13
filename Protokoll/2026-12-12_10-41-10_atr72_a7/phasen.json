@@ -1,0 +1,53 @@
+{
+    "stamp":  "2026-12-12_10-41-10",
+    "ab":  "Start",
+    "referenz":  "",
+    "status":  "ok",
+    "flugzeug":  "ATR 72-600 Highline 01",
+    "commit":  "bd22d19",
+    "geaendert":  199,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  2000,
+                      "SideMeters":  8000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  3000,
+                      "Grossflugzeug":  true,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2234,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  8000,
+                      "RouteTimeoutSeconds":  1200,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "start",
+                       "name":  "Start bis 3000 ft",
+                       "t0":  4.04,
+                       "t1":  242.8,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.04726,
+                                    "lon":  8.804405,
+                                    "alt":  17.41357,
+                                    "agl":  5.478585,
+                                    "hdgTrue":  267.8468,
+                                    "hdgMag":  264.1788,
+                                    "ias":  0.9990892,
+                                    "thr":  0,
+                                    "trim":  0.9997559,
+                                    "flaps":  1
+                                },
+                       "ziel_alt":  3000,
+                       "t_handover":  39.81,
+                       "athr":  false,
+                       "t_settled":  242.8
+                   }
+               ]
+}

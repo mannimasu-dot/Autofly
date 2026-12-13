@@ -59,6 +59,12 @@ param(
 	[double]$LandingStartThrottle = [double]::NaN,
 	[double]$LandingStartTrim = [double]::NaN,
 	[switch]$LandingStabilizeAfterMove,
+	# Teiltest F (Durchstarten): Normaler Landeanflug (-Ab Landung -LandingStabilizeAfterMove); kurz vor P3 wird das Flugzeug um DurchstartenUeberSollFeet angehoben (nur Position, Konfiguration bleibt).
+	# Danach wird geprueft, dass AutoFly durchstartet, auf die Zielhoehe (Klein 2000 ft, Gross 3000 ft ueber Bahn) steigt und dort 20 s haelt.
+	[switch]$Durchstarten,
+	[double]$DurchstartenUeberSollFeet = 450,
+	[double]$DurchstartenAbstandP3Meters = 450,
+	[int]$DurchstartenTimeoutSeconds = 420,
 	[int]$LogSeconds = 6000,
 	# Abnahmeflug B: IAS-Ziel statt der Reisegeschwindigkeit des Typs (aircraft-speeds.json).
 	[double]$AbnahmeIas = [double]::NaN,
@@ -190,6 +196,50 @@ function Get-Row {
 }
 
 function AngDiff([double]$a, [double]$b) { return ((($a - $b + 540) % 360) + 360) % 360 - 180 }
+function Get-BearingDeg([double]$lat1, [double]$lon1, [double]$lat2, [double]$lon2) {
+	$p1 = $lat1 * [Math]::PI / 180; $p2 = $lat2 * [Math]::PI / 180; $dl = ($lon2 - $lon1) * [Math]::PI / 180
+	$y = [Math]::Sin($dl) * [Math]::Cos($p2)
+	$x = [Math]::Cos($p1) * [Math]::Sin($p2) - [Math]::Sin($p1) * [Math]::Cos($p2) * [Math]::Cos($dl)
+	return (([Math]::Atan2($y, $x) * 180 / [Math]::PI) + 360) % 360
+}
+# Anflugpunkt (PA, P1 ... P5) aus dem Debugprotokoll von AutoFly (Zeile '[AutoLand] P3: lat=..., lon=...; absolute=...ft'); $null, solange er fehlt.
+function Get-AutoLandPoint([string]$label) {
+	$f = "$out\debug_raw.txt"
+	if (-not (Test-Path $f)) { return $null }
+	try {
+		$m = Select-String -Path $f -Pattern ('\[AutoLand\] ' + $label + ': lat=([0-9.\-]+), lon=([0-9.\-]+); absolute=([0-9.\-]+)ft') -Encoding UTF8 | Select-Object -Last 1
+		if ($m) {
+			$g = $m.Matches[0].Groups
+			return @{ lat = [double]::Parse($g[1].Value, $inv); lon = [double]::Parse($g[2].Value, $inv); alt = [double]::Parse($g[3].Value, $inv) }
+		}
+	} catch { }
+	return $null
+}
+
+# Wetter nach Testvorschrift (Allgemeine Regeln): immer Klarer Himmel, Wind unter 5 kt, Turbulenz aus. Das Wetter wird im Simulator eingestellt (SimConnect kann es nicht setzen);
+# der Treiber misst Wind und Vertikalluft ueber einige Sekunden und warnt nur (kein Abbruch). windY = AMBIENT WIND Y (Vertikalluft), am Boden nur eingeschraenkt aussagekraeftig.
+function Test-Weather {
+	$wind = New-Object System.Collections.ArrayList
+	$vert = New-Object System.Collections.ArrayList
+	for ($i = 0; $i -lt 8; $i++) {
+		$s = Get-Row
+		if ($s -and $s.ContainsKey('windSpd')) { [void]$wind.Add([double]$s.windSpd) }
+		if ($s -and $s.ContainsKey('windY')) { [void]$vert.Add([double]$s.windY) }
+		Start-Sleep -Milliseconds 500
+	}
+	if ($wind.Count -eq 0) { Log 'Wetter: keine Winddaten in der Telemetrie, Warnung nicht moeglich'; return }
+	$meanWind = ($wind | Measure-Object -Average).Average
+	$sigmaVert = 0.0
+	if ($vert.Count -gt 1) {
+		$m = ($vert | Measure-Object -Average).Average
+		$sigmaVert = [Math]::Sqrt((($vert | ForEach-Object { ($_ - $m) * ($_ - $m) } | Measure-Object -Sum).Sum) / ($vert.Count - 1))
+	}
+	$meta.parameter.WetterWindKnoten = [Math]::Round($meanWind, 1)
+	$meta.parameter.WetterVertikalluftSigma = [Math]::Round($sigmaVert, 2)
+	if ($meanWind -ge 5) { Log ("WARNUNG Wetter: Wind {0:N1} kt, Soll unter 5 kt (Klarer Himmel, Wind unter 5 kt, Turbulenz aus im Simulator einstellen)" -f $meanWind) }
+	elseif ($sigmaVert -gt 0.3) { Log ("WARNUNG Wetter: Vertikalluft unruhig (windY Streuung {0:N2}), Turbulenz im Simulator ausschalten" -f $sigmaVert) }
+	else { Log ("Wetter ok: Wind {0:N1} kt, Vertikalluft Streuung {1:N2}" -f $meanWind, $sigmaVert) }
+}
 function Dist-M([double]$lat1, [double]$lon1, [double]$lat2, [double]$lon2) {
 	$dn = ($lat2 - $lat1) * 111320.0
 	$de = ($lon2 - $lon1) * 111320.0 * [Math]::Cos(($lat1 + $lat2) / 2 * [Math]::PI / 180)
@@ -596,6 +646,7 @@ try {
 		if (-not $PSBoundParameters.ContainsKey('MinRunwayMeters')) { $MinRunwayMeters = 2000 }
 	}
 	$meta.parameter.StartAltitudeFeet = $startAltitude
+	Test-Weather
 	$meta.parameter.Grossflugzeug = $gross
 	$meta.parameter.OhneGelaende = [bool]$OhneGelaende
 	$meta.parameter.OhneFuenfeck = [bool]$OhneFuenfeck
@@ -690,6 +741,12 @@ try {
 		[void](Set-AfIasVerified ([int][Math]::Round($s.ias)))
 		foreach ($n in $apButtons) { Ensure-AfOn $n $true }
 		Start-Sleep 2
+		# Pruefung an der Debugausgabe: ein doppelter Klick kann HDG wieder ausschalten (Flugzeug kurvt dann ohne Kursregelung in den Spiralsturz).
+		for ($try = 0; $try -lt 3; $try++) {
+			$off = @($apButtons | Where-Object { (Get-ApLogState $_) -eq $false })
+			if ($off.Count -eq 0) { break }
+			foreach ($n in $off) { Log "Warnung: $n war aus, erneut einschalten"; Click-Af $n; Start-Sleep -Milliseconds 1200 }
+		}
 		Ensure-AthrOn
 		Start-Sleep 5
 		# Das Versetzen regt eine Ausgleichsschwingung an; Manoever beginnen erst im ruhigen Flug auf der gehaltenen Hoehe.
@@ -1018,7 +1075,8 @@ try {
 	if ($bisIdx -lt 4) { $meta.status = 'ok'; return }
 	$r = Get-Row
 	if ($bisIdx -eq 4) {
-		$landAlt = if ($gross) { 3000 } else { 1500 }
+		# Landeanflughoehe (PA) ueber der Bahn: Klein 1500 ft, Gross 3000 ft; EDDV-Bahn liegt auf 171 ft MSL, der Treiber nutzt MSL.
+		$landAlt = if ($gross) { 3170 } else { 1670 }
 		$landLat = if ($gross) { 52.446 } else { 52.446157 }
 		$landLon = if ($gross) { 10.006 } else { 9.960958 }
 		$trueHdg = 277
@@ -1156,6 +1214,33 @@ try {
 	if (-not $ok) { throw 'Auto-Landung: OK-Taste im Flughafen-Dialog nicht gefunden' }
 	$ok.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 	Log 'Auto-Landung gestartet'
+	if ($Durchstarten) {
+		# Teiltest F: Ausloeser herbeifuehren, Durchstarten und Steigflug auf die Zielhoehe pruefen.
+		$ph.typ = 'durchstarten'
+		$ph.name = 'Durchstarten'
+		$ph.ueber_soll_ft = $DurchstartenUeberSollFeet
+		$p3 = $null; $p5 = $null
+		$planWait = Get-Date
+		while ((-not $p3 -or -not $p5) -and ((Get-Date) - $planWait).TotalSeconds -lt 90) {
+			$p3 = Get-AutoLandPoint 'P3'; $p5 = Get-AutoLandPoint 'P5'
+			if (-not $p3 -or -not $p5) { Start-Sleep 1 }
+		}
+		if (-not $p3 -or -not $p5) { End-Phase $ph 'abgebrochen: kein Bahnplan' (Get-Row); throw 'Durchstarten: Anflugpunkte P3/P5 nicht im Debugprotokoll' }
+		$goAroundTarget = $p5.alt + $(if ($gross) { 3000 } else { 2000 })
+		Log ("Durchstarten-Test: P3 {0:N5}/{1:N5}, Zielhoehe {2:N0} ft MSL (Bahn {3:N0} ft + {4})" -f $p3.lat, $p3.lon, $goAroundTarget, $p5.alt, $(if ($gross) { 3000 } else { 2000 }))
+		$approach = Wait-Until { param($x)
+			$x.onGround -eq 0 -and (Dist-M $x.lat $x.lon $p3.lat $p3.lon) -le $DurchstartenAbstandP3Meters -and
+			[Math]::Abs((AngDiff (Get-BearingDeg $x.lat $x.lon $p3.lat $p3.lon) $x.hdgTrue)) -le 60 } 0 $LandingTimeoutSeconds
+		if (-not $approach.ok) { End-Phase $ph 'zeitueberschreitung: P3 nicht erreicht' $approach.row; throw 'Durchstarten: P3 nicht erreicht' }
+		$x = $approach.row
+		Log ("Durchstarten-Test: {0:N0} m vor P3, {1:N0} ft MSL, {2:N0} kt IAS; Flugzeug wird um {3:N0} ft angehoben" -f (Dist-M $x.lat $x.lon $p3.lat $p3.lon), $x.alt, $x.ias, $DurchstartenUeberSollFeet)
+		$ph.t_angehoben = $x.t
+		Run-Probe (@('air') + @($x.lat, $x.lon, ($x.alt + $DurchstartenUeberSollFeet), $x.hdgTrue, $x.ias, $x.thr, $x.elevTrim | ForEach-Object { $_.ToString($inv) }) + @('pos'))
+		$w = Wait-Until { param($y) $y.t -gt $x.t -and $y.alt -ge $goAroundTarget - 75 -and $y.alt -le $goAroundTarget + 75 -and [Math]::Abs($y.vs) -le 150 } 20 $DurchstartenTimeoutSeconds
+		if ($w.ok) { Log ("Durchstarten: Zielhoehe {0:N0} ft MSL erreicht und 20 s gehalten (t={1:N1} s)" -f $goAroundTarget, $w.t) }
+		End-Phase $ph $(if ($w.ok) { 'ok' } else { 'zeitueberschreitung: Zielhoehe nicht erreicht' }) $w.row
+	}
+	if (-not $Durchstarten) {
 	$tdone = $null
 	$w = Wait-Until { param($x) $x.onGround -eq 1 -and $x.agl -lt 20 -and $x.ias -gt 30 } 0 $LandingTimeoutSeconds
 	if ($w.ok) {
@@ -1169,6 +1254,7 @@ try {
 		End-Phase $ph $(if ($w.ok) { 'ok' } else { 'zeitueberschreitung: kein Stillstand' }) $w.row
 	} else {
 		End-Phase $ph 'zeitueberschreitung: nicht aufgesetzt' $w.row
+	}
 	}
 	$meta.status = if (@($phases | Where-Object { $_.ergebnis -ne 'ok' }).Count) { 'unvollstaendig: siehe Phasen' } else { 'ok' }
 }

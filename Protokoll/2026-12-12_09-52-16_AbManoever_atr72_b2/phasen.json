@@ -1,0 +1,31 @@
+{
+    "stamp":  "2026-12-12_09-52-16",
+    "ab":  "Manoever",
+    "referenz":  "C:\\Users\\manfr\\AppData\\Local\\Temp\\ref_atr72",
+    "status":  "laeuft",
+    "flugzeug":  "ATR 72-600 Highline 01",
+    "commit":  "bd22d19",
+    "geaendert":  187,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  2000,
+                      "SideMeters":  8000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  3000,
+                      "Grossflugzeug":  true,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2234,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  8000,
+                      "RouteTimeoutSeconds":  1200,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+
+               ]
+}

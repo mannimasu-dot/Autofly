@@ -526,11 +526,21 @@ class P
         sc.MapClientEventToSimEvent((EVT)901, "AXIS_RIGHT_BRAKE_SET");
         sc.MapClientEventToSimEvent((EVT)902, "PARKING_BRAKE_SET");
         sc.MapClientEventToSimEvent((EVT)903, "PARKING_BRAKES");
+        sc.MapClientEventToSimEvent((EVT)904, "BRAKES");
+        sc.AddToDataDefinition((DEF)961, "BRAKE LEFT POSITION", "position", SIMCONNECT_DATATYPE.FLOAT64, 0, SimConnect.SIMCONNECT_UNUSED);
+        sc.RegisterDataDefineStruct<double>((DEF)961);
+        sc.AddToDataDefinition((DEF)962, "BRAKE RIGHT POSITION", "position", SIMCONNECT_DATATYPE.FLOAT64, 0, SimConnect.SIMCONNECT_UNUSED);
+        sc.RegisterDataDefineStruct<double>((DEF)962);
+        sc.MapClientEventToSimEvent((EVT)905, "BRAKES_LEFT");
+        sc.MapClientEventToSimEvent((EVT)906, "BRAKES_RIGHT");
         var t = Task.Run(() => { while (true) { ev.WaitOne(500); try { sc.ReceiveMessage(); } catch { } } });
         Thread.Sleep(3000);
         Console.WriteLine("-- combo " + combo);
-        for (int i = 0; i < 80; i++)
+        for (int i = 0; i < (combo.Contains('f') || combo.Contains('k') || combo.Contains('w') ? 300 : 80); i++)
         {
+            if (combo.Contains('w')) { sc.SetDataOnSimObject((DEF)961, SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 1.0); sc.SetDataOnSimObject((DEF)962, SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 1.0); }
+            if (combo.Contains('k')) { sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)904, 16383u, (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY); }
+            if (combo.Contains('f')) { uint fv = uint.TryParse(new string(combo.Where(char.IsDigit).ToArray()), out uint parsed) && parsed > 0 ? parsed : 16383u; sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)900, fv, (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY); sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)901, fv, (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY); }
             if (combo.Contains('a')) { sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)900, unchecked((uint)-16383), (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY); sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)901, unchecked((uint)-16383), (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY); }
             if (combo.Contains('u'))
             {
@@ -544,7 +554,7 @@ class P
             if (combo.Contains('r') && i == 5) sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)902, 1u, (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
             if (combo.Contains('s')) sc.SetDataOnSimObject((DEF)960, SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, 0.0);
             if (combo.Contains('p')) sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)902, 0u, (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
-            Thread.Sleep(100);
+            Thread.Sleep(combo.Contains('f') || combo.Contains('k') || combo.Contains('w') ? 15 : 100);
         }
         Thread.Sleep(2000);
         Console.WriteLine($"-- done combo={combo} samples={n} brkL>0.5: {hi} max={maxL:F2}");
@@ -596,6 +606,41 @@ class P
                 min = 999; max = -999; nextPrint++; sent = 0;
             }
             Thread.Sleep(1);
+        }
+    }
+    // exsweep <von> <bis> <schritt> <haltSekunden>: stellt THROTTLE1/2_AXIS_SET_EX1 stufenweise ein und gibt je Stufe Hebel, N1, Drehmoment, IAS und Vz aus (gemittelt ueber die zweite Haltehaelfte).
+    static void ExSweep(int from, int to, int step, double holdSeconds)
+    {
+        var ev = new AutoResetEvent(false);
+        SimConnect sc = new("afexsweep", IntPtr.Zero, 0, ev, 0);
+        string[] names = ["GENERAL ENG THROTTLE LEVER POSITION:1", "TURB ENG CORRECTED N1:1", "ENG TORQUE:1", "AIRSPEED INDICATED", "VERTICAL SPEED", "PROP THRUST:1", "GENERAL ENG PCT MAX RPM:1"];
+        string[] units = ["percent", "percent", "foot pounds", "knots", "feet per minute", "pounds", "percent"];
+        double[] v = new double[names.Length];
+        for (int i = 0; i < names.Length; i++)
+        {
+            sc.AddToDataDefinition((DEF)(840 + i), names[i], units[i], SIMCONNECT_DATATYPE.FLOAT64, 0, SimConnect.SIMCONNECT_UNUSED);
+            sc.RegisterDataDefineStruct<double>((DEF)(840 + i));
+            sc.RequestDataOnSimObject((REQ)(840 + i), (DEF)(840 + i), SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD.VISUAL_FRAME, SIMCONNECT_DATA_REQUEST_FLAG.DEFAULT, 0, 0, 0);
+        }
+        sc.OnRecvSimobjectData += (s, d) => { int i = (int)d.dwRequestID - 840; if (i >= 0 && i < v.Length) v[i] = (double)d.dwData[0]; };
+        EVT e1 = (EVT)961, e2 = (EVT)962;
+        sc.MapClientEventToSimEvent(e1, "THROTTLE1_AXIS_SET_EX1");
+        sc.MapClientEventToSimEvent(e2, "THROTTLE2_AXIS_SET_EX1");
+        var t = Task.Run(() => { while (true) { ev.WaitOne(100); try { sc.ReceiveMessage(); } catch { } } });
+        Thread.Sleep(1000);
+        int dir = to >= from ? 1 : -1;
+        for (int axis = from; dir > 0 ? axis <= to : axis >= to; axis += dir * Math.Abs(step))
+        {
+            var sw = Stopwatch.StartNew();
+            double[] sum = new double[names.Length]; int n = 0;
+            while (sw.Elapsed.TotalSeconds < holdSeconds)
+            {
+                sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, e1, unchecked((uint)axis), (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+                sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, e2, unchecked((uint)axis), (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+                if (sw.Elapsed.TotalSeconds > holdSeconds / 2) { for (int i = 0; i < v.Length; i++) sum[i] += v[i]; n++; }
+                Thread.Sleep(50);
+            }
+            Console.WriteLine($"axis {axis,6} lever {sum[0] / n,6:F1} N1 {sum[1] / n,6:F1} torque {sum[2] / n,7:F0} ias {sum[3] / n,5:F0} vs {sum[4] / n,6:F0} thrust {sum[5] / n,7:F0} rpm {sum[6] / n,5:F1}");
         }
     }
     // arm <event> <wert>: sendet ein Spoiler-Arm-Event (SPOILERS_ARM_SET/OFF/ON/TOGGLE) und liest danach SPOILERS ARMED.
@@ -891,7 +936,8 @@ class P
     }
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     struct DmgData { [MarshalAs(UnmanagedType.ByValArray, SizeConst = 25)] public double[] v; }
-    static void Reset(double trim = 3.0, double flaps = -1)
+    // mode "atr"/"atr72": Die ATR ignoriert THROTTLE_SET; der Leerlauf kommt per THROTTLEn_AXIS_SET_EX1 (Achse 0 = Flight Idle), das Fahrwerk per GEAR_DOWN.
+    static void Reset(double trim = 3.0, double flaps = -1, string mode = "")
     {
         var ev = new AutoResetEvent(false);
         SimConnect sc = new("afreset", IntPtr.Zero, 0, ev, 0);
@@ -932,8 +978,96 @@ class P
             Thread.Sleep(500);
             Console.WriteLine("parking brake set by event");
         }
-        GearLeverInput(1);
+        if (mode is "atr" or "atr72")
+        {
+            for (int pass = 0; pass < 3; pass++)
+            {
+                for (int engine = 1; engine <= 2; engine++)
+                {
+                    EVT eventId = (EVT)(970 + engine);
+                    sc.MapClientEventToSimEvent(eventId, $"THROTTLE{engine}_AXIS_SET_EX1");
+                    sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, eventId, 0u, (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+                }
+                Thread.Sleep(400);
+            }
+            sc.MapClientEventToSimEvent((EVT)975, "GEAR_DOWN");
+            sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)975, 0u, (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+            Thread.Sleep(500);
+            Console.WriteLine("ATR: Hebel Flight Idle (EX1 0), Fahrwerk aus");
+        }
+        else GearLeverInput(1);
         Console.WriteLine("reset done");
+    }
+    // place <lat> <lon> <altFt> <hdgTrue> [trimGrad]: setzt das Flugzeug am Boden auf eine Bahnposition (Fahrt 0) und sichert es (ATR: Hebel Bodenleerlauf, Parkbremse).
+    // Wirkt auch bei pausiertem Simulator; der Aufrufer hebt die Pause danach auf.
+    static void Place(double lat, double lon, double altFeet, double headingTrue, double trim)
+    {
+        var ev = new AutoResetEvent(false);
+        SimConnect sc = new("afplace", IntPtr.Zero, 0, ev, 0);
+        sc.AddToDataDefinition(DEF.Write, "Initial Position", null, SIMCONNECT_DATATYPE.INITPOSITION, 0, SimConnect.SIMCONNECT_UNUSED);
+        sc.RegisterDataDefineStruct<SIMCONNECT_DATA_INITPOSITION>(DEF.Write);
+        var pos = new SIMCONNECT_DATA_INITPOSITION { Latitude = lat, Longitude = lon, Altitude = altFeet, Pitch = 0, Bank = 0, Heading = headingTrue, OnGround = 1, Airspeed = 0 };
+        sc.SetDataOnSimObject(DEF.Write, SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, pos);
+        Thread.Sleep(1000);
+        void SetD(int id, string name, string unit, double val)
+        {
+            sc.AddToDataDefinition((DEF)id, name, unit, SIMCONNECT_DATATYPE.FLOAT64, 0, SimConnect.SIMCONNECT_UNUSED);
+            sc.RegisterDataDefineStruct<double>((DEF)id);
+            sc.SetDataOnSimObject((DEF)id, SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_DATA_SET_FLAG.DEFAULT, val);
+        }
+        // ATR: Bodenleerlauf (Achse -7800 = Hebel 0); Flight Idle (Achse 0) rollt das Flugzeug ohne Bremse an.
+        for (int pass = 0; pass < 3; pass++)
+        {
+            for (int engine = 1; engine <= 2; engine++)
+            {
+                EVT eventId = (EVT)(980 + engine);
+                sc.MapClientEventToSimEvent(eventId, $"THROTTLE{engine}_AXIS_SET_EX1");
+                sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, eventId, unchecked((uint)-7800), (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+            }
+            Thread.Sleep(300);
+        }
+        SetD(11, "ELEVATOR TRIM POSITION", "degrees", trim);
+        SetD(12, "AILERON TRIM PCT", "percent over 100", 0);
+        sc.MapClientEventToSimEvent((EVT)985, "GEAR_DOWN");
+        sc.TransmitClientEvent(SimConnect.SIMCONNECT_OBJECT_ID_USER, (EVT)985, 0u, (EVT)1, SIMCONNECT_EVENT_FLAG.GROUPID_IS_PRIORITY);
+        double park = -1;
+        sc.AddToDataDefinition((DEF)40, "BRAKE PARKING POSITION", "bool", SIMCONNECT_DATATYPE.FLOAT64, 0, SimConnect.SIMCONNECT_UNUSED);
+        sc.RegisterDataDefineStruct<double>((DEF)40);
+        sc.OnRecvSimobjectData += (s, d) => { park = (double)d.dwData[0]; };
+        var pump = Task.Run(() => { while (true) { ev.WaitOne(100); try { sc.ReceiveMessage(); } catch { } } });
+        sc.RequestDataOnSimObject((REQ)40, (DEF)40, SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD.ONCE, SIMCONNECT_DATA_REQUEST_FLAG.DEFAULT, 0, 0, 0);
+        for (int i = 0; i < 20 && park < 0; i++) Thread.Sleep(250);
+        Console.WriteLine($"parking brake vor Setzen: {park}");
+        if (park != 1)
+        {
+            SetInputByName("HANDLING_LANDING_GEAR_SWITCH_PARKINGBRAKE", 1);
+            Thread.Sleep(500);
+            park = -1;
+            sc.RequestDataOnSimObject((REQ)40, (DEF)40, SimConnect.SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD.ONCE, SIMCONNECT_DATA_REQUEST_FLAG.DEFAULT, 0, 0, 0);
+            for (int i = 0; i < 20 && park < 0; i++) Thread.Sleep(250);
+            Console.WriteLine($"parking brake nach Setzen: {park}");
+        }
+        Console.WriteLine("place done");
+    }
+    static void SetInputByName(string name, double value)
+    {
+        var ev = new AutoResetEvent(false);
+        SimConnect sc = new("afinput", IntPtr.Zero, 0, ev, 0);
+        ulong hash = 0;
+        sc.OnRecvEnumerateInputEvents += (s, d) =>
+        {
+            foreach (var o in d.rgData)
+            {
+                var x = (SIMCONNECT_INPUT_EVENT_DESCRIPTOR)o;
+                if (x.Name == name) hash = x.Hash;
+            }
+        };
+        var t = Task.Run(() => { while (true) { ev.WaitOne(300); try { sc.ReceiveMessage(); } catch { } } });
+        Thread.Sleep(1000);
+        sc.EnumerateInputEvents((REQ)9);
+        for (int i = 0; i < 20 && hash == 0; i++) Thread.Sleep(250);
+        if (hash != 0) { sc.SetInputEvent(hash, value); Thread.Sleep(500); Console.WriteLine($"input event {name} = {value}"); }
+        else Console.WriteLine($"input event {name} nicht gefunden");
     }
     // Bei Airlinern wirken GEAR_UP/GEAR_DOWN nicht, nur der Input-Event AIRLINER_GEAR_LEVER (0 = ein, 1 = aus). Andere Flugzeuge kennen ihn nicht.
     static void GearLeverInput(double value)
@@ -1055,7 +1189,8 @@ class P
     {
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture; System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         if (args.Length > 0 && args[0] == "pause") { Environment.ExitCode = Pause(args.Length == 2 ? args[1] : ""); return; }
-        if (args.Length > 0 && args[0] == "reset") { Reset(args.Length > 1 ? double.Parse(args[1]) : 3.0, args.Length > 2 ? double.Parse(args[2]) : -1); return; }
+        if (args.Length > 4 && args[0] == "place") { Place(double.Parse(args[1]), double.Parse(args[2]), double.Parse(args[3]), double.Parse(args[4]), args.Length > 5 ? double.Parse(args[5]) : 1.0); return; }
+        if (args.Length > 0 && args[0] == "reset") { Reset(args.Length > 1 ? double.Parse(args[1]) : 3.0, args.Length > 2 ? double.Parse(args[2]) : -1, args.Length > 3 ? args[3] : ""); return; }
         if (args.Length > 0 && args[0] == "engine") { EngineStart(); return; }
         if (args.Length > 1 && args[0] == "gearlever") { GearLeverInput(double.Parse(args[1])); return; }
         if (args.Length > 3 && args[0] == "ies") { IeScript(args[1], args[2], double.Parse(args[3])); return; }
@@ -1067,6 +1202,7 @@ class P
                 if (args.Length > 2 && args[0] == "hold") { Hold(double.Parse(args[1]), double.Parse(args[2])); return; }
         if (args.Length > 2 && args[0] == "svwatch") { SvWatch(double.Parse(args[1]), args[2]); return; }
         if (args.Length > 4 && args[0] == "rolltest") { RollTest(args[1], args[2], int.Parse(args[3]), double.Parse(args[4]), args.Length > 5 ? args[5] : ""); return; }
+        if (args.Length > 4 && args[0] == "exsweep") { ExSweep(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), double.Parse(args[4])); return; }
         if (args.Length > 3 && args[0] == "axishold") { AxisHold(int.Parse(args[1]), int.Parse(args[2]), double.Parse(args[3])); return; }
         if (args.Length > 7 && args[0] == "air") { Air(double.Parse(args[1]), double.Parse(args[2]), double.Parse(args[3]), double.Parse(args[4]), double.Parse(args[5]), double.Parse(args[6]), double.Parse(args[7]), args.Length > 8 ? args[8] : ""); return; }
         if (args.Length > 0 && args[0] == "model") { Model(); return; }

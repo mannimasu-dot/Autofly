@@ -30,13 +30,27 @@ Voraussetzungen: MSFS 2024 läuft, das zu testende Flugzeug steht startbereit au
 | 2 | Abnahmeflug Autopilot | Segmente, Engkurve, IAS-Sprung und Zielwechsel nach B) (Klein: 1000 ft/+60°, 3000 ft/+120°, 2000 ft/+90°; Groß: 3000 ft/+60°, 9500 ft/+120°, 1000 ft/+180°, 2000 ft/−90°) | alle Kriterien aus B) erfüllt |
 | 3 | Wegpunktfolge | Nach C): 5 neue Wegpunkte (Klein 4 km Abstand, WP1 4 km vom Standort, 2000–3000 ft; Groß 8 km, 8 km, 4000–6000 ft), nacheinander dem Autopiloten übergeben („laden“, „folgen“) | fünfter Wegpunkt passiert oder Zeitlimit; keine Abnahmekriterien |
 | 4 | Auto-Höhe | Nach D): Versetzen nach Bad Grund (51,810° N / 10,237° E, Geländehöhe 1234 ft + 1000 ft = 2234 ft MSL), „Auto-Höhe“ einschalten, Kurs 90°. | 420 s Simulatorzeit ab bestätigtem Versatz, Großflugzeug 600 s; Restzeit jede Minute ausgeben; danach Kurs 90° → 300° mit der letzten Höhe; keine Abnahmekriterien |
-| 5 | Landung | AP + ALT + HDG + A/THR des neuen Autopiloten auf Kurs und Landeanflughöhe (PA), 20 s stabilisieren. Versetzen nach Burgdorf (1500 ft), Großflugzeug nach Katensen (3000 ft), dann „Auto-Landung“ auf Hannover (EDDV). | Stillstand (GS < 3 kt, 10 s) oder Zeitlimit (Standard 1500 s); Kriterien E1–E19 aus E) |
+| 5 | Landung | AP + ALT + HDG + A/THR des neuen Autopiloten auf Kurs und Landeanflughöhe (PA) über Bahn (Klein 1500 ft, Groß 3000 ft; EDDV-Bahn 171 ft, also 1670 / 3170 ft MSL), 20 s stabilisieren. Versetzen nach Burgdorf, Großflugzeug nach Katensen, dann „Auto-Landung“ auf Hannover (EDDV). | Stillstand (GS < 3 kt, 10 s) oder Zeitlimit (Standard 1500 s); Kriterien E1–E19 aus E) |
 
 Die Zielwerte (Höhe, Kurs, IAS) werden immer über die Eingabefelder der Anwendung gesetzt, so wie es
 der Nutzer tut. Nur die Testparameter dürfen je Flugzeug angepasst werden, nicht die
 Segmentfolge.
 
 Die Phasen 3 und 4 geben dem Autopiloten Höhe und Kurs vor. Sie gelten, sobald Wegpunktfolge und Auto-Höhe an den neuen Autopiloten angebunden sind.
+
+### Allgemeine Regeln für alle Tests (Stand 2026-12-13)
+
+- **Abnahmeumfang:** Jedes Flugzeug muss den kompletten Standardflug (A bis E, ein durchgehender Flug) bestehen, und zwar in zwei aufeinanderfolgenden Gesamtläufen. Teiltests dienen dazu, Grenzwerte und Regler zu berichtigen; sie ersetzen die Abnahme nicht. F (Durchstarten) ist ein eigener Teiltest.
+- **Klein/Groß:** Die Einteilung folgt aus `autopilot.large` in `aircraft-speeds.json` (true = Groß). Die Grenzen müssen für den Typ machbar sein. Weicht ein Typ ab, steht der Wert in `aircraft-speeds.json`, mit Begründung und Messung; ohne Nachweis, dass die Standardgrenze nicht machbar ist, gilt sie unverändert.
+- **Wetter:** Immer Klarer Himmel, Wind unter 5 kt, Turbulenz aus. Das Wetter wird im Simulator eingestellt (per SimConnect nicht setzbar); der Testtreiber warnt, wenn Wind oder Vertikalluft das nicht erfüllen.
+- **Toleranzen und Ausnahmespitzen** (für alle Grenzwerte der Abnahmekriterien):
+
+| Art | Beispiele | Regel |
+|-----|-----------|-------|
+| Harte Grenzen | Bodenkontakt am Gelände, Bahn verlassen, Prellen, VFE/VNO/VLO überschreiten, Mindest-IAS 1,2 × VS1, Sinkrate und g beim Aufsetzen | keine Ausnahme |
+| Genauigkeit | Querablage, Höhenabweichung, IAS-Abweichung, Nicklage, Querneigung, Kurs | Eine Spitze bis 1,25 × Grenze ist erlaubt, wenn sie insgesamt höchstens 3 s je Segment bzw. je Landestufe dauert |
+| Von der Vertikalluft abhängig | VS-Streuung, g im Flug | Bewertung nach Abzug der Vertikalluft (`windY`) |
+| Typgrenzen | Zeiten, Reaktion, IAS in der Kurve, Höhenänderung | Klein/Groß-Standard; ein Typ darf in `aircraft-speeds.json` abweichen, wenn die Grenze nachweislich nicht machbar ist |
 
 ### Interne Simulation vor dem Flugtest
 
@@ -252,7 +266,7 @@ Beispiele für ωmax: C172 bei 90 kt etwa 6,5°/s (Radius etwa 400 m). Airliner 
 #### 4. Abnahmeflug
 
 - **Ausgangslage:** ruhiger Horizontalflug auf 2000 ft (Klein) bzw. 3000 ft (Groß), AP + ALT + HDG + A/THR an. Das IAS-Feld bekommt die Reisegeschwindigkeit des Typs (`cruiseSpeedKnots`, C172 110 kt);
-  der Abnahmeflug beginnt erst, wenn sie stabil erreicht ist (im Langsamflug ist der Anstellwinkel zu hoch). Beste Bedingungen: ruhige Luft, Wind ≤ 5 kt, keine Turbulenz. Wettereinflüsse folgen später.
+  der Abnahmeflug beginnt erst, wenn sie stabil erreicht ist (im Langsamflug ist der Anstellwinkel zu hoch). Wetter: immer Klarer Himmel, Wind unter 5 kt, Turbulenz aus (siehe Allgemeine Regeln).
 - **Segmente** (Kursänderung relativ zum Kurs zu Beginn, rechts positiv, Höhe angezeigt in MSL):
 
 | Nr. | Klein | Groß |
@@ -335,16 +349,16 @@ Die Auto-Landung besteht aus 3 Stufen:
 2. Landeanflug (PA – P1 – P2 – P3 – P4) auf einer Sollkurve mit ca. 2° und 3° Gleitwinkel
 3. Landung (Abfangen, Aufsetzen hinter P4, Ausrollen bis zum Stillstand vor P5)
 
-Anflugpunkte (für alle Flugzeuge, bahnbezogen, Höhen über Bahn, Abstände vor P4 bei langer Bahn; auf kurzen Bahnen liegen P3/P4 niedriger und näher):
+Anflugpunkte (bahnbezogen, Höhen über Bahn, Abstände vor P4 bei langer Bahn; auf kurzen Bahnen liegen P3/P4 niedriger und näher). PA und P1 liegen auf der Anflughöhe des Flugzeugs: **Kleinflugzeug 1500 ft, Großflugzeug 3000 ft über Bahn** (nicht für alle Flugzeuge 1500 ft). Die Neigungen bleiben gleich (P1 bis P3 ca. 2,1°, P3 bis P4 3,0°). Darum wachsen die Abstände PA–P1, P1–P2 und P2–P3 mit dem Faktor (Anflughöhe − 500 ft) / 1000 ft (Klein 1, Groß 2,5): Die Landekurve des Großflugzeugs ist länger, damit es die Geschwindigkeit bis zur Schwelle abbauen kann.
 
-| Punkt | Abstand vor P4 | Höhe über Bahn |
-|-------|---------------:|----------------|
-| PA | ca. 6,9 NM | 1500 ft |
-| P1 | ca. 5,9 NM | 1500 ft |
-| P2 | ca. 4,5 NM | ca. 1190 ft |
-| P3 | ca. 1,4 NM | 500 ft |
-| P4 | Bahnschwelle | Punkthöhe bis 60 ft (auf kurzen Bahnen niedriger) |
-| P5 | Bahnende | 0 ft |
+| Punkt | Klein: Abstand vor P4 | Klein: Höhe über Bahn | Groß: Abstand vor P4 | Groß: Höhe über Bahn |
+|-------|---------------:|----------------|---------------:|----------------|
+| PA | ca. 6,9 NM | 1500 ft | ca. 15,2 NM | 3000 ft |
+| P1 | ca. 5,9 NM | 1500 ft | ca. 12,7 NM | 3000 ft |
+| P2 | ca. 4,5 NM | ca. 1190 ft | ca. 9,2 NM | ca. 2230 ft |
+| P3 | ca. 1,4 NM | 500 ft | ca. 1,4 NM | 500 ft |
+| P4 | Bahnschwelle | Punkthöhe bis 60 ft (auf kurzen Bahnen niedriger) | Bahnschwelle | wie Klein |
+| P5 | Bahnende | 0 ft | Bahnende | 0 ft |
 
 Aufsetzen ca. 20 % der Bahnlänge hinter P4 (höchstens 600 m, zuzüglich Typkorrektur), Stillstand bei ca. 40 % der Bahnlänge.
 
@@ -352,24 +366,29 @@ Aufsetzen ca. 20 % der Bahnlänge hinter P4 (höchstens 600 m, zuzüglich Typkor
 
 Das Bild `doc\Anflug Landsanflug.jpg` zeigt Beispiele für das Eindrehen auf PA (Beginn des Endanflugs).
 
-- AutoFly wählt den Flughafen (Bahn mindestens `landingMinimumRunwayMeters` des Typs; im Test ohne Versetzen Abstand mindestens 15 NM Groß / 8 NM Klein), berechnet ab der Flugzeugposition den kürzesten Weg Kurve – Gerade – Kurve auf die Anfluglinie und markiert ihn in der Karte. Der Kurvenradius folgt aus TAS und 24° Soll-Querneigung (mindestens 1 NM, höchstens 30° Querneigung).
-- Kleinflugzeug: enger Bogen bei ca. 75–85 kt (die Platzrunde im Bild ist Beispiel, keine Vorgabe).
+- AutoFly wählt den Flughafen (Bahn mindestens `landingMinimumRunwayMeters` des Typs; im Test ohne Versetzen Abstand mindestens 15 NM Groß / 8 NM Klein), berechnet ab der Flugzeugposition den kürzesten Weg Kurve – Gerade – Kurve auf die Anfluglinie (Landerichtung und Wegart siehe unten) und markiert ihn in der Karte.
+- Kleinflugzeug: enger Bogen bei ca. 75–85 kt.
 - Großflugzeug: großer Bogen mit flachem Anschneidewinkel, ca. 10–15 NM vor der Schwelle bei ca. 180–210 kt.
 - Ausrichten mit AP, ALT, HDG und A/THR auf Kurs und Höhe der Anfluglinie bis PA.
+- **Landerichtung und Wegart** (Vorlage: Bilder 1 bis 3 in `doc\Anflug Landsanflug.jpg`): Das Flugzeug behält zunächst seine Flugrichtung. Bahnachse ist die Linie durch beide Schwellen; „längs“ heißt Kurs weniger als 45° neben der Achse, sonst „quer“.
+  - a) **Längs** (bei einer Ost-West-Bahn Flug nach Osten oder Westen): Gewählt wird die Landerichtung, deren PA vor dem Flugzeug liegt (Peilung zu PA höchstens 90° vom Kurs); liegt PA bei beiden Richtungen vor dem Flugzeug, gilt der kürzere Eindrehweg. Ist das Flugzeug vor der Bahn (Bild 3) und reicht der Weg zum Eindrehen (kürzester Weg Kurve – Gerade – Kurve ohne Umkehr), wird direkt angeflogen. Sonst wird die Platzrunde geflogen. Die Platzrunde ist die Schleife aus Bild 1+2: Das Flugzeug fliegt geradeaus weiter, dreht eine 180°-Kurve und ist bei PA auf der Mittellinie.
+  - b) **Quer** (bei einer Ost-West-Bahn Anflug aus Nord oder Süd): Die Bahnmitte teilt die Bahn in zwei Hälften und bestimmt die Anflugseite (Bahn in der Karte waagerecht, links – Mitte – rechts): Rechts der Mitte Rechtsanflug (PA liegt am rechten Bahnende), links der Mitte Linksanflug (PA am linken Bahnende). Bei einer nicht waagerechten Bahn gilt das näher liegende Bahnende.
+- **Eindrehradius:** Er wird aus Flugzeugtyp, Querneigung und Geschwindigkeit so groß gewählt, dass das Flugzeug ihn leicht schafft. Planung mit 15 bis 18° Querneigung (Wert 16°) und der Ausrichtgeschwindigkeit des Typs (TAS und Geschwindigkeit über Grund auf der Planungshöhe, nicht die Ist-Geschwindigkeit beim Planen); mindestens 1 NM und mindestens 20 % über dem Mindestradius, den das Flugzeug mit der größten Autopilot-Querneigung bei dieser Geschwindigkeit fliegt. Der größere Wert gilt. Die Querneigung im Eindrehen bleibt unter 30° (E2).
+- **Länge der Einflugkurve:** Die Höhe, aus der die Anflugroute nach PA beginnt, ist nicht festgelegt und soll es nicht sein. Weil bei PA die Anflughöhe (Klein 1500 ft, Groß 3000 ft über Bahn) einzuhalten ist, wird der Weg bis PA mindestens so lang ausgelegt, dass der Höhenunterschied zur Anflughöhe abgebaut werden kann (Sinkgefälle für alle Flugzeuge 3°; Steiggefälle aus dem Typwert Soll-Vz Steigen bei der Ausrichtgeschwindigkeit, 25 % Reserve; Höhenunterschiede bis 50 ft zählen nicht). Reicht der kürzeste Weg Kurve – Gerade – Kurve dafür nicht, endet er früher auf der verlängerten Mittellinie, und eine Gerade führt von dort bis PA.
 
 #### 2. Der Landeanflug (PA – P1 – P2 – P3 – P4)
 
 Ab PA ist das Flugzeug auf der verlängerten Mittellinie und baut kontrolliert Geschwindigkeit und Höhe ab.
 
-- **PA bis P1:** Horizontalflug 1500 ft über Bahn, Geschwindigkeit reduzieren. Ab PA bleibt der AP-Hauptschalter an; HDG wird ausgeschaltet, die Querruderführung folgt direkt der Mittellinie (ALT bleibt aktiv).
-- **P1 bis P3:** Sinken mit ca. 2,1° (1500 auf 500 ft). Soll-IAS = DESIGN SPEED CLIMB + 20 kt. Ab P1 25 % Gas anfordern; Einziehfahrwerk fährt aus. Klappen Stufe 1 frühestens ab P2, wenn die IAS innerhalb ±2 kt der Soll-IAS liegt; Stufe 2 mittig zwischen tatsächlicher Freigabe und P3; voll bei P3 (Stufen 1 – 2 – voll, C172: 10° / 20° / 30°). Großflugzeug: Slats und Flaps typabhängig in gleicher Staffelung.
-- **P3 bis P4:** Endanflug mit 3,0° bis knapp über die Schwelle. Soll-IAS = DESIGN SPEED CLIMB (C172 ca. 74 kt).
+- **PA bis P1:** Horizontalflug auf Anflughöhe (Klein 1500 ft, Groß 3000 ft über Bahn), Geschwindigkeit reduzieren. Ab PA bleibt der AP-Hauptschalter an; HDG wird ausgeschaltet, die Querruderführung folgt direkt der Mittellinie (ALT bleibt aktiv).
+- **P1 bis P3:** Sinken mit ca. 2,1° (Klein 1500 auf 500 ft, Groß 3000 auf 500 ft). Soll-IAS = Typwert `approachSpeedKnots` (C172 85 kt, ATR 72 135 kt; ohne Typwert DESIGN SPEED CLIMB + 20 kt). Beim C172 ist 85 kt auch die Grenze (VFE) für Klappen 20° und 30° laut Handbuch. Ab P1 25 % Gas anfordern. Ist das Flugzeug zu schnell, wird zuerst verzögert: Leerlauf, dann Bremsklappen (falls vorhanden); reicht das nicht, darf das Fahrwerk (Einziehfahrwerk) ab P1 als Bremshilfe ausfahren, sonst spätestens bei P3. Klappen Stufe 1 frühestens ab P2 (für alle Flugzeuge), wenn die IAS innerhalb ±2 kt der Soll-IAS liegt; Stufe 2 mittig zwischen tatsächlicher Freigabe und P3; voll bei P3 (Stufen 1 – 2 – voll, C172: 10° / 20° / 30°). Großflugzeug: Slats und Flaps typabhängig in gleicher Staffelung.
+- **P3 bis P4:** Endanflug mit 3,0° bis knapp über die Schwelle. Soll-IAS = Typwert `finalApproachSpeedKnots` (C172 65 kt, ATR 72 120–125 kt; ohne Typwert DESIGN SPEED CLIMB, C172 ca. 74 kt).
 - Die Sinkrate folgt aus Bodengeschwindigkeit mal tan(Gleitwinkel): Kleinflugzeug ca. 350–400 ft/min, Großflugzeug (135–145 kt) ca. 500 ft/min bis P3, ca. 700–800 ft/min ab P3.
 
 #### 3. Die Landung (P4 – Aufsetzen – P5)
 
 - **Abfangen:** Es beginnt tangential aus der 3°-Linie (Teil der Sollkurve, Zeitkonstante 1,5 s mal Anfluggeschwindigkeit). Die Nase hebt sich, die Sinkrate geht auf ca. 0,6 ft/s. Schub auf Leerlauf bei Abfangbeginn, spätestens bei Typwert `LandingThrottleCutAglFeet` über Grund.
-- **Aufsetzen** (Hauptfahrwerk) ca. 20 % der Bahnlänge hinter P4, höchstens 600 m. Kleinflugzeug bei ca. 50 kt sanft; Großflugzeug gezielt und fest auf die Aufsetzzone, nicht ausgehungert.
+- **Aufsetzen** (Hauptfahrwerk) ca. 20 % der Bahnlänge hinter P4, höchstens 600 m. Kleinflugzeug bei ca. 60 kt sanft (nie unter 1,2 × VS1, C172 ca. 57 kt); Großflugzeug gezielt und fest auf die Aufsetzzone, nicht ausgehungert.
 - **Ausrollen:** Bugrad senkt sich gedämpft ab (keine Nickschwingung). Radbremsen. Großflugzeug: Spoiler (Auto-Spoiler), Autobrake und Schubumkehr, soweit das Modell sie hat. Stillstand bei ca. 40 % der Bahnlänge, vor P5. Rollweg Kleinflugzeug oft 200–400 m, Großflugzeug ca. 1500–2000 m.
 - **Lichter:** Mit dem Start der Auto-Landung an (Position, Beacon, Strobe, Landelicht, Instrumente); nach der Landung Landelicht und Strobe aus.
 
@@ -379,7 +398,7 @@ Ab PA ist das Flugzeug auf der verlängerten Mittellinie und baut kontrolliert G
 - Bahnkoordinaten: s = Längsabstand von P4 (vorwärts positiv), q = Querablage zur Mittellinie, aus lat/lon in `flugdaten.csv` und dem Bahnplan im `app-debug.log`. Soll-Höhe und Soll-Steigung aus der Sollkurve (`AutoLandDescentCurve`).
 - Auswertungshinweise: Der Bahnplan steht im `app-debug.log` (`[AutoLand] PA … P5` mit Koordinaten und absoluten Höhen, `Bahnmitte` mit Länge, Breite, Höhe und Gegenkurs, `P4 überflogen` mit Soll-IAS und Soll-Aufsetzpunkt). Nicklage Nase hoch = −`pitch`; `flaps` ist der Klappenindex (0 bis 3, Strahlflugzeuge bis 4); `brkL` und `spoilers` liegen zwischen 0 und 1; ein Durchstarten erscheint im Debugprotokoll als „Durchstarten …“.
 
-#### Abnahmekriterien (Klein / Groß; alle müssen erfüllt sein; vorläufig)
+#### Abnahmekriterien (Klein / Groß; alle müssen erfüllt sein; vorläufig; Toleranzen und Ausnahmespitzen siehe „Allgemeine Regeln“)
 
 **Stufe 1: Eindrehen**
 
@@ -387,7 +406,7 @@ Ab PA ist das Flugzeug auf der verlängerten Mittellinie und baut kontrolliert G
 |-----|-----------|
 | E1 | Gewählter Flughafen = vorgegeben (EDDV); gewählte Bahn länger als `landingMinimumRunwayMeters` des Typs. |
 | E2 | Querneigung im Eindrehen höchstens 30°; IAS unter VNO (ohne VNO: VNE minus 10 kt). |
-| E3 | Ab PA: Querablage höchstens 100 m / 200 m, Kursabweichung zur Bahn höchstens 5°, Höhe 1500 ft über Bahn ±100 ft. |
+| E3 | Ab PA: Querablage höchstens 100 m / 200 m, Kursabweichung zur Bahn höchstens 5°, Höhe = Anflughöhe (Klein 1500 ft, Groß 3000 ft) über Bahn ±100 ft. |
 
 **Stufe 2: Landeanflug**
 
@@ -417,9 +436,26 @@ Ab PA ist das Flugzeug auf der verlängerten Mittellinie und baut kontrolliert G
 
 Abnahme nur, wenn alle Kriterien in **zwei aufeinanderfolgenden Gesamtläufen** erfüllt sind (die Vertikalluft von σ 60–160 ft/min macht Einzelläufe zufällig). Das Diagramm E) liegt dem Lauf bei (siehe „Pflicht: Diagrammblatt“).
 
-Nicht Teil des Standardtests: das **Durchstarten** (Auslöser: mehr als 100 ft über Soll bei P3 oder Fahrwerk nicht unten bei P4). Es darf im Standardtest nicht auslösen (E10); als eigener Teiltest ist es vorgeschlagen.
+Nicht Teil des Standardtests: das **Durchstarten** (siehe F). Es darf im Standardtest nicht auslösen (E10).
 
-Offen (Stand 2026-12-11): `Bericht.py` bewertet das Aufsetzen noch mit dem überholten Fenster 30–70 m hinter P4 und kennt E1–E19 nicht; die Umstellung (und die Ergänzung von Querablage und Höhenabweichung im Diagramm E) erfolgt auf Auftrag. Die Typwerte der Anflug-IAS (Vorschlag `approachSpeedKnots` in `aircraft-speeds.json`; Wunsch C172 ca. 65 kt, heute DESIGN SPEED CLIMB + 20 bzw. DESIGN SPEED CLIMB, C172 ca. 94 / 74 kt) sind nicht beschlossen.
+**Diagramm E:** Höhe über der Bahnlänge bzw. dem Abstand zu P4 mit der Soll-Sinkkurve (`AutoLandDescentCurve`), Querablage, Höhenabweichung zur Sollkurve, Sinkrate, IAS, Nicklage, Klappen/Fahrwerk, Aufsetzpunkt mit Sinkrate und g-Kraft.
+
+Offen (Stand 2026-12-13): Typwerte `approachSpeedKnots` und `finalApproachSpeedKnots` je Typ (C172 85 / 65 kt, ATR 72 135 / 120–125 kt); weitere Typen erhalten sie nach ihrem Test (bis dahin DESIGN SPEED CLIMB + 20 kt bzw. DESIGN SPEED CLIMB).
+
+### F) Durchstarten (eigener Teiltest, Sollablauf, verbindlich für alle bisherigen und künftigen Tests)
+
+Quelle: `doc\Testvorgaben.txt`, Abschnitt F). Das Durchstarten gehört nicht zum Standardflug A bis E (dort darf es nicht auslösen, E10). Es wird als eigener Teiltest F geflogen.
+
+- **Auslöser:** Sobald eine sichere Landung und das Abbremsen auf der Bahn bis zum Bahnende nicht mehr möglich ist, löst AutoFly das Durchstarten aus. Bisherige Beispiele: mehr als 100 ft über Soll bei P3, Fahrwerk nicht unten bei P4.
+- **Sollverhalten:** Das Flugzeug steigt mit dem Autopiloten (AP, ALT, HDG, A/THR) auf 2000 ft (Großflugzeug 3000 ft) über Bahn und wird dort vom Autopiloten gehalten.
+- **Durchführung:** Normaler Landeanflug. Der Auslöser wird absichtlich herbeigeführt, indem das Flugzeug im Anflug kurz vor P3 deutlich zu hoch gesetzt wird (z. B. 450 ft über Soll; nur 150 ft lösen nicht aus, weil der Anflug dann noch mit höchstens 5° Bahnneigung korrigierbar ist).
+
+| Nr. | Kriterium |
+|-----|-----------|
+| F1 | Das Durchstarten wird von AutoFly ausgelöst, bevor das Flugzeug aufsetzt; danach kein Bodenkontakt. |
+| F2 | Schub auf Startleistung binnen 3 s nach der Auslösung; Steigrate positiv binnen 5 s und danach nie unter 0 ft/min bis zur Zielhöhe. |
+| F3 | Kursabweichung zum Bahnkurs im Steigflug höchstens 5°; IAS nie unter 1,2 × VS1; Klappen und Fahrwerk nur innerhalb der Typgrenzen (VFE, VLO). |
+| F4 | Zielhöhe 2000 ft (Großflugzeug 3000 ft) über Bahn erreicht, Überschwingen höchstens 100 ft (Klein) / 150 ft (Groß), danach hält der Autopilot die Höhe auf ±50 ft. |
 
 ## Wiederholung ab einer Phase (Absturz, Abbruch, Regleränderung)
 
@@ -487,7 +523,7 @@ Ergebnis steht als `Vergleich_A_vs_B.md` in `Protokoll\`.
 | Aufsetzen | Kriterien E12–E18 aus E) (Soll-Aufsetzpunkt ca. 20 % der Bahnlänge hinter P4, höchstens 600 m; Sinkrate ≤ 300 ft/min Klein bzw. ≤ 360 ft/min Groß; kein Prellen; Stillstand bei ca. 40 % der Bahnlänge) |
 
 Die Richtwerte sind kein Abbruchkriterium der Regelung, sondern dienen dem Vergleich der Läufe.
-Hinweis: `Bericht.py` bewertet das Aufsetzen noch mit dem überholten Fenster 30–70 m hinter P4; maßgeblich sind die Kriterien E1–E19 aus E). Die Umstellung von `Bericht.py` ist noch offen.
+Hinweis: `Bericht.py` bewertet die Landung nach den Kriterien E1–E19 aus E) und den Durchstart-Teiltest nach F1–F4 (Phasentyp `durchstarten`); Toleranzen und Ausnahmespitzen nach „Allgemeine Regeln“. Nicht messbar sind Kriterien, für die Daten fehlen (z. B. VS1 beim ATR); sie stehen als „nicht messbar“ im Bericht.
 Hinweis: `Flugtest.ps1` und `Bericht.py` fliegen und bewerten die Manöver noch nach dem früheren Profil, bis sie auf B) umgestellt sind.
 
 ## Regeln für Änderungen und Auswertung

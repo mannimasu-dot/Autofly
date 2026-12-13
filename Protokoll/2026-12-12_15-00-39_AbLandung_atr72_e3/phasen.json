@@ -1,0 +1,92 @@
+{
+    "stamp":  "2026-12-12_15-00-39",
+    "ab":  "Landung",
+    "referenz":  "C:\\Users\\manfr\\AppData\\Local\\Temp\\ref_atr72",
+    "status":  "laeuft",
+    "flugzeug":  "ATR 72-600 Highline 01",
+    "commit":  "bd22d19",
+    "geaendert":  224,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  2000,
+                      "SideMeters":  8000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  3000,
+                      "Grossflugzeug":  true,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2234,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  8000,
+                      "RouteTimeoutSeconds":  1200,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "vorversatz",
+                       "name":  "Landevorbereitung AP/ALT/HDG/A-THR",
+                       "t0":  1.09,
+                       "t1":  128.95,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  52.493142,
+                                    "lon":  9.570693,
+                                    "alt":  3776.8,
+                                    "agl":  3623.228,
+                                    "hdgTrue":  276.8268,
+                                    "hdgMag":  272.9452,
+                                    "ias":  146.3881,
+                                    "thr":  24.06616,
+                                    "trim":  1.5,
+                                    "flaps":  0
+                                },
+                       "luftversatz":  {
+                                           "lat":  52.446059,
+                                           "lon":  10.005225,
+                                           "alt":  3011.646,
+                                           "agl":  2827.387,
+                                           "hdgTrue":  277.0121,
+                                           "hdgMag":  273.0168,
+                                           "ias":  210.081,
+                                           "thr":  24.06616,
+                                           "trim":  1.5,
+                                           "flaps":  0
+                                       },
+                       "stabil":  {
+                                      "lat":  52.460111,
+                                      "lon":  9.821164,
+                                      "alt":  3026.327,
+                                      "agl":  2772.565,
+                                      "hdgTrue":  276.9455,
+                                      "hdgMag":  272.9996,
+                                      "ias":  190.5401,
+                                      "thr":  38.96484,
+                                      "trim":  0.8879974,
+                                      "flaps":  0
+                                  }
+                   },
+                   {
+                       "typ":  "landung",
+                       "name":  "Landung",
+                       "t0":  128.95,
+                       "t1":  null,
+                       "ergebnis":  "laeuft",
+                       "snap":  {
+                                    "lat":  52.460113,
+                                    "lon":  9.82115,
+                                    "alt":  3026.308,
+                                    "agl":  2772.556,
+                                    "hdgTrue":  276.9454,
+                                    "hdgMag":  272.9995,
+                                    "ias":  190.5402,
+                                    "thr":  39.02588,
+                                    "trim":  0.8880572,
+                                    "flaps":  0
+                                }
+                   }
+               ]
+}

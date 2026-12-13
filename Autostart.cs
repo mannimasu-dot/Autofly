@@ -377,6 +377,9 @@ public sealed class AutostartClimbLaw(AutostartTypeValues type)
     private double rpmLimit = 100.0;
     private bool throttleChanged;
 
+    /// <summary>Bei festem Höhenruder (offene Steuerung) folgt die Sollnase der tatsächlichen Nicklage, damit der Höhenfang stoßfrei beginnt.</summary>
+    public void FollowPitch(double noseUpDegrees) => pitchCommand = noseUpDegrees;
+
     public AutostartClimbLawOutput Step(double gapSeconds, double indicatedAirspeedKnots, double verticalSpeedFpm,
         double noseUpDegrees, double altitudeFeet, double aboveGroundFeet, double? throttlePercent = null, double? engineRpm = null)
     {
@@ -464,6 +467,13 @@ public sealed class AutostartClimbLaw(AutostartTypeValues type)
             }
             double goalThrottle = Math.Min(capture && type.LevelThrottlePercent > 0
                 ? Math.Min(type.LevelThrottlePercent, throttleStart) : throttleStart, rpmLimit);
+            if (positiveClimbConfirmed && aboveGroundFeet >= type.ClimbThrottleFromFeet)
+            {
+                // Phase 2 ohne Typwert: Startleistung bleibt; Phase 3 kann eine eigene Steigleistung haben.
+                double climbLever = acceleration && type.AccelerationThrottlePercent > 0 ? type.AccelerationThrottlePercent : type.ClimbThrottlePercent;
+                if (climbLever > 0)
+                    goalThrottle = Math.Min(goalThrottle, climbLever);
+            }
             double previousThrottle = throttleCommand;
             throttleCommand += Math.Clamp(goalThrottle - throttleCommand, -ThrottleReduceRatePercentPerSecond * gap,
                 ThrottleRestoreRatePercentPerSecond * gap);
@@ -498,6 +508,11 @@ public sealed class AutostartInitialClimbController
     private const double SollablaufTimeoutSeconds = 400.0;
     // Höhenruder-Ausgabe im Sollablauf höchstens 10 Prozentpunkte je Sekunde: keine Sprünge beim Übergang aus der Rotation.
     private const double ElevatorSlewPerSecond = 0.10;
+    // Festes Steig-Höhenruder (Typwert): Anfahrt aus dem Rotationsruder mit höchstens 2,5 Prozentpunkten je Sekunde, erst ab dieser Höhe über Grund.
+    private const double ElevatorHoldRatePerSecond = 0.025;
+    private const double ElevatorHoldStartAboveGroundFeet = 100.0;
+    // Obergrenze der Nicklage in Phase 3: Beschleunigungs-Nicklage plus dieser Abstand.
+    private const double AccelerationPitchMarginDegrees = 3.0;
     // Vorläufige lokale Grenzen, nicht aus Pomax oder den Joystick-Prozenten abgeleitet:
     // maximal +/-5 % Quertrimmung und maximal 0,5 Prozentpunkte Änderung je Sekunde.
     public const double MaximumAileronTrimPosition = 0.05;
@@ -513,6 +528,27 @@ public sealed class AutostartInitialClimbController
     private double lastElevator = double.NaN;
     private long lastClimbDebugTicks;
     private AutostartFlightOutput output = new(AutostartFlightStage.InitialClimb, false, 0, 0, true, null);
+
+    private AutopilotController? captureController;
+    private AutopilotSettings? captureSettings;
+
+    // Höhenfang mit dem Regelkern des Autopiloten (nur Höhe, ohne Schub und Kurs): Flugbahnregelung mit Vz-Vorgabe aus der Resthöhe.
+    // Der Regler startet stoßfrei aus dem zuletzt befohlenen Höhenruder; der Schub bleibt beim Autostart (Dauerleistung).
+    private double CaptureElevatorByAutopilot(AutostartFlightInput input, double noseUp, double elevatorBase)
+    {
+        double altitude = input.AltitudeFeet ?? 0.0;
+        AutostartTypeValues typed = plan ?? throw new InvalidOperationException("Höhenfang ohne Autostart-Typwerte.");
+        captureController ??= new AutopilotController();
+        captureSettings ??= AutopilotSettings.Resolve(profile.Speeds?.Autopilot, new AutopilotModel(0.0, 0.0, typed.ClimbSpeedKnots, 0.0,
+            profile.Speeds?.VnoKnots ?? 0.0, profile.Speeds?.VneKnots ?? 0.0, typed.MaximumRpm));
+        double heading = input.TrueHeadingDegrees ?? 0.0;
+        AutopilotInput apInput = new(input.SampleUtc, input.IndicatedAirspeedKnots, input.IndicatedAirspeedKnots * (1.0 + 0.02 * altitude / 1000.0),
+            altitude, input.VerticalSpeedFeetPerMinute, noseUp, -input.BankDegrees, heading, elevatorBase, 0.0, 0.0, 0.0,
+            input.ThrottlePercent ?? 0.0, 0.0, 0.0, 0.0, false);
+        AutopilotOutput captured = captureController.Update(apInput, new AutopilotTargets(typed.TargetAltitudeFeet, heading,
+            input.IndicatedAirspeedKnots), new AutopilotModes(true, true, false, false), captureSettings);
+        return captured.ElevatorPosition ?? elevatorBase;
+    }
 
     public AutostartFlightOutput Update(AutostartFlightInput input, DateTime nowUtc)
     {
@@ -586,13 +622,36 @@ public sealed class AutostartInitialClimbController
             input.AltitudeFeet.Value, input.AboveGroundFeet, input.ThrottlePercent, input.EngineRpm);
         double targetNoseUp = law.TargetNoseUpDegrees;
         double elevatorBase = double.IsNaN(lastElevator) ? input.ElevatorPercent / 100.0 : lastElevator;
+        // Festes Steig-Höhenruder wie der feste Steigschub: offene Steuerung mit Typwert, nur die Nick-Grenzen greifen ein.
+        bool holdElevator = plan.HoldClimbElevator && law.Segment != "Fang" &&
+            input.AboveGroundFeet >= (plan.ClimbElevatorHoldStartFeet > 0 ? plan.ClimbElevatorHoldStartFeet : ElevatorHoldStartAboveGroundFeet) &&
+            (law.Segment == "Phase3" ? plan.AccelerationElevatorPercent > 0 || plan.ClimbElevatorPercent > 0 : plan.ClimbElevatorPercent > 0);
         double elevator;
+        if (plan.CaptureWithAutopilot && law.Segment == "Fang")
+        {
+            elevator = CaptureElevatorByAutopilot(input, noseUp, elevatorBase);
+            elevatorIntegral = double.NaN;
+        }
+        else if (holdElevator)
+        {
+            bool acceleration = law.Segment == "Phase3";
+            double hold = (acceleration && plan.AccelerationElevatorPercent > 0
+                ? plan.AccelerationElevatorPercent : plan.ClimbElevatorPercent) / 100.0;
+            double upperLimit = acceleration ? plan.AccelerationPitchDegrees + AccelerationPitchMarginDegrees : plan.ClimbPitchMaxDegrees;
+            double correction = plan.PitchProportionalGain * (Math.Max(plan.ClimbPitchMinDegrees - noseUp, 0.0) - Math.Max(noseUp - upperLimit, 0.0));
+            double holdSlew = ElevatorHoldRatePerSecond * Math.Min(gap, 0.25);
+            elevator = Math.Clamp(Math.Clamp(hold + correction, -1.0, 1.0), elevatorBase - holdSlew, elevatorBase + holdSlew);
+            // Integralanteil und Sollnase des Höhenfangs starten stoßfrei aus dem tatsächlichen Zustand.
+            elevatorIntegral = double.NaN;
+            climbLaw.FollowPitch(noseUp);
+        }
+        else
         {
             // Lageregler: P auf den Nickfehler, D auf die Nickrate, I mit Anti-Windup; stoßfrei aus dem Höhenruder der Rotation.
             double pitchErr = targetNoseUp - noseUp;
             // Nach der Rotation passt das Rotationsruder (ca. 10 %) nicht zum Steigflug (ca. 3-4 %): Typwert als Startwert des Integrals.
             if (double.IsNaN(elevatorIntegral))
-                elevatorIntegral = plan.ClimbElevatorPercent > 0
+                elevatorIntegral = plan.ClimbElevatorPercent > 0 && !plan.HoldClimbElevator
                     ? plan.ClimbElevatorPercent / 100.0
                     : elevatorBase - plan.PitchProportionalGain * pitchErr + plan.PitchRateGain * noseUpRate;
             double demand = elevatorIntegral + plan.PitchProportionalGain * pitchErr - plan.PitchRateGain * noseUpRate;
@@ -603,7 +662,7 @@ public sealed class AutostartInitialClimbController
             elevator = Math.Clamp(Math.Clamp(demand, -1.0, 1.0), elevatorBase - slew, elevatorBase + slew);
         }
         // Ausgabeanpassung für Flugzeuge mit Stick-Achse (Fly-by-wire): die Soll-Nicklage bleibt dieselbe.
-        if (profile.ClimbPitchStickPerDegree is double stickPerDegree)
+        if (!holdElevator && profile.ClimbPitchStickPerDegree is double stickPerDegree)
         {
             double limit = profile.ClimbPitchStickLimitPercent / 100.0;
             double wanted = Math.Clamp((stickPerDegree * (targetNoseUp - noseUp) -
@@ -615,7 +674,7 @@ public sealed class AutostartInitialClimbController
         if (Environment.TickCount64 - lastClimbDebugTicks >= 500)
         {
             lastClimbDebugTicks = Environment.TickCount64;
-            string lawText = FormattableString.Invariant($" seg={law.Segment} vSoll={law.TargetSpeedKnots:F1} vFehler={law.SpeedErrorKnots:F1} alt={input.AltitudeFeet:F0}");
+            string lawText = FormattableString.Invariant($" seg={law.Segment} vSoll={law.TargetSpeedKnots:F1} vFehler={law.SpeedErrorKnots:F1} alt={input.AltitudeFeet:F0} hold={holdElevator} thrIst={input.ThrottlePercent:F1} thrSoll={law.ThrottlePercent:F1} vs={input.VerticalSpeedFeetPerMinute:F0}");
             Debug.WriteLine(FormattableString.Invariant($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} - [Steigflug] AGL={input.AboveGroundFeet:F0} IAS={input.IndicatedAirspeedKnots:F1} nose={noseUp:F2} rate={noseUpRate:F2} soll={targetNoseUp:F2} elevIst={input.ElevatorPercent:F1} elevSoll={elevator * 100:F2} gap={gap:F3}{lawText}"));
         }
 

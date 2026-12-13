@@ -64,6 +64,18 @@ public sealed record AutopilotTypeValues
     // Verlässliche Steigrate (ft/min) bei Vy für die Anstiegsrampe der Auto-Höhe (etwas unter der gemessenen); ohne Angabe die Hälfte von MaxClimbVerticalSpeedFpm.
     public double? BestClimbRateFpm { get; init; }
     public double? TrimOffloadRadiansPerSecond { get; init; }
+    // Fangzeit der Höhenregelung: Soll-Vz = Resthöhe / Fangzeit (Standard 10 s); länger = weicheres Einfangen mit weniger Überschwingen.
+    public double? CaptureSeconds { get; init; }
+    // Glättung der Schubausgabe: Zeitkonstante (s) eines Tiefpasses auf den rampenbegrenzten Schubbefehl (rundet die Ecken der Rampen ab); 0 = aus (Standard).
+    public double? ThrottleSmoothingSeconds { get; init; }
+    // Zusatzschub je 1000 ft Hoehe fuer den Reiseflug bei gleicher IAS (duenne Luft: mehr Schub); cruiseThrottlePercent gilt dann auf Meereshoehe. 0 = Reiseschub unabhaengig von der Hoehe (Standard).
+    public double? CruiseThrottlePercentPerThousandFeet { get; init; }
+    // Untere Grenze der Soll-IAS und Beginn des Langsamflug-Schutzes (10 kt darüber). Ohne Angabe 1,3 x VS1 des Simulators (VS1 gilt ohne Klappen und ist im Landeanflug zu hoch). Der Anstellwinkel-Schutz bleibt unabhängig davon aktiv.
+    public double? MinimumSpeedKnots { get; init; }
+    // Anflug-IAS der Auto-Landung (Testvorschrift E): approachSpeedKnots gilt P1-P3 (zugleich Klappenfreigabeband), finalApproachSpeedKnots P3-P4.
+    // Ohne Angabe: DESIGN SPEED CLIMB + 20 kt bzw. DESIGN SPEED CLIMB (Profilwert LandingFinalSpeedKnots, falls gesetzt).
+    public double? ApproachSpeedKnots { get; init; }
+    public double? FinalApproachSpeedKnots { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsValid => new[] { MaxBankDegrees, ClimbVerticalSpeedFpm, DescentVerticalSpeedFpm, MaxClimbVerticalSpeedFpm,
@@ -72,7 +84,7 @@ public sealed record AutopilotTypeValues
         MaxRollRateDegreesPerSecond, MaxPitchRateDegreesPerSecond, GainReferenceKnots, PitchProportionalGain, PitchIntegralGain,
         PitchRateGain, ElevatorSlewPerSecond, SpeedPitchPerKnotDegrees, SpeedPitchIntegralPerKnotSecond, FlightPathProportionalGain,
         FlightPathIntegralGain, TurnPitchDegrees, AileronBankGain, AileronRateGain, AileronIntegralGain, HeadingTimeSeconds,
-        ThrottleSpeedProportionalGain, ThrottleSpeedIntegralGain, ThrottlePercentPerFlightPathDegree, ThrottleHoldFlightPathFeedforward, ThrottleSpeedFilterSeconds, ThrottleSpeedLeadSeconds, AlphaFilterSeconds, TrimOffloadRadiansPerSecond }
+        ThrottleSpeedProportionalGain, ThrottleSpeedIntegralGain, ThrottlePercentPerFlightPathDegree, ThrottleHoldFlightPathFeedforward, ThrottleSpeedFilterSeconds, ThrottleSpeedLeadSeconds, AlphaFilterSeconds, TrimOffloadRadiansPerSecond, CaptureSeconds, ThrottleSmoothingSeconds, CruiseThrottlePercentPerThousandFeet, MinimumSpeedKnots, ApproachSpeedKnots, FinalApproachSpeedKnots }
         .All(value => value is null || (double.IsFinite(value.Value) && value.Value >= 0.0)) &&
         (PitchMinDegrees is null || double.IsFinite(PitchMinDegrees.Value)) &&
         (ZeroLiftAlphaDegrees is null || double.IsFinite(ZeroLiftAlphaDegrees.Value)) &&
@@ -142,6 +154,9 @@ public sealed record AutopilotSettings
     public double MaxAlphaDegrees { get; init; } = 10.0;
     public double CruiseSpeedKnots { get; init; }
     public double TrimOffloadRadiansPerSecond { get; init; } = 0.02;
+    public double CaptureSeconds { get; init; } = 10.0;
+    public double ThrottleSmoothingSeconds { get; init; }
+    public double CruiseThrottlePercentPerThousandFeet { get; init; }
 
     /// <summary>Löst Typwerte (aircraft-speeds.json) und Modelldaten zu vollständigen Einstellungen auf.</summary>
     public static AutopilotSettings Resolve(AutopilotTypeValues? typed, AutopilotModel model)
@@ -181,7 +196,7 @@ public sealed record AutopilotSettings
             LoadFactorMaximum = t.LoadFactorMaximum ?? (large ? 1.15 : 1.25),
             MaxRollRateDegreesPerSecond = t.MaxRollRateDegreesPerSecond ?? (large ? 3.0 : 6.0),
             MaxPitchRateDegreesPerSecond = t.MaxPitchRateDegreesPerSecond ?? (large ? 2.0 : 2.5),
-            MinimumSpeedKnots = 1.3 * vs1,
+            MinimumSpeedKnots = t.MinimumSpeedKnots is > 0.0 ? t.MinimumSpeedKnots.Value : 1.3 * vs1,
             MaximumTargetSpeedKnots = ceiling,
             HardSpeedLimitKnots = hard,
             GainReferenceKnots = t.GainReferenceKnots ?? (model.ClimbSpeedKnots > 0 ? model.ClimbSpeedKnots : 80.0),
@@ -208,7 +223,10 @@ public sealed record AutopilotSettings
             ZeroLiftAlphaDegrees = t.ZeroLiftAlphaDegrees ?? -6.0,
             MaxAlphaDegrees = t.MaxAlphaDegrees ?? 10.0,
             CruiseSpeedKnots = t.CruiseSpeedKnots ?? 0.0,
-            TrimOffloadRadiansPerSecond = t.TrimOffloadRadiansPerSecond ?? 0.02
+            TrimOffloadRadiansPerSecond = t.TrimOffloadRadiansPerSecond ?? 0.02,
+            CaptureSeconds = Math.Max(t.CaptureSeconds ?? 10.0, 3.0),
+            ThrottleSmoothingSeconds = t.ThrottleSmoothingSeconds ?? 0.0,
+            CruiseThrottlePercentPerThousandFeet = t.CruiseThrottlePercentPerThousandFeet ?? 0.0
         };
     }
 }
@@ -256,7 +274,6 @@ public sealed class AutopilotController
     private const double KnotsToMetersPerSecond = 0.514444;
     private const double FeetPerMinuteToMetersPerSecond = 0.00508;
     private const double HardBankDegrees = 30.0;
-    private const double CaptureSeconds = 10.0;
     private const double LevelChangeEnterMinimumFeet = 150.0;
     private const double LevelChangeExitMinimumFeet = 60.0;
     private const double RpmReleaseMarginRpm = 40.0;
@@ -347,6 +364,7 @@ public sealed class AutopilotController
     // Schub
     private bool throttleEngaged;
     private double throttleCommand;
+    private double throttleOutput;
     private double throttleBase;
     private bool levelChangeThrottleActive;
     private double holdTransitionWeight;
@@ -461,8 +479,10 @@ public sealed class AutopilotController
                 trimCommand = input.ElevatorTrimRadians;
             }
             double absoluteError = Math.Abs(altitudeError);
-            double captureFeet = Math.Abs(verticalSpeedFiltered) / 6.0;
-            double enterFeet = Math.Max(LevelChangeEnterMinimumFeet, 1.3 * captureFeet);
+            double captureFeet = Math.Abs(verticalSpeedFiltered) * settings.CaptureSeconds / 60.0;
+            // Die Untergrenze wächst mit der Fangzeit (Standard 10 s = 150 ft): Fällt die Vz im Fang kurz unter den geforderten Wert,
+            // darf das nicht zurück in den Level-Change (Schubsprung nach oben) führen.
+            double enterFeet = Math.Max(LevelChangeEnterMinimumFeet * Math.Max(settings.CaptureSeconds / 10.0, 1.0), 1.3 * captureFeet);
             if (throttleRequested)
             {
                 if (!levelChange && absoluteError > enterFeet)
@@ -479,7 +499,7 @@ public sealed class AutopilotController
                     // Erwartete Bahnneigung bei festem Schub vorsteuern, damit die Geschwindigkeit beim Wechsel nicht wegläuft:
                     // Steigflug aus dem Schubüberschuss gegenüber der Reiseflugleistung, Sinkflug im Leerlauf als Anteil des Vz-Maximums.
                     double expectedGamma = altitudeError > 0
-                        ? Math.Max(0.0, settings.ClimbThrottlePercent - settings.CruiseThrottlePercent) / Math.Max(settings.ThrottlePercentPerFlightPathDegree, 1.0)
+                        ? Math.Max(0.0, settings.ClimbThrottlePercent - settings.CruiseThrottlePercent - settings.CruiseThrottlePercentPerThousandFeet * input.AltitudeFeet / 1000.0) / Math.Max(settings.ThrottlePercentPerFlightPathDegree, 1.0)
                         : FlightPathDegrees(-LevelChangeDescentFraction * settings.MaxDescentVerticalSpeedFpm, tas);
                     speedPitchIntegral = pitchCommand + (expectedGamma - gamma) -
                         settings.SpeedPitchPerKnotDegrees * (iasFiltered - speedTarget);
@@ -507,7 +527,7 @@ public sealed class AutopilotController
                 verticalMode = throttleRequested ? "Fang" : "Vz";
                 double limitUp = throttleRequested ? settings.MaxClimbVerticalSpeedFpm : settings.ClimbVerticalSpeedFpm;
                 double limitDown = throttleRequested ? settings.MaxDescentVerticalSpeedFpm : settings.DescentVerticalSpeedFpm;
-                targetVerticalSpeed = Math.Clamp(altitudeError * (60.0 / CaptureSeconds), -limitDown, limitUp);
+                targetVerticalSpeed = Math.Clamp(altitudeError * (60.0 / settings.CaptureSeconds), -limitDown, limitUp);
                 if (lowSpeed > 0.0)
                     targetVerticalSpeed = Math.Min(targetVerticalSpeed, 0.0);
                 double gammaCommand = FlightPathDegrees(targetVerticalSpeed, tas);
@@ -564,6 +584,7 @@ public sealed class AutopilotController
             {
                 throttleEngaged = true;
                 throttleCommand = input.ThrottleLeverPercent;
+                throttleOutput = throttleCommand;
                 throttleBase = input.ThrottleLeverPercent - settings.ThrottlePercentPerFlightPathDegree * gamma;
                 speedForThrust = iasFiltered;
                 verticalSpeedBias = 0.0;
@@ -572,6 +593,7 @@ public sealed class AutopilotController
             double idle = settings.IdleThrottlePercent;
             double ceiling = Math.Max(idle, settings.ContinuousThrottlePercent);
             double thrustTarget;
+            double altitudeThrust = settings.CruiseThrottlePercentPerThousandFeet * input.AltitudeFeet / 1000.0;
             if (modes.Altitude && levelChange)
             {
                 bool climb = altitudeError > 0;
@@ -586,10 +608,11 @@ public sealed class AutopilotController
                     : -verticalSpeedFiltered - VerticalSpeedLimitStart * settings.MaxDescentVerticalSpeedFpm;
                 verticalSpeedBias = Math.Clamp(verticalSpeedBias + VerticalSpeedLimitIntegralGain * excess * dt, 0.0, 100.0);
                 thrustTarget = Math.Clamp(climb ? thrustTarget - verticalSpeedBias : thrustTarget + verticalSpeedBias, idle, ceiling);
-                // Ausgangswert fürs Abfangen: der gemerkte Reiseflugschub (gleiche IAS), sonst der Typwert Reiseflugleistung.
+                // Ausgangswert fürs Abfangen: der gemerkte Reiseflugschub (gleiche IAS), sonst der Typwert Reiseflugleistung;
+                // beide werden auf die aktuelle Höhe umgerechnet (Typwert cruiseThrottlePercentPerThousandFeet).
                 throttleBase = levelThrustMemoryValid && Math.Abs(speedTarget - levelThrustMemorySpeed) <= 4.0
-                    ? Math.Clamp(levelThrustMemory, idle, ceiling)
-                    : Math.Clamp(settings.CruiseThrottlePercent, idle, ceiling);
+                    ? Math.Clamp(levelThrustMemory + altitudeThrust, idle, ceiling)
+                    : Math.Clamp(settings.CruiseThrottlePercent + altitudeThrust, idle, ceiling);
             }
             else
             {
@@ -616,8 +639,9 @@ public sealed class AutopilotController
                 levelStableSeconds = stableLevel ? levelStableSeconds + dt : 0.0;
                 if (levelStableSeconds > 8.0)
                 {
+                    double levelThrust = throttleCommand - altitudeThrust;
                     levelThrustMemory = levelThrustMemoryValid && Math.Abs(speedTarget - levelThrustMemorySpeed) <= 4.0
-                        ? Lpf(levelThrustMemory, throttleCommand, dt, 8.0) : throttleCommand;
+                        ? Lpf(levelThrustMemory, levelThrust, dt, 8.0) : levelThrust;
                     levelThrustMemoryValid = true;
                     levelThrustMemorySpeed = speedTarget;
                 }
@@ -638,7 +662,11 @@ public sealed class AutopilotController
             double step = settings.ThrottleSlewPercentPerSecond * slewFactor * dt;
             double protectedStep = protectionLimit < throttleCommand ? 10.0 * dt : step;
             throttleCommand = Math.Clamp(thrustTarget, throttleCommand - Math.Max(step, protectedStep), throttleCommand + step);
-            throttle = throttleCommand;
+            // Tiefpass auf den rampenbegrenzten Befehl: weiche Schubaenderungen ohne Ecken; die Schutzgrenze bleibt hart.
+            throttleOutput = settings.ThrottleSmoothingSeconds > 0.0
+                ? Math.Min(Lpf(throttleOutput, throttleCommand, dt, settings.ThrottleSmoothingSeconds), Math.Max(protectionLimit, idle))
+                : throttleCommand;
+            throttle = throttleOutput;
         }
         else
         {

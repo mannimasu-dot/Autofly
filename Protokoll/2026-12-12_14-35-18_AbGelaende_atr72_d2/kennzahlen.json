@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-12_14-35-18",
+ "flugzeug": "ATR 72-600 Highline 01",
+ "ab": "Gelaende",
+ "status": "ok",
+ "kennzahlen": {
+  "gelaende_hoehe.dauer": 600.38,
+  "gelaende_hoehe.dauer_sim": 600.39,
+  "gelaende_hoehe.agl_soll": 1000.0,
+  "gelaende_hoehe.agl_err_mean": 618.73,
+  "gelaende_hoehe.agl_err_std": 473.81,
+  "gelaende_hoehe.agl_unterschreitung": 457.2,
+  "gelaende_hoehe.agl_ueberschreitung": 1521.88,
+  "gelaende_hoehe.agl_min": 542.8,
+  "gelaende_hoehe.agl_max": 2521.88,
+  "gelaende_hoehe.anteil_200ft": 21.62,
+  "gelaende_hoehe.gelaende_min": 419.78,
+  "gelaende_hoehe.gelaende_max": 3425.49,
+  "gelaende_hoehe.vs_max": 1816.68,
+  "gelaende_hoehe.ias_min": 178.45,
+  "gelaende_hoehe.ias_max": 222.52,
+  "gelaende_hoehe.bank_max": 0.33,
+  "gelaende_hoehe.kurs_abw_max": 0.16
+ }
+}

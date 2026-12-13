@@ -95,6 +95,12 @@ public class AutoPilot
     private readonly AutopilotController controller = new();
     private AutopilotSettings? settings;
     private AutopilotModel? settingsModel;
+#if DEBUG
+    private DateTime typeValuesStampUtc;
+    private DateTime nextTypeValuesCheckUtc;
+    private AutopilotTypeValues? liveTypeValues;
+    private string? liveTypeValuesColumn;
+#endif
     private string? frameTitle;
     private DateTime lastFrameUtc;
     private DateTime lastLogUtc;
@@ -303,12 +309,19 @@ public class AutoPilot
             ResetState();
         }
         AircraftProfile profile = AircraftProfile.Active;
+#if DEBUG
+        ReloadTypeValues(profile, now);
+        AutopilotTypeValues? typeValues = liveTypeValues is not null && liveTypeValuesColumn == profile.Speeds?.Column
+            ? liveTypeValues : profile.Speeds?.Autopilot;
+#else
+        AutopilotTypeValues? typeValues = profile.Speeds?.Autopilot;
+#endif
         AutopilotModel model = new(f.Vs1, f.Vc, f.ClimbSpeed, f.TypicalDescentRate,
             profile.Speeds?.VnoKnots ?? 0.0, profile.Speeds?.VneKnots ?? 0.0,
             profile.AutostartTypeValues?.MaximumRpm ?? 0.0);
         if (settings is null || settingsModel != model)
         {
-            settings = AutopilotSettings.Resolve(profile.Speeds?.Autopilot, model);
+            settings = AutopilotSettings.Resolve(typeValues, model);
             settingsModel = model;
             Debug.WriteLine(FormattableString.Invariant(
                 $"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Autopilot] Typwerte {(settings.Large ? "Groß" : "Klein")}: Bank {settings.MaxBankDegrees:F0}°, Nick {settings.PitchMinDegrees:F0}…{settings.PitchMaxDegrees:F0}°, Vz {settings.ClimbVerticalSpeedFpm:F0}/{settings.DescentVerticalSpeedFpm:F0} ft/min, IAS {settings.MinimumSpeedKnots:F0}…{settings.MaximumTargetSpeedKnots:F0} kt"));
@@ -346,6 +359,28 @@ public class AutoPilot
     }
 
     private bool HasHeldSurface => elevatorHeld.HasValue || aileronHeld.HasValue;
+
+#if DEBUG
+    // Entwicklungshilfe (nur Debug): Ändert sich aircraft-speeds.json neben der EXE, werden die Autopilot-Typwerte im Flug neu gelesen.
+    private void ReloadTypeValues(AircraftProfile profile, DateTime now)
+    {
+        if (now < nextTypeValuesCheckUtc || profile.Speeds is not { } speeds)
+            return;
+        nextTypeValuesCheckUtc = now.AddSeconds(1);
+        DateTime stamp = File.GetLastWriteTimeUtc(Path.Combine(AppContext.BaseDirectory, AircraftSpeedTable.FileName));
+        if (typeValuesStampUtc == default)
+            typeValuesStampUtc = stamp;
+        if (stamp == typeValuesStampUtc || AircraftConfiguration.Current.TryReadBundledSpeeds() is not { } table)
+            return;
+        typeValuesStampUtc = stamp;
+        if (table.FirstOrDefault(s => s.Column == speeds.Column)?.Autopilot is not { } values)
+            return;
+        liveTypeValues = values;
+        liveTypeValuesColumn = speeds.Column;
+        settings = null;
+        Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Autopilot] Typwerte aus {AircraftSpeedTable.FileName} neu gelesen");
+    }
+#endif
 
     private void Apply(SimConnect connection, AutopilotOutput output, int engines, DateTime now)
     {

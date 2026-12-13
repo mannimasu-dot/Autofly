@@ -1,0 +1,53 @@
+{
+    "stamp":  "2026-12-12_14-35-18",
+    "ab":  "Gelaende",
+    "referenz":  "C:\\Users\\manfr\\source\\repos\\AutoFly\\Protokoll\\2026-12-12_14-13-52_AbFuenfeck_atr72_cd1",
+    "status":  "ok",
+    "flugzeug":  "ATR 72-600 Highline 01",
+    "commit":  "bd22d19",
+    "geaendert":  219,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  2000,
+                      "SideMeters":  8000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  3000,
+                      "Grossflugzeug":  true,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2234,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  8000,
+                      "RouteTimeoutSeconds":  1200,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "gelaende",
+                       "name":  "Auto-Hoehe Bad Grund (600 s ab Versatz)",
+                       "t0":  5.76,
+                       "t1":  606.14,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  51.809971,
+                                    "lon":  10.237718,
+                                    "alt":  2233.726,
+                                    "agl":  1134.68,
+                                    "hdgTrue":  93.77252,
+                                    "hdgMag":  89.74366,
+                                    "ias":  196.7055,
+                                    "thr":  38.85498,
+                                    "trim":  0.5399013,
+                                    "flaps":  0
+                                },
+                       "sim_start":  63919464393.733,
+                       "t_auto_hoehe":  15.02,
+                       "athr":  true,
+                       "dauer_sim_s":  600.38700103759766
+                   }
+               ]
+}

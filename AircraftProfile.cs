@@ -168,8 +168,14 @@ public sealed record AircraftProfile
     // Null behält die bisherige Wegpunktführung bei. Die Werte beschreiben die Kurvenauslegung, nicht den HDG-Regler.
     public double? WaypointTurnBankDegrees { get; init; }
     public double WaypointTurnResponseSeconds { get; init; } = 8.0;
-    // > 0: Endanfluggeschwindigkeit (IAS) der Auto-Landung statt DESIGN SPEED CLIMB (Vy); P1-P3 = Wert + 20 kt.
+    // > 0: Endanfluggeschwindigkeit (IAS) der Auto-Landung statt DESIGN SPEED CLIMB (Vy); P1-P3 = Wert + 20 kt (ohne Typwert approachSpeedKnots).
     public double LandingFinalSpeedKnots { get; init; } = 0.0;
+    /// <summary>Typwert approachSpeedKnots (aircraft-speeds.json, Abschnitt autopilot): Soll-IAS P1-P3 und Klappenfreigabeband; 0 = DESIGN SPEED CLIMB + 20 kt.</summary>
+    [JsonIgnore]
+    public double LandingApproachSpeedKnots => Speeds?.Autopilot?.ApproachSpeedKnots ?? 0.0;
+    /// <summary>Typwert finalApproachSpeedKnots: Soll-IAS P3-P4; 0 = Profilwert LandingFinalSpeedKnots bzw. DESIGN SPEED CLIMB.</summary>
+    [JsonIgnore]
+    public double LandingTypedFinalSpeedKnots => Speeds?.Autopilot?.FinalApproachSpeedKnots ?? 0.0;
     public double LandingThresholdSpeedKnots { get; init; }
     public int LandingThresholdSpeedMinimumFlapStage { get; init; }
     public double LandingTouchdownSpeedKnots { get; init; }
@@ -185,12 +191,28 @@ public sealed record AircraftProfile
     // > 0: Geschwindigkeit beim Ausrichten (A/THR-Ziel) und Bezugsgeschwindigkeit statt DESIGN SPEED VC.
     public double LandingAlignmentSpeedKnots { get; init; } = 0.0;
     public bool LandingSpeedBasedEntryRadius { get; init; }
+    // > 0: Anflughöhe (PA und P1) über der Bahn in ft, überschreibt die Ableitung aus den Typdaten. Testvorschrift E: Klein 1500 ft, Groß 3000 ft.
+    public double LandingApproachHeightOverrideFeet { get; init; }
+    /// <summary>PA-/P1-Höhe über der Bahn: Klein 1500 ft, Groß 3000 ft (Typwert large der Autopilotdaten, sonst Profilwert).</summary>
+    [JsonIgnore]
+    public double LandingApproachHeightFeet => LandingApproachHeightOverrideFeet > 0 ? LandingApproachHeightOverrideFeet
+        : Speeds?.Autopilot?.Large == true ? 3000.0 : 1500.0;
+    // > 0: Querneigung (Grad), mit der der Eindrehradius geplant wird; ohne Angabe 16 Grad (Testvorschrift E: 15 bis 18 Grad).
+    public double LandingEntryBankDegrees { get; init; }
+    // Ohne Wirkung: Der Eindrehradius wird für alle Typen aus Querneigung und Ausrichtgeschwindigkeit berechnet.
+    // (Das Feld LandingSpeedBasedEntryRadius oben bleibt nur für vorhandene Profildateien erhalten.)
     // > 0: Klappenstufe 1 wird ab P1 freigegeben, sobald IAS höchstens diesen Wert + 2 kt beträgt (Flugzeuge, bei denen ohne Klappen bei hoher
     // IAS der Alpha-floor auslöst). 0 = Freigabe ab P2 im Band +-2 kt um Endanflug + 20 kt (alle anderen Flugzeuge).
     public double LandingFlapGateSpeedKnots { get; init; } = 0.0;
     public double LandingFlapStageTwoSpeedBufferKnots { get; init; }
     public int LandingFinalFlapStage { get; init; } = 3;
-    public bool LandingUseP3HighApproachGoAround { get; init; }
+    // Durchstarten (Testvorschrift F) gilt für alle Flugzeuge; false schaltet es für ein Profil ab.
+    public bool LandingUseP3HighApproachGoAround { get; init; } = true;
+    // > 0: Fahrtziel (IAS) des Durchstartens; ohne Angabe approachSpeedKnots des Typs, sonst höchstens 130 kt oder Endanflug + 20 kt.
+    public double LandingGoAroundSpeedKnots { get; init; }
+    /// <summary>Zielhöhe des Durchstartens über der Bahn: 2000 ft, Großflugzeug 3000 ft (Testvorschrift F).</summary>
+    [JsonIgnore]
+    public double LandingGoAroundHeightFeet => LandingApproachHeightFeet >= 3000.0 ? 3000.0 : 2000.0;
     public double LandingSpeedbrakeMaximumFraction { get; init; }
     public double LandingSpeedbrakeRampKnots { get; init; } = 20;
     public double LandingGroundContactConfirmSeconds { get; init; }
@@ -240,6 +262,8 @@ public sealed record AircraftProfile
     // true: Die Auto-Landung setzt Klappenstufen erst bei IAS <= VFE der Stufe (Tabelle). Beim Jet erprobt; bei C172/C152
     // liegt die Zielgeschwindigkeit 94/87 kt über VFE 85 kt der Stufen 2/3 bzw. 1; dort aus.
     public bool EnforceFlapSpeedLimits { get; init; } = false;
+    // true: Auch ohne EnforceFlapSpeedLimits werden Klappenstufe 2 und 3 nur bei IAS <= VFE der Tabelle (ohne den 10-%-Abschlag) ausgefahren (C172: 85 kt laut Handbuch).
+    public bool EnforceFlapTableLimits { get; init; }
     // Fahrtziel und IAS-Obergrenze für das Fahrwerk ab P2; Klappen 2 bei P2, 3 in der Mitte P2–P3, voll bei P3. 0 = Standardfolge.
     public double LandingMidpointConfigurationKnots { get; init; }
     /// <summary>Geschwindigkeitsgrenzen aus aircraft-speeds.json (null = Flugzeugtyp nicht in der Datei).</summary>
@@ -289,7 +313,12 @@ public sealed record AircraftProfile
     public bool LandingFlapSpeedAllowed(int stage, double indicatedAirspeedKnots)
     {
         if (!EnforceFlapSpeedLimits)
-            return true;
+        {
+            if (!EnforceFlapTableLimits || stage < 2 || !double.IsFinite(indicatedAirspeedKnots))
+                return true;
+            double tableLimit = LandingFlapLimitKnots(stage) / AircraftSpeeds.ConfigurationSafetyFactor;
+            return tableLimit <= 0 || indicatedAirspeedKnots <= tableLimit;
+        }
         double limit = LandingFlapLimitKnots(stage);
         return limit <= 0 || !double.IsFinite(indicatedAirspeedKnots) || indicatedAirspeedKnots <= limit;
     }
@@ -323,7 +352,9 @@ public sealed record AircraftProfile
         Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [Profil] V-Speeds: {(active.Speeds?.ToString() ?? "nicht in der Tabelle")}");
     }
 
-    private static readonly AircraftProfile Cessna172 = new() { SpeedTableKey = "172" };
+    // Aufsetz-IAS ca. 60 kt (Testvorschrift E: Kleinflugzeug setzt bei ca. 60 kt sanft auf, nie unter 1,2 x VS1 = ca. 57 kt); die Soll-IAS
+    // fällt ab P4 linear auf diesen Wert. Letzter Lauf vor der Anpassung (c172_diag5): 67 kt.
+    private static readonly AircraftProfile Cessna172 = new() { SpeedTableKey = "172", LandingTouchdownSpeedKnots = 60.0, EnforceFlapTableLimits = true };
 
     // Cessna 152: leichter und träger gedämpft; Messung c152b zeigte Phugoide (Nase hoch 10,5 -> 2,8 -> 11 Grad)
     // bei der Standard-Dämpfung. Stärkerer Nickraten-Vorhalt und schwächere Geschwindigkeitskopplung.
@@ -468,6 +499,7 @@ public sealed record AircraftProfile
             // VFE1 230 kt (Grenze 207 kt) und VLO aus 250 kt (Grenze 225 kt): Ausrichten bei 200 kt, Klappenband 205 kt.
             LandingAlignmentSpeedKnots = 200.0,
             LandingSpeedBasedEntryRadius = true,
+            LandingApproachHeightOverrideFeet = 3000.0,
             LandingFlapGateSpeedKnots = 205.0,
             LandingMidpointConfigurationKnots = 190.0,
             LandingSpeedbrakeMaximumFraction = 1.0,
@@ -555,7 +587,9 @@ public sealed record AircraftProfile
             AutoThrottleMaximumPercent = 72.8,
             AutoThrottleTargetKnots = 220.0,
             AutoThrottlePiProportionalScale = 0.80,
-            LandingAlignmentSpeedKnots = 145.0,
+            // Eindrehen auf PA mit 190 kt: Bei 145 kt sinkt die ATR im Leerlauf nicht (Horizontalflug), bei 175 kt nur mit ca. 250 ft/min;
+            // bei 190 kt sind es ca. 550 ft/min (Soll Großflugzeug laut Testvorschrift E: 180-210 kt).
+            LandingAlignmentSpeedKnots = 190.0,
             LandingFinalSpeedKnots = 125.0,
             LandingTouchdownOffsetMeters = -175.0,
             LandingFlapGateSpeedKnots = 150.0,

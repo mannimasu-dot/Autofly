@@ -1,8 +1,13 @@
 """Erzeugt aus einem Flugtest-Ordner (flugdaten.csv + phasen.json) Protokoll, Kennzahlen und Diagramm.
 
 Aufruf: python Bericht.py <Protokollordner>
+
+Auto-Landung (Phasentyp 'landung') wird nach den Abnahmekriterien E1-E19, das Durchstarten (Phasentyp 'durchstarten', eigener Teiltest)
+nach F1-F4 der Testvorschrift bewertet; die Schlüssel der Kennzahlen heißen e<N>_<teil> bzw. f<N>_<teil> (Abschnitt "Auto-Landung" unten).
 """
+import bisect
 import csv
+import datetime
 import json
 import math
 import os
@@ -66,13 +71,18 @@ def rnd(x, n=1):
 
 class Bericht:
     def __init__(self):
-        self.zeilen = []   # (phase, kennzahl, wert, einheit, richtwert, bewertung)
+        self.zeilen = []   # (phase, kennzahl, wert, einheit, richtwert, bewertung, schluessel)
         self.kz = {}
 
-    def add(self, phase, schluessel, name, wert, einheit='', richt='', ok=None):
+    def add(self, phase, schluessel, name, wert, einheit='', richt='', ok=None, hinweis=''):
+        """hinweis steht hinter der Bewertung (z. B. 'Spitzenausnahme'); ein Wert 'nicht messbar: <Grund>' wird als NICHT MESSBAR bewertet."""
         wert = rnd(wert, 2) if isinstance(wert, float) else wert
         bew = '' if ok is None else ('OK' if ok else 'ABWEICHUNG')
-        self.zeilen.append((phase, name, wert, einheit, richt, bew))
+        if isinstance(wert, str) and wert.startswith('nicht messbar'):
+            bew = 'NICHT MESSBAR'
+        if hinweis and bew:
+            bew += f' ({hinweis})'
+        self.zeilen.append((phase, name, wert, einheit, richt, bew, schluessel))
         pk = (phase.replace('ö', 'oe').replace('ä', 'ae').replace('ü', 'ue').replace('ß', 'ss')
               .replace(' ', '').replace('-', '_').lower())
         if isinstance(wert, (int, float)):
@@ -283,17 +293,14 @@ B_PHASEN = ('ap_segment', 'ap_engkurve', 'ap_ias', 'ap_zielwechsel')
 VS1_KT = {'172': 48.0, '152': 43.0}  # Überziehgeschwindigkeit sauber (KIAS), Teilstring der Typnummer
 
 
-def typ_b(titel):
-    """Typwerte für die Auswertung (aircraft-speeds.json, Abschnitt autopilot, und Geschwindigkeitsgrenzen)."""
+def finde_typ(titel):
+    """Eintrag des Flugzeugs in aircraft-speeds.json (Spalte 'column' passend zum Flugzeugtitel) oder None."""
     pfad = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'aircraft-speeds.json')
-    tw = {'large': False, 'maxBankDegrees': 28.0, 'pitchMinDegrees': -8.0, 'pitchMaxDegrees': 12.0, 'climbVerticalSpeedFpm': 700.0,
-          'maxClimbVerticalSpeedFpm': 1000.0, 'maxDescentVerticalSpeedFpm': 1000.0, 'maximumRpm': 0.0,
-          'loadFactorMinimum': 0.8, 'loadFactorMaximum': 1.25, 'vne': 163.0, 'vno': 129.0, 'vs1': 0.0, 'maxAlphaDegrees': 10.0, 'cruiseSpeedKnots': 0.0}
     try:
         with open(pfad, encoding='utf-8') as f:
             tabelle = json.load(f)['aircraftSpeeds']
     except (OSError, ValueError, KeyError):
-        return tw
+        return None
     low = titel.lower()
     treffer = None
     for e in tabelle:
@@ -307,6 +314,15 @@ def typ_b(titel):
             if zw and all(w in low for w in zw):
                 treffer = e
                 break
+    return treffer
+
+
+def typ_b(titel):
+    """Typwerte für die Auswertung (aircraft-speeds.json, Abschnitt autopilot, und Geschwindigkeitsgrenzen)."""
+    tw = {'large': False, 'maxBankDegrees': 28.0, 'pitchMinDegrees': -8.0, 'pitchMaxDegrees': 12.0, 'climbVerticalSpeedFpm': 700.0,
+          'maxClimbVerticalSpeedFpm': 1000.0, 'maxDescentVerticalSpeedFpm': 1000.0, 'maximumRpm': 0.0,
+          'loadFactorMinimum': 0.8, 'loadFactorMaximum': 1.25, 'vne': 163.0, 'vno': 129.0, 'vs1': 0.0, 'maxAlphaDegrees': 10.0, 'cruiseSpeedKnots': 0.0}
+    treffer = finde_typ(titel)
     if treffer:
         tw.update(treffer.get('autopilot') or {})
         tw['vne'] = treffer.get('vneKnots') or tw['vne']
@@ -726,49 +742,915 @@ def gelaende_kennzahlen(b, name, rows, ph):
     b.add(name, 'kurs_abw_max', 'Max. Kursabweichung zum Beginn', max(abs(angdiff(r['hdgMag'], h0)) for r in nutz), '°')
 
 
-def lade_bahn(ordner, icao):
+# ---------------------------------------------------------------- Auto-Landung (Testvorschrift E) und Durchstarten (F)
+# Bewertet wird nach den Abnahmekriterien E1-E19 und F1-F4 (doc\Testvorgaben.txt, Flugtest\Testvorschrift.md), Klein/Groß je Kriterium.
+# Phasentypen in phasen.json: 'landung' (Teil E) und 'durchstarten' (Teil F, eigener Teiltest: t0 = Klick auf Auto-Landung,
+# t1 = Ende der Haltephase auf Zielhöhe; optional 'halte_s', Standard 30 s).
+# Der Bahnplan (Planpunkte, Bahnlänge, Soll-Aufsetzpunkt, Lichter, Durchstarten) steht im app-debug.log des Laufordners; Klappen und
+# Fahrwerk werden aus der Telemetrie gelesen. Fehlt eine Datenquelle, steht "nicht messbar: <Grund>" statt eines geratenen Werts.
+E_ICAO = 'EDDV'
+FT_M = 0.3048
+KT_MS = 0.514444
+SPITZE_FAKTOR, SPITZE_S = 1.25, 3.0   # Allgemeine Regeln: Genauigkeitsspitze bis 1,25 x Grenze, insgesamt höchstens 3 s
+LUFT_KORRELATION = 0.5                # Abzug der Vertikalluft nur, wenn sie die Abweichung messbar erklärt (|r| >= 0,5)
+KLAPPEN_VOLL = {'ATR 72-600': 2}      # letzte Klappenstufe je Typ (AircraftProfile.LandingFinalFlapStage, sonst 3)
+# Grenzen (Klein, Groß) nach E1-E19; ein Typ darf in aircraft-speeds.json unter "landingLimits" mit denselben Schlüsseln abweichen.
+E_GRENZEN = {
+    'bank_eindrehen': (30.0, 30.0), 'quer_pa': (100.0, 200.0), 'kurs_pa': (5.0, 5.0), 'hoehe_pa': (100.0, 100.0),
+    'hoehe_p1p3': (50.0, 75.0), 'hoehe_p3abf': (30.0, 50.0), 'quer_p1': (30.0, 50.0), 'quer_p3': (10.0, 20.0), 'kurs_grund': (3.0, 3.0),
+    'vs_steigen': (100.0, 100.0), 'g_min': (0.9, 0.9), 'g_max': (1.1, 1.15), 'vs_abw': (150.0, 250.0), 'vs_wechsel': (200.0, 300.0),
+    'ias_abw': (5.0, 8.0), 'nick_pp': (2.5, 2.5), 'td_abw': (100.0, 200.0), 'td_anteil': (0.4, 0.4), 'td_quer': (5.0, 8.0),
+    'td_kurs': (3.0, 3.0), 'td_bank': (3.0, 3.0), 'td_vs': (300.0, 360.0), 'td_g': (1.3, 1.5), 'td_nick_min': (1.0, 1.0),
+    'td_nick_max': (10.0, 8.0), 'rollen_quer': (5.0, 10.0), 'rollen_kurs': (3.0, 3.0), 'bremse_s': (3.0, 3.0), 'spoiler_s': (2.0, 2.0),
+    'spoiler_anteil': (0.8, 0.8), 'stillstand_anteil': (0.6, 0.6)}
+# Durchstarten F (Klein, Groß)
+F_GRENZEN = {'ziel_ueber_bahn': (2000.0, 3000.0), 'ueberschwingen': (100.0, 150.0), 'halten': (50.0, 50.0), 'kurs': (5.0, 5.0),
+             'schub_s': (3.0, 3.0), 'steigen_s': (5.0, 5.0)}
+LOG_ZEIT = re.compile(r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})(?:\.\d+)? - ')
+
+
+def typ_landung(titel):
+    """Typwerte für Teil E/F: typ_b plus Geschwindigkeits-/Bahngrenzen und optionale Landewerte (fehlt etwas: Standard bzw. None)."""
+    tw = typ_b(titel)
+    e = finde_typ(titel)
+    tw.update({'bekannt': e is not None, 'spalte': e['column'] if e else None, 'vno_typ': 0.0, 'vne_typ': 0.0, 'flap1': 0.0, 'flap_last': 0.0,
+               'gear_aus': 0.0, 'gear_ein': 0.0, 'min_bahn': None, 'speedbrake': False, 'idle': 0.0, 'start_schub': 95.0, 'voll': 3,
+               'approach': None, 'final': None, 'cut_agl': 5.0, 'grenzen': {}})
+    if e:
+        ap = e.get('autopilot') or {}
+        tw.update(vno_typ=float(e.get('vnoKnots') or 0), vne_typ=float(e.get('vneKnots') or 0), flap1=float(e.get('flapLimitFirstKnots') or 0),
+                  flap_last=float(e.get('flapLimitLastKnots') or 0), gear_aus=float(e.get('gearExtendMaxKnots') or 0),
+                  gear_ein=float(e.get('gearRetractMaxKnots') or 0), min_bahn=e.get('landingMinimumRunwayMeters'),
+                  speedbrake=bool(ap.get('hasSpeedbrake')), idle=float(ap.get('idleThrottlePercent') or 0),
+                  voll=KLAPPEN_VOLL.get(e['column'], 3), grenzen=e.get('landingLimits') or {})
+        # Startleistung: Dauerleistung bzw. Steigleistung des Typs (Hebelwert), je nachdem was größer ist; abzüglich 5 Punkte Toleranz
+        leistung = max(float(ap.get('continuousThrottlePercent') or 0), float(ap.get('climbThrottlePercent') or 0))
+        if leistung > 0:
+            tw['start_schub'] = leistung - 5.0
+        for schluessel, key in (('vs1', 'vs1Knots'), ('approach', 'approachSpeedKnots'), ('final', 'finalApproachSpeedKnots'),
+                                ('cut_agl', 'landingThrottleCutAglFeet')):
+            wert = e.get(key, ap.get(key))
+            if wert:
+                tw[schluessel] = float(wert)
+    return tw
+
+
+def ist_gross(titel, meta, ph, tw):
+    """Großflugzeug: autopilot.large (aircraft-speeds.json), Phasen-/Testparameter Grossflugzeug oder Titel (wie Flugtest.ps1)."""
+    return bool(tw.get('large') or ph.get('gross') or (meta.get('parameter') or {}).get('Grossflugzeug') or
+                re.search(r'Airbus|Boeing|A3[2-8]\d|B7[3-8]\d', titel))
+
+
+def landegrenzen(gross, tw):
+    """Grenzen aus E_GRENZEN (Klein/Groß), überschrieben durch "landingLimits" des Typs."""
+    g = {k: v[1 if gross else 0] for k, v in E_GRENZEN.items()}
+    for k, v in (tw.get('grenzen') or {}).items():
+        if k in g and isinstance(v, (int, float)):
+            g[k] = float(v)
+    return g
+
+
+def flaps_grenze(tw, stufe):
+    """Höchste IAS (kt) für die Klappenstufe: Stufe 1 = flapLimitFirst, ab Stufe 2 flapLimitLast (wie AircraftSpeedTable.FlapLimitKnots)."""
+    if stufe <= 0:
+        return 0.0
+    return tw['flap1'] if stufe == 1 else (tw['flap_last'] if tw['flap_last'] > 0 else tw['flap1'])
+
+
+def lade_landeplan(ordner):
+    """Landeplan des letzten Auto-Landungs-Laufs aus app-debug.log (Umlaute werden ohne Rücksicht auf die Kodierung gelesen).
+
+    Ergebnis: Dict mit Flughafen, Bahn (Länge, Breite, Kurs), Planpunkten PA-P5 (lat, lon, absolute Höhe in ft), Soll-Aufsetzpunkt, Soll-IAS,
+    Klappen-/Fahrwerkszeilen, Durchstart-Zeilen und Lichtzuständen; None ohne Protokoll oder ohne Planpunkte."""
     pfad = os.path.join(ordner, 'app-debug.log')
-    if not icao or not os.path.isfile(pfad):
+    if not os.path.isfile(pfad):
         return None
-    with open(pfad, encoding='utf-8-sig', errors='replace') as f:
-        text = f.read()
-    plaene = re.split(r'\[AutoLand\] Airport=(\w+)[^\n]*', text)
-    for i in range(len(plaene) - 2, 0, -2):
-        if plaene[i] != icao:
+    with open(pfad, 'rb') as f:
+        daten = f.read()
+    try:
+        text = daten.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        text = daten.decode('cp1252', errors='replace')
+    zeilen = []
+    for z in text.splitlines():
+        m = LOG_ZEIT.search(z)
+        zeilen.append((datetime.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M:%S') if m else None, z))
+    start = next((i for i in range(len(zeilen) - 1, -1, -1) if '[AutoLand] Suche Flugh' in zeilen[i][1]), None)
+    if start is None:
+        start = next((i for i in range(len(zeilen) - 1, -1, -1) if '[AutoLand] Airport=' in zeilen[i][1]), None)
+    if start is None:
+        return None
+    plan = {'icao': None, 'bahn': None, 'gewaehlt': None, 'kurs': None, 'laenge': None, 'breite': None, 'hoehe_m': None, 'punkte': {},
+            'soll_td_m': None, 'soll_ias_final': None, 'td_p4_m': None, 'stillstand_p4_m': None, 'stillstand_anteil': None,
+            'durchstarten': [], 'lichter': [], 'passiert': {}, 't_start': zeilen[start][0], 't_aufsetzen': None, 't_ende': None}
+    for zeit, z in zeilen[start:]:
+        if (m := re.search(r'\[AutoLand\] Airport=(\w+)', z)):
+            plan['icao'] = m.group(1)
+        elif (m := re.search(r'\[AutoLand\] Runway=(\S+)', z)):
+            plan['bahn'] = m.group(1)
+        elif (m := re.search(r'\[AutoLand\] Bahnmitte=[^;]+; [^=]+=([\d.]+)m; [^=]+=([\d.]+)m; [^=]+=([\d.]+)m', z)):
+            plan['laenge'], plan['breite'], plan['hoehe_m'] = map(float, m.groups())
+        elif (m := re.search(r'\[AutoLand\] gew.{1,3}hlt=(\S+); Kurs=([\d.]+)', z)):
+            plan['gewaehlt'], plan['kurs'] = m.group(1), float(m.group(2))
+        elif (m := re.search(r'\[AutoLand\] (PA|P[1-5]): lat=(-?[\d.]+), lon=(-?[\d.]+); absolute=(-?[\d.]+)ft', z)):
+            plan['punkte'][m.group(1)] = (float(m.group(2)), float(m.group(3)), float(m.group(4)))
+        elif (m := re.search(r'\[AutoLand\] P4 .{1,3}berflogen: .*?Soll-IAS=([\d.]+)kt; Soll-Aufsetzpunkt=([\d.]+)m', z)):
+            plan['soll_ias_final'], plan['soll_td_m'] = float(m.group(1)), float(m.group(2))
+        elif (m := re.search(r'\[AutoLand\] Aufsetzposition: P4=(-?[\d.]+)m.*?Soll=([\d.]+)m', z)):
+            plan['td_p4_m'], plan['soll_td_m'], plan['t_aufsetzen'] = float(m.group(1)), float(m.group(2)), zeit
+        elif (m := re.search(r'\[AutoLand\] Landung beendet: Stillstand bei (-?[\d.]+)m hinter P4 \(([\d.]+)%', z)):
+            plan['stillstand_p4_m'], plan['stillstand_anteil'], plan['t_ende'] = float(m.group(1)), float(m.group(2)), zeit
+        elif (m := re.search(r'\[AutoLand\] (Durchstart.*)', z)):
+            plan['durchstarten'].append((zeit, m.group(1)))
+        elif (m := re.search(r'\[AutoLand\] (P[1-4]) passiert:', z)):
+            plan['passiert'][m.group(1)] = zeit
+    if not all(k in plan['punkte'] for k in ('P4', 'P5')):
+        return None
+    ab = plan['t_start'] - datetime.timedelta(seconds=3) if plan['t_start'] else None
+    for zeit, z in zeilen:
+        m = re.search(r'\[Lichter\] Position=(\w+) Beacon=(\w+) Strobe=(\w+) Landelicht=(\w+) Instrumente=(\w+)', z)
+        if m and zeit and ab and zeit >= ab:
+            plan['lichter'].append((zeit, dict(zip(('Position', 'Beacon', 'Strobe', 'Landelicht', 'Instrumente'), (x == 'True' for x in m.groups())))))
+    return plan
+
+
+def log_zu_t(rows, zeit, toleranz_s=5.0):
+    """Telemetriezeit t zu einer Uhrzeit des Debugprotokolls (Ortszeit, Telemetriespalte utcMs); None ohne Zuordnung."""
+    paare = [(r['utcMs'], r['t']) for r in rows if r.get('utcMs')]
+    if zeit is None or not paare:
+        return None
+    ms = zeit.timestamp() * 1000.0
+    i = bisect.bisect_left([p[0] for p in paare], ms)
+    i = min(i, len(paare) - 1)
+    return paare[i][1] if abs(paare[i][0] - ms) <= toleranz_s * 1000.0 else None
+
+
+class Bahn:
+    """Bahnkoordinaten aus dem Landeplan: s = Längsabstand von P4 (Richtung P4-P5, vorwärts positiv), q = Querablage zur Planlinie
+    PA-P1-P2-P3-P4-P5 (rechts positiv).
+
+    Die Planpunkte liegen auf der verlängerten Bahnachse als Großkreis; in der örtlichen Karte (Meridiane parallel) ist sie ein
+    Streckenzug mit leicht wechselndem Kurs (Meridiankonvergenz, bei PA der Großflugzeuge ca. 0,3° und fast 100 m gegenüber der Geraden
+    P4-P5). Die Querablage entspricht damit dem "Horizontal=" der App (Abgleich mit dem Protokoll auf 0,5 m)."""
+
+    def __init__(self, plan):
+        pts = plan['punkte']
+        self.lat0, self.lon0 = pts['P4'][0], pts['P4'][1]
+        phi = math.radians(self.lat0)
+        # Meter je Grad (WGS84, Reihenentwicklung)
+        self.ky = 111132.92 - 559.82 * math.cos(2 * phi) + 1.175 * math.cos(4 * phi)
+        self.kx = 111412.84 * math.cos(phi) - 93.5 * math.cos(3 * phi) + 0.118 * math.cos(5 * phi)
+        dx, dy = self.xy(pts['P5'][0], pts['P5'][1])
+        self.laenge = math.hypot(dx, dy)
+        self.ux, self.uy = dx / self.laenge, dy / self.laenge
+        self.kurs = plan['kurs'] if plan.get('kurs') is not None else math.degrees(math.atan2(self.ux, self.uy)) % 360.0
+        self.breite = plan.get('breite') or 45.0
+        stuetz = []
+        for k in ('PA', 'P1', 'P2', 'P3', 'P4', 'P5'):
+            if k in pts:
+                x, y = self.xy(pts[k][0], pts[k][1])
+                stuetz.append((x * self.ux + y * self.uy, x, y))
+        stuetz.sort()
+        self.s_stuetz = [p[0] for p in stuetz]
+        self.strecken = []    # (x0, y0, ex, ey, Kurs in ° wahr) je Teilstrecke
+        for a, c in zip(stuetz, stuetz[1:]):
+            ddx, ddy = c[1] - a[1], c[2] - a[2]
+            n = math.hypot(ddx, ddy)
+            self.strecken.append((a[1], a[2], ddx / n, ddy / n, math.degrees(math.atan2(ddx, ddy)) % 360.0))
+
+    def xy(self, lat, lon):
+        return (lon - self.lon0) * self.kx, (lat - self.lat0) * self.ky
+
+    def strecke(self, s):
+        return self.strecken[min(max(bisect.bisect_right(self.s_stuetz, s) - 1, 0), len(self.strecken) - 1)]
+
+    def sq(self, lat, lon):
+        x, y = self.xy(lat, lon)
+        s = x * self.ux + y * self.uy
+        x0, y0, ex, ey, _ = self.strecke(s)
+        return s, (x - x0) * ey - (y - y0) * ex
+
+    def kurs_bei(self, s):
+        """Kurs der Planlinie (° wahr) bei Längsabstand s."""
+        return self.strecke(s)[4]
+
+    def s_punkt(self, plan, name):
+        return self.sq(plan['punkte'][name][0], plan['punkte'][name][1])[0]
+
+
+class Sollkurve:
+    """Port von AutoLandDescentCurve.Evaluate (AutoLand.cs): Soll-Höhe über der Bahn (ft) und Steigung (ft/m) je Längsabstand s von P4.
+
+    Waagerecht bis P1, verrundeter Knick bei P1 und P3, Gerade P1-P3, Endanflug zum Bodenpunkt, danach exponentielles Abfangen
+    mit Aufsetzen bei `aufsetzen` (m hinter P4); `abfangen` ist der Abfangbeginn (m)."""
+
+    def __init__(self, p1, p3, h1, h3, h4, v_final_kt, aufsetzen):
+        self.p1, self.p3, self.h1, self.h3 = p1, p3, h1, h3
+        self.aufsetzen = aufsetzen
+        self.blend = min(600.0, 0.5 * (p3 - p1))
+        self.line = -(h1 - h3) / (p3 - p1)
+        self.lam = 1.5 * v_final_kt * 0.5144444444444445
+        self.sink_b = 0.6 * 1.5
+        glide = (h3 - h4) / -p3
+        for _ in range(6):
+            self.flare_a = glide * self.lam
+            flare_h = self.flare_a - self.sink_b
+            if flare_h <= 0:
+                raise ValueError('Abfangkurve nicht berechenbar')
+            self.abfangen = aufsetzen - self.lam * math.log(self.flare_a / self.sink_b)
+            self.boden = self.abfangen + flare_h / glide
+            glide = h3 / (self.boden - p3)
+        self.glide = glide
+        self.final_blend = min(400.0, min(0.5 * (p3 - p1 - self.blend / 2), -p3))
+        if self.abfangen <= p3 + self.final_blend / 2:
+            raise ValueError('Abfangbeginn vor P3')
+
+    def hoehe(self, x):
+        """(Höhe über Bahn in ft, Steigung in ft/m) bei Längsabstand x von P4."""
+        p1, p3, blend, fb = self.p1, self.p3, self.blend, self.final_blend
+        if x <= p1 - blend / 2:
+            return self.h1, 0.0
+        if x < p1 + blend / 2:
+            u = x - p1 + blend / 2
+            return self.h1 + self.line * u * u / (2 * blend), self.line * u / blend
+        if x <= p3 - fb / 2:
+            return self.h1 + self.line * (x - p1), self.line
+        final_slope = -self.glide
+        if x < p3 + fb / 2:
+            u = x - p3 + fb / 2
+            return (self.h3 + self.line * (x - p3) + (final_slope - self.line) * u * u / (2 * fb),
+                    self.line + (final_slope - self.line) * u / fb)
+        if x < self.abfangen:
+            return self.glide * (self.boden - x), final_slope
+        if x < self.aufsetzen:
+            decay = math.exp(-(x - self.abfangen) / self.lam)
+            return self.flare_a * decay - self.sink_b, -self.flare_a / self.lam * decay
+        return 0.0, 0.0
+
+
+def genau(zeit, abw, grenze, faktor=SPITZE_FAKTOR, max_s=SPITZE_S):
+    """Genauigkeitsgrenze mit Spitzenausnahme (Allgemeine Regeln): (Urteil 'ok' | 'spitze' | 'abw', Maximum, Dauer über der Grenze in s)."""
+    mx = max(abw)
+    if mx <= grenze:
+        return 'ok', mx, 0.0
+    dauer = sum(min(zeit[i] - zeit[i - 1], 0.5) for i in range(1, len(zeit)) if abw[i] > grenze)
+    return ('spitze' if mx <= faktor * grenze and dauer <= max_s else 'abw'), mx, dauer
+
+
+def luft_abzug(zeit, werte, wind_fpm):
+    """Zieht den von der Vertikalluft erklärten Böenanteil ab (nur wenn |r| >= LUFT_KORRELATION, sonst Rohwerte); Ergebnis (Werte, r).
+
+    Beide Reihen werden um den gleitenden 30-s-Mittelwert bereinigt; abgezogen wird die Regression auf die Böe (windY)."""
+    if len(zeit) < 100:
+        return werte, None
+    x = [w - m for w, m in zip(wind_fpm, glatt(zeit, wind_fpm, 30.0))]
+    y = [v - m for v, m in zip(werte, glatt(zeit, werte, 30.0))]
+    sx, sy = statistics.pstdev(x), statistics.pstdev(y)
+    if sx < 1e-9 or sy < 1e-9:
+        return werte, None
+    kov = sum(a * c for a, c in zip(x, y)) / len(x)
+    r = kov / (sx * sy)
+    if abs(r) < LUFT_KORRELATION:
+        return werte, r
+    k = kov / (sx * sx)
+    return [v - k * a for v, a in zip(werte, x)], r
+
+
+class Anflug:
+    """Bahnbezogene Größen eines Landeanflugs (Telemetriezeilen s der Phase): s/q je Zeile, Zeiten der Planpunkte, Sollkurve,
+    Konfigurationswechsel, Aufsetzen und Stillstand. Ohne Bahnplan (plan = None) gibt es nur die reinen Telemetriegrößen."""
+
+    def __init__(self, s, plan, tw, gross):
+        self.s, self.plan, self.tw, self.gross = s, plan, tw, gross
+        n = len(s)
+        self.T = [r['t'] for r in s]
+        self.ALT = [r['alt'] for r in s]
+        self.AGL = [r['agl'] for r in s]
+        self.IAS = [r['ias'] for r in s]
+        self.VS = [r['vs'] for r in s]
+        self.G = [r['gforce'] for r in s]
+        self.NICK = [-r['pitch'] for r in s]          # Nase hoch positiv
+        self.THR = [r['thr'] for r in s]
+        self.VS1S = glatt(self.T, self.VS, 1.0)
+        self.W = glatt(self.T, [r.get('windY', 0.0) * 101.269 for r in s], 1.0)   # Vertikalluft in ft/min (windY in kt)
+        self.hinweise = []
+        # Aufsetzen: erster Bodenkontakt nach einem Flug über 20 ft AGL; Stillstand: GS unter 2 kt am Boden
+        self.td_i = None
+        luft = False
+        for i, r in enumerate(s):
+            if luft and r['onGround'] == 1 and r['t'] > s[0]['t'] + 5:
+                self.td_i = i
+                break
+            luft = luft or (r['onGround'] == 0 and r['agl'] > 20)
+        self.stop_i = None
+        self.agl_boden = None
+        if self.td_i is not None:
+            self.stop_i = next((i for i in range(self.td_i, n) if s[i]['gs'] < 2 and s[i]['onGround'] == 1), None)
+            ende = self.stop_i if self.stop_i is not None else n - 1
+            boden = [r['agl'] for r in s[self.td_i:ende + 1] if r['onGround'] == 1 and r['t'] >= s[self.td_i]['t'] + 1.0]
+            self.agl_boden = statistics.median(boden) if boden else s[self.td_i]['agl']
+        self.luft_ende = self.td_i if self.td_i is not None else n - 1
+        self.t_td = s[self.td_i]['t'] if self.td_i is not None else None
+        self.t_stop = s[self.stop_i]['t'] if self.stop_i is not None else None
+        self.t_luft_ende = self.T[self.luft_ende]
+        # Klappenwechsel in der Luft (t, von, nach) und Fahrwerk (Beginn des Ausfahrens, unten und verriegelt)
+        self.klappen = []
+        letzte = s[0]['flaps']
+        for r in s[1:]:
+            if r['flaps'] != letzte:
+                if r['onGround'] == 0:
+                    self.klappen.append((r['t'], letzte, r['flaps']))
+                letzte = r['flaps']
+        self.gear_bekannt = 'gearCenter' in s[0]
+        self.t_fahrwerk_start = self.t_fahrwerk_unten = None
+        if self.gear_bekannt:
+            bewegt = [max(r['gearCenter'], r['gearLeft'], r['gearRight']) for r in s]
+            unten = [min(r['gearCenter'], r['gearLeft'], r['gearRight']) for r in s]
+            self.t_fahrwerk_start = next((self.T[i] for i in range(1, n) if bewegt[i] > 0.02 >= bewegt[i - 1] and s[i]['onGround'] == 0), None)
+            self.t_fahrwerk_unten = next((self.T[i] for i in range(n) if unten[i] >= 0.99), None)
+        # Bahnplan: s/q, Planpunkt-Zeiten, Sollkurve
+        self.bahn = Bahn(plan) if plan else None
+        self.kurve = None
+        self.ts = {}
+        self.t_abf = None
+        self.v_final = self.s_td_soll = None
+        self.SOLL_ALT = self.SOLL_STEIG = self.S = self.Q = self.KURS_ABW = None
+        self._kurs_grund = None
+        if self.bahn:
+            pts = plan['punkte']
+            sq = [self.bahn.sq(r['lat'], r['lon']) for r in s]
+            self.S = [p[0] for p in sq]
+            self.Q = [p[1] for p in sq]
+            self.KURS_ABW = [angdiff(r['hdgTrue'], self.bahn.kurs_bei(x)) for r, x in zip(s, self.S)]
+            self.rw = pts['P5'][2]
+            self.s_pkt = {k: self.bahn.s_punkt(plan, k) for k in pts}
+            self.ts = {k: (self.kreuzung(self.s_pkt[k]) if k in pts else None) for k in ('PA', 'P1', 'P2', 'P3', 'P4')}
+            self.v_final = plan.get('soll_ias_final') or tw.get('final')
+            self.s_td_soll = plan.get('soll_td_m') or min(0.2 * self.bahn.laenge, 600.0)
+            if not self.v_final:
+                self.hinweise.append('Endanfluggeschwindigkeit unbekannt (Sollkurve mit 74 kt gerechnet)')
+            try:
+                self.kurve = Sollkurve(self.s_pkt['P1'], self.s_pkt['P3'], pts['P1'][2] - self.rw, pts['P3'][2] - self.rw,
+                                       pts['P4'][2] - self.rw, self.v_final or 74.0, self.s_td_soll)
+            except (KeyError, ValueError, ZeroDivisionError):
+                self.kurve = None
+            if self.kurve:
+                hs = [self.kurve.hoehe(x) for x in self.S]
+                self.SOLL_ALT = [self.rw + h[0] for h in hs]
+                self.SOLL_STEIG = [h[1] for h in hs]
+                self.t_abf = self.kreuzung(self.kurve.abfangen)
+
+    def kreuzung(self, s_ziel):
+        """Zeit (s) des letzten Überschreitens von s_ziel in Flugrichtung vor dem Aufsetzen bzw. Phasenende; None, wenn nie."""
+        for i in range(self.luft_ende, 0, -1):
+            if self.S[i - 1] < s_ziel <= self.S[i]:
+                d = self.S[i] - self.S[i - 1]
+                return self.T[i - 1] + (self.T[i] - self.T[i - 1]) * (s_ziel - self.S[i - 1]) / d if d else self.T[i]
+        return None
+
+    def idx(self, t_von, t_bis):
+        """Indexbereich [i0, i1) der Zeilen mit t_von <= t <= t_bis; None bei fehlender Grenze oder weniger als 3 Zeilen."""
+        if t_von is None or t_bis is None or t_bis <= t_von:
+            return None
+        i0, i1 = bisect.bisect_left(self.T, t_von), bisect.bisect_right(self.T, t_bis)
+        return (i0, i1) if i1 - i0 >= 3 else None
+
+    def i_bei(self, t):
+        """Index der letzten Zeile mit Zeit <= t."""
+        return max(0, min(bisect.bisect_right(self.T, t) - 1, len(self.T) - 1))
+
+    def kurs_grund_abw(self):
+        """Abweichung des Kurses über Grund (aus der Positionsänderung in ±1 s) vom Kurs der Planlinie; 0 bei Stillstand."""
+        if self._kurs_grund is None:
+            xy = [self.bahn.xy(r['lat'], r['lon']) for r in self.s]
+            out = []
+            for i, t in enumerate(self.T):
+                j0 = bisect.bisect_left(self.T, t - 1.0)
+                j1 = min(bisect.bisect_right(self.T, t + 1.0) - 1, len(self.T) - 1)
+                dx, dy = xy[j1][0] - xy[j0][0], xy[j1][1] - xy[j0][1]
+                out.append(0.0 if math.hypot(dx, dy) < 20.0 else
+                           angdiff(math.degrees(math.atan2(dx, dy)) % 360.0, self.bahn.kurs_bei(self.S[i])))
+            self._kurs_grund = out
+        return self._kurs_grund
+
+
+def nick_fenster(zeit, nick, ausgenommen, fenster_s=10.0, grenze=2.5):
+    """Spitze-Spitze der Nicklage in gleitenden Fenstern (Schritt 1 s) ohne die ausgenommenen Zeitbereiche.
+
+    Ergebnis (größte Spitze-Spitze, längste Zeit in einem Fenster außerhalb eines Bandes der Breite `grenze`); None bei zu wenig Daten."""
+    tt, nn, letzte = [], [], None
+    for t, v in zip(zeit, nick):
+        if any(a <= t <= c for a, c in ausgenommen):
             continue
-        plan = plaene[i + 1]
-        p4 = re.search(r'\[AutoLand\] P4: lat=(-?[\d.]+), lon=(-?[\d.]+);', plan)
-        bahn = re.search(r'\[AutoLand\] Bahnmitte=[^;]+; [^=]+=(\d+\.\d+)m; [^=]+=(\d+\.\d+)m;[^\n]*Gegenkurs=([\d.]+)', plan)
-        if p4 and bahn:
-            lat, lon = map(float, p4.groups())
-            laenge, breite, gegenkurs = map(float, bahn.groups())
-            return {'lat': lat, 'lon': lon}, laenge, breite, (gegenkurs + 180) % 360
-    return None
+        if letzte is None or t - letzte >= 0.1:
+            tt.append(t)
+            nn.append(v)
+            letzte = t
+    if len(tt) < 20:
+        return None
+    pp_max, aussen_max, t = 0.0, 0.0, tt[0]
+    while True:
+        ende = min(t + fenster_s, tt[-1])
+        w = nn[bisect.bisect_left(tt, t):bisect.bisect_right(tt, ende)]
+        if len(w) >= 5:
+            lo, hi = min(w), max(w)
+            pp_max = max(pp_max, hi - lo)
+            if hi - lo > grenze:
+                aussen_max = max(aussen_max, 0.1 * min(sum(v > lo + grenze for v in w), sum(v < hi - grenze for v in w)))
+        if ende >= tt[-1]:
+            return pp_max, aussen_max
+        t += 1.0
 
 
-def bahn_position(row, p4, kurs):
-    nord = (row['lat'] - p4['lat']) * 111320.0
-    ost = (row['lon'] - p4['lon']) * 111320.0 * math.cos(math.radians(p4['lat']))
-    winkel = math.radians(kurs)
-    return nord * math.cos(winkel) + ost * math.sin(winkel), ost * math.cos(winkel) - nord * math.sin(winkel)
+class Kriterien:
+    """Gemeinsame Ausgabe der Teilurteile für E (Landung) und F (Durchstarten); Schlüssel e<N>_<teil> bzw. f<N>_<teil>."""
+
+    def __init__(self, b, name, praefix, titel):
+        self.b, self.name, self.praefix, self.titel = b, name, praefix, titel
+        self.erg = {}
+
+    def zeile(self, n, schl, label, wert, einheit='', richt='', urteil=None, hinweis=''):
+        """urteil: 'ok' | 'spitze' (bestanden mit Spitzenausnahme) | 'abw' | 'nm' (nicht messbar) | None (nur Information)."""
+        ok = None if urteil in (None, 'nm') else urteil in ('ok', 'spitze')
+        if urteil == 'spitze':
+            hinweis = 'Spitzenausnahme' + (f': {hinweis}' if hinweis else '')
+        self.b.add(self.name, f'{self.praefix.lower()}{n}_{schl}', f'{self.praefix}{n} {label}', wert, einheit, richt, ok, hinweis)
+        if urteil is not None:
+            self.erg.setdefault(n, []).append(urteil)
+
+    def nm(self, n, schl, label, grund, richt=''):
+        self.zeile(n, schl, label, f'nicht messbar: {grund}', '', richt, 'nm')
+
+    def genauigkeit(self, n, schl, label, T, fenster, serie, grenze, einheit):
+        """Genauigkeitsgrenze (Betrag der Abweichung) mit Spitzenausnahme über das Indexfenster."""
+        i0, i1 = fenster
+        urteil, mx, dauer = genau(T[i0:i1], [abs(v) for v in serie[i0:i1]], grenze)
+        self.zeile(n, schl, label, mx, einheit, f'≤ {grenze:g} {einheit} (Spitze ≤ {SPITZE_FAKTOR * grenze:.3g} {einheit} bis {SPITZE_S:g} s)',
+                   urteil, f'{dauer:.1f} s über der Grenze' if dauer > 0 else '')
+
+    def abschluss(self, gesamt_name):
+        """Gesamturteil je Kriterium (Zeile <p><N>_gesamt) und Gesamturteil des Teils (<p>_gesamt)."""
+        stand = {}
+        p = self.praefix
+        for n in sorted(self.titel):
+            u = self.erg.get(n, [])
+            if 'abw' in u:
+                text, ok = 'nicht erfüllt', False
+            elif not u or all(x == 'nm' for x in u):
+                text, ok = 'nicht messbar', None
+            elif 'nm' in u:
+                text, ok = 'erfüllt, Teile nicht messbar', None
+            else:
+                text, ok = ('erfüllt (mit Spitzenausnahme)' if 'spitze' in u else 'erfüllt'), True
+            self.b.add(self.name, f'{p.lower()}{n}_gesamt', f'{p}{n} gesamt: {self.titel[n]}', text, '', '', ok)
+            stand[n] = ok
+        n_ok = sum(v is True for v in stand.values())
+        n_abw = sum(v is False for v in stand.values())
+        n_nm = len(stand) - n_ok - n_abw
+        text = f'{n_ok} von {len(stand)} Kriterien erfüllt' + (f', {n_abw} nicht erfüllt' if n_abw else '') + (f', {n_nm} nicht (voll) messbar' if n_nm else '')
+        self.b.add(self.name, f'{p.lower()}_gesamt', f'Gesamturteil {gesamt_name}: alle Kriterien {p}{min(stand)}–{p}{max(stand)} erfüllt',
+                   text, '', 'alle erfüllt', False if n_abw else (True if n_nm == 0 else None))
 
 
-def landung_kennzahlen(b, name, rows, ph, bahn=None):
-    s = seg(rows, ph['t0'], ph['t1'])
-    if len(s) < 10:
-        return
-    b.add(name, 'dauer', 'Dauer der Phase', ph['t1'] - ph['t0'], 's')
-    if ph.get('icao'):
-        b.add(name, 'icao', 'Flugplatz', ph['icao'])
-        if ph.get('bahn_m') is not None:
-            minimum = ph.get('min_bahn_m')
-            b.add(name, 'bahn_m', 'Längste Landebahn', float(ph['bahn_m']), 'm',
-                  '≥ 1000 m' if minimum is None else f'> {minimum:g} m',
-                  ph['bahn_m'] >= 1000 if minimum is None else ph['bahn_m'] > minimum)
-    if bahn:
-        minimum = ph.get('min_bahn_m')
-        b.add(name, 'gewaehlte_bahn_m', 'Länge der tatsächlich gewählten Bahn', bahn[1], 'm',
-              '' if minimum is None else f'> {minimum:g} m', None if minimum is None else bahn[1] > minimum)
+class LandeBewertung(Kriterien):
+    """Wertet einen Anflug (Anflug) nach den Abnahmekriterien E1-E19 aus."""
+    TITEL = {1: 'Flughafen und Bahn', 2: 'Eindrehen: Querneigung, IAS', 3: 'Ab PA: Querablage, Kurs, Höhe', 4: 'Höhenabweichung zur Sollkurve',
+             5: 'Querablage und Kurs über Grund', 6: 'Stetiger Sinkflug: VS, g, VS-Abweichung', 7: 'Klappen-/Fahrwerkswechsel ohne Hüpfer',
+             8: 'IAS: Soll, Minimum, Klappen-/Fahrwerksgrenzen', 9: 'Konfiguration (Klappen, Fahrwerk)', 10: 'Nick ruhig, kein Durchstarten',
+             11: 'Schub auf Leerlauf', 12: 'Aufsetzpunkt', 13: 'Querablage, Kurs, Querneigung beim Aufsetzen', 14: 'Sinkrate und g beim Aufsetzen',
+             15: 'Nicklage und IAS beim Aufsetzen', 16: 'Kein Prellen', 17: 'Ausrollen', 18: 'Stillstand', 19: 'Lichter'}
+
+    def __init__(self, b, name, A, G, ph, meta, tw):
+        super().__init__(b, name, 'E', self.TITEL)
+        self.A, self.G, self.ph, self.meta, self.tw = A, G, ph, meta, tw
+        self.anflug_h = 3000.0 if A.gross else 1500.0
+
+    def ohne_plan(self, n, schl, label):
+        self.nm(n, schl, label, 'Bahnplan (app-debug.log mit Planpunkten) fehlt')
+
+    def fenster(self, n, schl, label, von, bis, grund):
+        """Indexfenster oder None (dann steht "nicht messbar" im Bericht)."""
+        f = self.A.idx(self.A.ts.get(von) if isinstance(von, str) else von, self.A.ts.get(bis) if isinstance(bis, str) else bis)
+        if f is None:
+            self.nm(n, schl, label, grund)
+        return f
+
+    def vs_korrigiert(self):
+        """Vertikalgeschwindigkeit (1 s geglättet) mit Böenabzug (nur bei messbarer Korrelation mit der Vertikalluft) von 5 s vor P1 bis
+        zum Aufsetzen: ((Index-Bereich), VS-Reihe über alle Zeilen, Korrelation r)."""
+        A = self.A
+        t_p1 = A.ts.get('P1')
+        i0 = A.idx(t_p1 - 5.0 if t_p1 is not None else None, A.t_luft_ende)
+        if i0 is None:
+            return None
+        a, c = i0
+        werte, r = luft_abzug(A.T[a:c], A.VS1S[a:c], A.W[a:c])
+        serie = [0.0] * len(A.T)
+        serie[a:c] = werte
+        return (a, c), serie, r
+
+    # ------------------------------------------------------------------ Stufe 1: Eindrehen
+    def e1(self):
+        A, n = self.A, 1
+        plan = A.plan or {}
+        icao = plan.get('icao') or self.ph.get('icao')
+        soll = (self.meta.get('parameter') or {}).get('LandingIcao') or self.ph.get('icao_soll') or E_ICAO
+        if icao:
+            self.zeile(n, 'flughafen', 'Gewählter Flughafen', icao, '', f'= {soll}', 'ok' if icao == soll else 'abw')
+        else:
+            self.nm(n, 'flughafen', 'Gewählter Flughafen', 'kein Flughafen im Protokoll')
+        laenge = plan.get('laenge')
+        if laenge is None:
+            self.nm(n, 'bahn', 'Länge der gewählten Bahn', 'Bahnlänge fehlt im app-debug.log')
+        elif self.tw['min_bahn']:
+            self.zeile(n, 'bahn', f"Länge der gewählten Bahn ({plan.get('gewaehlt') or '?'})", laenge, 'm', f"> {self.tw['min_bahn']:g} m (landingMinimumRunwayMeters)",
+                       'ok' if laenge > self.tw['min_bahn'] else 'abw')
+        else:
+            self.zeile(n, 'bahn', f"Länge der gewählten Bahn ({plan.get('gewaehlt') or '?'})", laenge, 'm',
+                       'landingMinimumRunwayMeters des Typs unbekannt, nur Information')
+
+    def e2(self):
+        A, n = self.A, 2
+        if A.plan is None:
+            return self.ohne_plan(n, 'bank', 'Querneigung im Eindrehen')
+        f = A.idx(A.T[0], A.ts.get('PA'))
+        if f is None:
+            return self.nm(n, 'bank', 'Querneigung und IAS im Eindrehen', 'PA im aufgezeichneten Bereich nicht überflogen')
+        bank = [r['bank'] for r in A.s]
+        self.genauigkeit(n, 'bank', 'Querneigung im Eindrehen (Maximum)', A.T, f, bank, self.G['bank_eindrehen'], '°')
+        grenze, quelle = ((self.tw['vno_typ'], 'VNO') if self.tw['vno_typ'] > 0 else
+                          ((self.tw['vne_typ'] - 10.0, 'VNE − 10 kt') if self.tw['vne_typ'] > 0 else (None, '')))
+        if not self.tw['bekannt'] or grenze is None:
+            return self.nm(n, 'ias', 'IAS im Eindrehen (Maximum)', 'VNO/VNE des Typs fehlen in aircraft-speeds.json')
+        mx = max(A.IAS[f[0]:f[1]])
+        self.zeile(n, 'ias', 'IAS im Eindrehen (Maximum)', mx, 'kt', f'< {grenze:g} kt ({quelle})', 'ok' if mx < grenze else 'abw')
+
+    def e3(self):
+        A, n = self.A, 3
+        if A.plan is None:
+            return self.ohne_plan(n, 'quer', 'Querablage ab PA')
+        f = self.fenster(n, 'quer', 'Ab PA bis P1', 'PA', 'P1', 'PA oder P1 im aufgezeichneten Bereich nicht überflogen')
+        if f is None:
+            return
+        self.genauigkeit(n, 'quer', 'Querablage PA bis P1 (Maximum)', A.T, f, A.Q, self.G['quer_pa'], 'm')
+        self.genauigkeit(n, 'kurs', 'Kursabweichung zur Bahn PA bis P1 (Maximum)', A.T, f, A.KURS_ABW, self.G['kurs_pa'], '°')
+        self.genauigkeit(n, 'hoehe', f'Höhe über Bahn gegenüber {self.anflug_h:g} ft, PA bis P1 (Maximum)', A.T, f,
+                         [h - A.rw - self.anflug_h for h in A.ALT], self.G['hoehe_pa'], 'ft')
+
+    # ------------------------------------------------------------------ Stufe 2: Landeanflug
+    def e4(self):
+        A, n = self.A, 4
+        if A.plan is None:
+            return self.ohne_plan(n, 'p1p3', 'Höhenabweichung zur Sollkurve')
+        if A.kurve is None:
+            return self.nm(n, 'p1p3', 'Höhenabweichung zur Sollkurve', 'Sollkurve aus den Planpunkten nicht berechenbar')
+        dh = [h - s for h, s in zip(A.ALT, A.SOLL_ALT)]
+        f = self.fenster(n, 'p1p3', 'P1 bis P3', 'P1', 'P3', 'P1 oder P3 im aufgezeichneten Bereich nicht überflogen')
+        if f:
+            self.genauigkeit(n, 'p1p3', 'Höhenabweichung P1 bis P3 (Maximum)', A.T, f, dh, self.G['hoehe_p1p3'], 'ft')
+        f = self.fenster(n, 'p3abf', 'P3 bis Abfangbeginn', A.ts.get('P3'), A.t_abf or A.t_luft_ende, 'P3 oder Abfangbeginn im aufgezeichneten Bereich nicht überflogen')
+        if f:
+            self.genauigkeit(n, 'p3abf', 'Höhenabweichung P3 bis Abfangbeginn (Maximum)', A.T, f, dh, self.G['hoehe_p3abf'], 'ft')
+
+    def e5(self):
+        A, n = self.A, 5
+        if A.plan is None:
+            return self.ohne_plan(n, 'quer_p1', 'Querablage ab P1')
+        f = self.fenster(n, 'quer_p1', 'Querablage ab P1', A.ts.get('P1'), A.t_luft_ende, 'P1 im aufgezeichneten Bereich nicht überflogen')
+        if f:
+            self.genauigkeit(n, 'quer_p1', 'Querablage P1 bis Aufsetzen (Maximum)', A.T, f, A.Q, self.G['quer_p1'], 'm')
+            self.genauigkeit(n, 'kurs', 'Kurs über Grund gegenüber der Bahn, P1 bis Aufsetzen (Maximum)', A.T, f, A.kurs_grund_abw(), self.G['kurs_grund'], '°')
+        f = self.fenster(n, 'quer_p3', 'Querablage ab P3', A.ts.get('P3'), A.t_luft_ende, 'P3 im aufgezeichneten Bereich nicht überflogen')
+        if f:
+            self.genauigkeit(n, 'quer_p3', 'Querablage P3 bis Aufsetzen (Maximum)', A.T, f, A.Q, self.G['quer_p3'], 'm')
+
+    def e6(self):
+        A, n = self.A, 6
+        if A.plan is None:
+            return self.ohne_plan(n, 'vs_steigen', 'Stetiger Sinkflug')
+        v = self.vs_korrigiert()
+        if v is None:
+            return self.nm(n, 'vs_steigen', 'Stetiger Sinkflug', 'P1 im aufgezeichneten Bereich nicht überflogen')
+        (a, c), vsk, r = v
+        f = A.idx(A.ts.get('P1'), A.t_abf or A.t_luft_ende)
+        if f is None:
+            return self.nm(n, 'vs_steigen', 'Stetiger Sinkflug', 'P1 bis Abfangbeginn nicht aufgezeichnet')
+        i0, i1 = f
+        luft = ('Vertikalluft nicht abgezogen' if r is None or abs(r) < LUFT_KORRELATION else 'nach Abzug der Vertikalluft')
+        if r is not None:
+            self.zeile(n, 'luft_r', 'Vertikalluft: Korrelation mit der VS-Abweichung (Abzug erst ab |r| ≥ 0,5)', r, '', 'nur Information')
+        mx = max(vsk[i0:i1])
+        self.zeile(n, 'vs_steigen', f'Höchste VS im Sinkflug P1 bis Abfangbeginn ({luft})', mx, 'ft/min', f"≤ +{self.G['vs_steigen']:g} ft/min",
+                   'ok' if mx <= self.G['vs_steigen'] else 'abw')
+        g, rg = luft_abzug(A.T[i0:i1], A.G[i0:i1], A.W[i0:i1])
+        gmin, gmax = min(g), max(g)
+        luft_g = 'Vertikalluft nicht abgezogen' if rg is None or abs(rg) < LUFT_KORRELATION else 'nach Abzug der Vertikalluft'
+        if rg is not None:
+            self.zeile(n, 'g_luft_r', 'Vertikalluft: Korrelation mit g (Abzug erst ab |r| ≥ 0,5)', rg, '', 'nur Information')
+        self.zeile(n, 'g', f'Vertikalbeschleunigung P1 bis Abfangbeginn, Min … Max ({luft_g})', f'{gmin:.2f} … {gmax:.2f}', 'g',
+                   f"{self.G['g_min']:g} … {self.G['g_max']:g}", 'ok' if gmin >= self.G['g_min'] and gmax <= self.G['g_max'] else 'abw')
+        if A.SOLL_STEIG is None:
+            return self.nm(n, 'vs_abw', 'VS-Abweichung vom Soll', 'Sollkurve aus den Planpunkten nicht berechenbar')
+        soll = [st * r_['gs'] * KT_MS * 60.0 for st, r_ in zip(A.SOLL_STEIG, A.s)]
+        abw = [v_ - s_ for v_, s_ in zip(A.VS1S, soll)]
+        wa, ra = luft_abzug(A.T[i0:i1], abw[i0:i1], A.W[i0:i1])
+        luft_a = 'Vertikalluft nicht abgezogen' if ra is None or abs(ra) < LUFT_KORRELATION else 'nach Abzug der Vertikalluft'
+        mx = max(abs(x) for x in wa)
+        self.zeile(n, 'vs_abw', f'Größte VS-Abweichung vom Soll (Steigung × Bodengeschwindigkeit), P1 bis Abfangbeginn ({luft_a})', mx, 'ft/min',
+                   f"≤ {self.G['vs_abw']:g} ft/min", 'ok' if mx <= self.G['vs_abw'] else 'abw')
+
+    def ereignisse(self):
+        """Konfigurationswechsel zwischen P1 und Aufsetzen: [(t, Text, Stufe)]; Fahrwerk als ('Fahrwerk ausfahren', None)."""
+        A = self.A
+        t_von = A.ts.get('P1') if A.ts.get('P1') is not None else A.T[0]
+        ev = [(t, f'Klappen {von:g}→{nach:g}', nach) for t, von, nach in A.klappen if nach > von and t_von <= t <= A.t_luft_ende]
+        if A.t_fahrwerk_start is not None and t_von <= A.t_fahrwerk_start <= A.t_luft_ende:
+            ev.append((A.t_fahrwerk_start, 'Fahrwerk ausfahren', None))
+        return sorted(ev)
+
+    def e7(self):
+        A, n = self.A, 7
+        v = self.vs_korrigiert()
+        if A.plan is None or v is None:
+            return self.nm(n, 'wechsel', 'VS-Änderung nach Konfigurationswechseln', 'Bahnplan oder P1 fehlt')
+        _, vsk, _ = v
+        ev = self.ereignisse()
+        if not ev:
+            return self.nm(n, 'wechsel', 'VS-Änderung nach Konfigurationswechseln', 'kein Klappen- oder Fahrwerkswechsel zwischen P1 und Aufsetzen aufgezeichnet')
+        for k, (t, text, _) in enumerate(ev, 1):
+            a = A.idx(t - 2.5, t - 1.5)
+            c = A.idx(t, min(t + 10.0, A.t_luft_ende))
+            if a is None or c is None:
+                self.nm(n, f'wechsel{k}', f'VS-Änderung binnen 10 s nach {text} (t = {t:.0f} s)', 'zu wenig Daten vor/nach dem Wechsel')
+                continue
+            ref = statistics.fmean(vsk[a[0]:a[1]])
+            mx = max(abs(x - ref) for x in vsk[c[0]:c[1]])
+            self.zeile(n, f'wechsel{k}', f'VS-Änderung binnen 10 s nach {text} (t = {t:.0f} s)', mx, 'ft/min', f"≤ {self.G['vs_wechsel']:g} ft/min gegenüber 2 s vor dem Wechsel",
+                       'ok' if mx <= self.G['vs_wechsel'] else 'abw')
+
+    def e8(self):
+        A, n, tw = self.A, 8, self.tw
+        if A.plan is None:
+            return self.ohne_plan(n, 'ias_p1p3', 'IAS-Abweichung vom Soll')
+        v_fin = tw['final'] or A.v_final
+        v_app = tw['approach'] or (A.v_final + 20.0 if A.v_final else None)
+        if A.v_final and tw['final'] and abs(A.v_final - tw['final']) > 0.5:
+            self.zeile(n, 'soll_log', 'Endanflug-Soll-IAS laut Protokoll (geflogen)', A.v_final, 'kt',
+                       f"nur Information; bewertet wird gegen die Typwerte {tw['approach']} / {tw['final']} kt")
+        for schl, label, von, bis, soll in (
+                ('ias_p1p3', 'IAS-Abweichung vom Soll, 20 s nach P1 bis P3', A.ts.get('P1'), A.ts.get('P3'), v_app),
+                ('ias_p3', 'IAS-Abweichung vom Soll, 20 s nach P3 bis Abfangbeginn', A.ts.get('P3'), A.t_abf or A.t_luft_ende, v_fin)):
+            if soll is None:
+                self.nm(n, schl, label, 'Soll-IAS unbekannt (kein Typwert, keine Zeile "P4 überflogen" im app-debug.log)')
+                continue
+            f = A.idx(von + 20.0 if von is not None else None, bis)
+            if f is None:
+                self.nm(n, schl, label, 'Planpunkte im aufgezeichneten Bereich nicht überflogen oder Abschnitt unter 20 s')
+                continue
+            self.genauigkeit(n, schl, f'{label} (Soll {soll:g} kt)', A.T, f, [x - soll for x in A.IAS], self.G['ias_abw'], 'kt')
+        f = A.idx(A.ts.get('P1'), A.t_luft_ende)
+        if f is None:
+            self.nm(n, 'ias_min', 'IAS-Minimum ab P1', 'P1 im aufgezeichneten Bereich nicht überflogen')
+        elif tw['vs1'] > 0:
+            mn = min(A.IAS[f[0]:f[1]])
+            self.zeile(n, 'ias_min', 'IAS-Minimum ab P1', mn, 'kt', f"≥ {1.2 * tw['vs1']:.1f} kt (1,2 × VS1 {tw['vs1']:g} kt)", 'ok' if mn >= 1.2 * tw['vs1'] else 'abw')
+        else:
+            self.nm(n, 'ias_min', 'IAS-Minimum ab P1 gegenüber 1,2 × VS1', f'VS1 des Typs unbekannt (IAS-Minimum {min(A.IAS[f[0]:f[1]]):.1f} kt)')
+        ev = [e for e in self.ereignisse() if e[2] is not None or tw['gear_aus'] > 0]
+        for k, (t, text, stufe) in enumerate(ev, 1):
+            ias = A.IAS[A.i_bei(t)]
+            grenze = flaps_grenze(tw, stufe) if stufe is not None else tw['gear_aus']
+            if grenze <= 0 or not tw['bekannt']:
+                self.nm(n, f'grenze{k}', f'IAS bei {text}', 'Klappen-/Fahrwerksgrenze des Typs fehlt in aircraft-speeds.json')
+                continue
+            self.zeile(n, f'grenze{k}', f'IAS bei {text} (t = {t:.0f} s)', ias, 'kt', f'≤ {grenze:g} kt', 'ok' if ias <= grenze else 'abw')
+        # Harte Grenze VFE: auch zwischen den Wechseln darf die IAS die Grenze der ausgefahrenen Stufe nicht überschreiten (0,5 kt Messtoleranz)
+        f = A.idx(A.ts.get('P1') if A.ts.get('P1') is not None else A.T[0], A.t_luft_ende)
+        if f and tw['bekannt'] and tw['flap1'] > 0:
+            ueber = sum(min(A.T[i] - A.T[i - 1], 0.5) for i in range(max(f[0], 1), f[1])
+                        if A.s[i]['flaps'] > 0 and A.IAS[i] > flaps_grenze(tw, int(A.s[i]['flaps'])) + 0.5)
+            self.zeile(n, 'vfe_dauer', 'Zeit mit IAS über der Klappengrenze (VFE) der ausgefahrenen Stufe, P1 bis Aufsetzen', ueber, 's', '0 s (harte Grenze)', 'ok' if ueber == 0 else 'abw')
+
+    def e9(self):
+        A, n, tw = self.A, 9, self.tw
+        if A.plan is None:
+            return self.ohne_plan(n, 'stufe1', 'Klappen Stufe 1 nicht vor P2')
+        ev = [e for e in A.klappen if e[2] > e[1]]
+        erste = next((e for e in ev if e[1] == 0), None)
+        t_p2, t_p3 = A.ts.get('P2'), A.ts.get('P3')
+        if t_p2 is None:
+            self.nm(n, 'stufe1', 'Klappen Stufe 1 nicht vor P2', 'P2 im aufgezeichneten Bereich nicht überflogen')
+        elif erste is None:
+            self.nm(n, 'stufe1', 'Klappen Stufe 1 nicht vor P2', 'Klappenstufe 1 in der Aufzeichnung nicht gesetzt oder Klappen schon beim Start ausgefahren')
+        else:
+            self.zeile(n, 'stufe1', 'Klappen Stufe 1 gesetzt gegenüber P2 (negativ = vor P2)', erste[0] - t_p2, 's', '≥ −1 s (nicht vor P2)',
+                       'ok' if erste[0] >= t_p2 - 1.0 else 'abw')
+        if A.t_fahrwerk_start is not None and A.ts.get('P1') is not None:
+            self.zeile(n, 'fahrwerk_start', 'Fahrwerk: Beginn des Ausfahrens nach P1 (Bremshilfe ab P1 erlaubt)', A.t_fahrwerk_start - A.ts['P1'], 's', 'nur Information')
+        if t_p3 is None:
+            return self.nm(n, 'voll', 'Klappen voll und Fahrwerk unten bei P3', 'P3 im aufgezeichneten Bereich nicht überflogen')
+        i = A.i_bei(t_p3 + 2.0)
+        stufe = A.s[i]['flaps']
+        self.zeile(n, 'voll', 'Klappenstufe 2 s nach P3 (voll erforderlich)', stufe, '', f"≥ {tw['voll']} (Toleranz 2 s)", 'ok' if stufe >= tw['voll'] else 'abw')
+        if not A.gear_bekannt:
+            self.nm(n, 'fahrwerk', 'Fahrwerk unten und verriegelt bei P3', 'Fahrwerksspalten fehlen in flugdaten.csv')
+        else:
+            r = A.s[i]
+            unten = min(r['gearCenter'], r['gearLeft'], r['gearRight'])
+            self.zeile(n, 'fahrwerk', 'Fahrwerk (kleinste Stellung) 2 s nach P3', unten, '', '≥ 0,99 (unten und verriegelt)', 'ok' if unten >= 0.99 else 'abw')
+        sprung = [e for e in ev if e[2] - e[1] > 1 and e[0] < t_p3 - 0.5]
+        self.zeile(n, 'folge', 'Klappenstufen in Folge (übersprungene Stufen vor P3)', float(len(sprung)), '', '0',
+                   'ok' if not sprung else 'abw', '' if not sprung else ', '.join(f'{e[1]:g}→{e[2]:g} bei {e[0]:.0f} s' for e in sprung))
+
+    def e10(self):
+        A, n = self.A, 10
+        if A.plan is None:
+            return self.ohne_plan(n, 'nick', 'Nick ruhig')
+        f = A.idx(A.ts.get('P1'), A.t_abf or A.t_luft_ende)
+        if f is None:
+            self.nm(n, 'nick', 'Nick Spitze-Spitze P1 bis Abfangbeginn', 'P1 im aufgezeichneten Bereich nicht überflogen')
+        else:
+            # Ausgenommen: 3 s um jeden Klappen-/Fahrwerkswechsel (0,5 s davor, 2,5 s danach)
+            ausn = [(t - 0.5, t + 2.5) for t, _, _ in self.ereignisse()]
+            erg = nick_fenster(A.T[f[0]:f[1]], A.NICK[f[0]:f[1]], ausn, 10.0, self.G['nick_pp'])
+            if erg is None:
+                self.nm(n, 'nick', 'Nick Spitze-Spitze P1 bis Abfangbeginn', 'zu wenig Daten nach Abzug der Wechselzeiten')
+            else:
+                pp, aussen = erg
+                grenze = self.G['nick_pp']
+                urteil = 'ok' if pp <= grenze else ('spitze' if pp <= SPITZE_FAKTOR * grenze and aussen <= SPITZE_S else 'abw')
+                self.zeile(n, 'nick', 'Nick Spitze-Spitze im 10-s-Fenster, P1 bis Abfangbeginn (Maximum)', pp, '°',
+                           f'≤ {grenze:g}° (Spitze ≤ {SPITZE_FAKTOR * grenze:.3g}° bis {SPITZE_S:g} s; 3 s um Konfigurationswechsel ausgenommen)',
+                           urteil, f'{aussen:.1f} s außerhalb' if aussen > 0 else '')
+        ds = A.plan['durchstarten']
+        self.zeile(n, 'durchstarten', 'Durchstart-Auslösung im Standardtest', float(len(ds)), '×', '0', 'ok' if not ds else 'abw',
+                   '' if not ds else ds[0][1][:80])
+
+    # ------------------------------------------------------------------ Stufe 3: Landung und Ausrollen
+    def e11(self):
+        A, n = self.A, 11
+        if A.plan is None or A.t_td is None:
+            return self.nm(n, 'leerlauf', 'Schub auf Leerlauf', 'Bahnplan fehlt oder kein Aufsetzen aufgezeichnet')
+        leer = self.tw['idle'] + 3.0
+        kandidaten = []
+        if A.t_abf is not None:
+            kandidaten.append(A.t_abf)
+        i3 = A.idx(A.ts.get('P3') if A.ts.get('P3') is not None else A.T[0], A.t_td)
+        if i3:
+            t_agl = next((A.T[i] for i in range(i3[0], i3[1]) if A.AGL[i] - A.agl_boden <= self.tw['cut_agl']), None)
+            if t_agl is not None:
+                kandidaten.append(t_agl)
+        if not kandidaten:
+            return self.nm(n, 'leerlauf', 'Schub auf Leerlauf', 'Abfangbeginn nicht bestimmbar')
+        frist = min(kandidaten) + 1.0      # 1 s Toleranz für Zeitzuordnung und Hebelbewegung
+        thr = A.THR[A.i_bei(frist)]
+        self.zeile(n, 'leerlauf', f'Schubhebel beim Abfangbeginn bzw. {self.tw["cut_agl"]:g} ft über Boden (+1 s)', thr, '%', f'≤ {leer:g} % (Leerlauf {self.tw["idle"]:g} % + 3)', 'ok' if thr <= leer else 'abw')
+        f = A.idx(frist, A.t_stop if A.t_stop is not None else A.T[-1])
+        if f:
+            mx = max(A.THR[f[0]:f[1]])
+            self.zeile(n, 'nicht_angehoben', 'Höchster Schub nach dem Leerlauf (nicht wieder angehoben)', mx, '%', f'≤ {leer:g} %', 'ok' if mx <= leer else 'abw')
+
+    def e12(self):
+        A, n = self.A, 12
+        if A.plan is None or A.td_i is None:
+            return self.nm(n, 'aufsetzpunkt', 'Aufsetzpunkt', 'Bahnplan fehlt oder kein Aufsetzen aufgezeichnet')
+        s_td = A.S[A.td_i]
+        soll, tol, bis = A.s_td_soll, self.G['td_abw'], self.G['td_anteil'] * A.bahn.laenge
+        self.zeile(n, 'aufsetzpunkt', 'Aufsetzpunkt hinter P4 (erster Bodenkontakt)', s_td, 'm', f'Soll {soll:.0f} m ± {tol:g} m', 'ok' if abs(s_td - soll) <= tol else 'abw',
+                   f'Abweichung {s_td - soll:+.0f} m')
+        self.zeile(n, 'bereich', 'Aufsetzpunkt in Prozent der Bahnlänge', 100.0 * s_td / A.bahn.laenge, '%', f"0 … {100 * self.G['td_anteil']:g} %",
+                   'ok' if 0 <= s_td <= bis else 'abw')
+
+    def e13(self):
+        A, n = self.A, 13
+        if A.plan is None or A.td_i is None:
+            return self.nm(n, 'quer', 'Aufsetzen: Querablage, Kurs, Querneigung', 'Bahnplan fehlt oder kein Aufsetzen aufgezeichnet')
+        i = A.td_i
+        quer, kurs = abs(A.Q[i]), abs(A.KURS_ABW[max(i - 1, 0)])
+        bank = abs(A.s[max(i - 1, 0)]['bank'])
+        self.zeile(n, 'quer', 'Querablage beim Aufsetzen', quer, 'm', f"≤ {self.G['td_quer']:g} m", 'ok' if quer <= self.G['td_quer'] else 'abw')
+        self.zeile(n, 'kurs', 'Kursabweichung zur Bahn beim Aufsetzen', kurs, '°', f"≤ {self.G['td_kurs']:g}°", 'ok' if kurs <= self.G['td_kurs'] else 'abw')
+        self.zeile(n, 'bank', 'Querneigung beim Aufsetzen', bank, '°', f"≤ {self.G['td_bank']:g}°", 'ok' if bank <= self.G['td_bank'] else 'abw')
+
+    def e14(self):
+        A, n = self.A, 14
+        if A.td_i is None:
+            return self.nm(n, 'vs', 'Sinkrate und g beim Aufsetzen', 'kein Aufsetzen aufgezeichnet')
+        f = A.idx(A.t_td - 2.0, A.t_td - 1e-6)
+        if f:
+            vs = min(A.VS[f[0]:f[1]])
+            self.zeile(n, 'vs', 'Sinkrate in den letzten 2 s vor dem Aufsetzen', vs, 'ft/min', f"≥ −{self.G['td_vs']:g} ft/min (harte Grenze)", 'ok' if vs >= -self.G['td_vs'] else 'abw')
+        else:
+            self.nm(n, 'vs', 'Sinkrate in den letzten 2 s vor dem Aufsetzen', 'zu wenig Daten vor dem Aufsetzen')
+        f = A.idx(A.t_td, A.t_td + 2.0)
+        if f:
+            g = max(A.G[f[0]:f[1]])
+            self.zeile(n, 'g', 'Größte Vertikalbeschleunigung in den ersten 2 s nach dem Aufsetzen', g, 'g', f"≤ {self.G['td_g']:g} g (harte Grenze)", 'ok' if g <= self.G['td_g'] else 'abw')
+        else:
+            self.nm(n, 'g', 'Größte Vertikalbeschleunigung nach dem Aufsetzen', 'zu wenig Daten nach dem Aufsetzen')
+
+    def e15(self):
+        A, n, tw = self.A, 15, self.tw
+        if A.td_i is None:
+            return self.nm(n, 'nick', 'Nicklage und IAS beim Aufsetzen', 'kein Aufsetzen aufgezeichnet')
+        i = max(A.td_i - 1, 0)          # letzter Luftframe vor dem Bodenkontakt
+        nick = A.NICK[i]
+        lo, hi = self.G['td_nick_min'], self.G['td_nick_max']
+        self.zeile(n, 'nick', 'Nicklage Nase hoch beim Aufsetzen', nick, '°', f'+{lo:g}° … +{hi:g}° (kein Heckaufsetzer)', 'ok' if lo <= nick <= hi else 'abw')
+        ias = A.IAS[i]
+        v_fin = tw['final'] or A.v_final
+        if v_fin:
+            self.zeile(n, 'ias_soll', 'IAS beim Aufsetzen gegenüber der Soll-IAS im Endanflug', ias, 'kt', f'≤ {v_fin:g} kt', 'ok' if ias <= v_fin else 'abw')
+        else:
+            self.nm(n, 'ias_soll', 'IAS beim Aufsetzen gegenüber der Soll-IAS im Endanflug', 'Soll-IAS unbekannt')
+        if tw['vs1'] > 0:
+            f = A.idx(A.ts.get('P3') if A.ts.get('P3') is not None else A.T[0], A.t_td)
+            mn = min(A.IAS[f[0]:f[1]]) if f else ias
+            self.zeile(n, 'ias_vs1', 'IAS-Minimum ab P3 bis Aufsetzen', mn, 'kt', f"≥ VS1 {tw['vs1']:g} kt", 'ok' if mn >= tw['vs1'] else 'abw')
+        else:
+            self.nm(n, 'ias_vs1', 'IAS-Minimum ab P3 gegenüber VS1', 'VS1 des Typs unbekannt')
+
+    def e16(self):
+        A, n = self.A, 16
+        if A.td_i is None:
+            return self.nm(n, 'prellen', 'Kein Prellen', 'kein Aufsetzen aufgezeichnet')
+        ende = A.stop_i if A.stop_i is not None else len(A.s) - 1
+        hoehe = [A.AGL[i] - A.agl_boden for i in range(A.td_i + 1, ende + 1) if A.s[i]['onGround'] == 0]
+        mx = max(hoehe, default=0.0)
+        self.zeile(n, 'prellen', 'Größte Höhe über Grund nach dem Erstkontakt', max(mx, 0.0), 'ft', '≤ 3 ft (harte Grenze)', 'ok' if mx <= 3.0 else 'abw',
+                   f'{len(hoehe)} Zeilen in der Luft' if hoehe else '')
+
+    def e17(self):
+        A, n, tw = self.A, 17, self.tw
+        if A.td_i is None:
+            return self.nm(n, 'ausrollen', 'Ausrollen', 'kein Aufsetzen aufgezeichnet')
+        ende = A.t_stop if A.t_stop is not None else A.T[-1]
+        f = A.idx(A.t_td, ende)
+        if f and A.plan is not None:
+            self.genauigkeit(n, 'quer', 'Querablage im Ausrollen (Maximum)', A.T, f, A.Q, self.G['rollen_quer'], 'm')
+            self.genauigkeit(n, 'kurs', 'Kursabweichung zur Bahn im Ausrollen (Maximum)', A.T, f, A.KURS_ABW, self.G['rollen_kurs'], '°')
+            ausser = [i for i in range(f[0], f[1]) if abs(A.Q[i]) > A.bahn.breite / 2 or not 0 <= A.S[i] <= A.bahn.laenge]
+            self.zeile(n, 'bahn', 'Bahn nicht verlassen (Zeilen außerhalb der Bahn)', float(len(ausser)), '', f'0 (halbe Breite {A.bahn.breite / 2:g} m, harte Grenze)', 'ok' if not ausser else 'abw')
+        elif A.plan is None:
+            self.ohne_plan(n, 'quer', 'Querablage und Kurs im Ausrollen')
+        brems = next((r for r in A.s[A.td_i:] if min(r['brkL'], r['brkR']) >= 0.5), None)
+        if brems is None:
+            self.zeile(n, 'bremse', 'Radbremsen nach dem Aufsetzen', 'keine Bremswirkung ≥ 50 % aufgezeichnet', '', f"≤ {self.G['bremse_s']:g} s", 'abw')
+        else:
+            dt = brems['t'] - A.t_td
+            self.zeile(n, 'bremse', 'Radbremsen ≥ 50 % nach dem Aufsetzen', dt, 's', f"≤ {self.G['bremse_s']:g} s", 'ok' if dt <= self.G['bremse_s'] else 'abw')
+        if tw['speedbrake']:
+            sp = next((r for r in A.s[A.td_i:] if r.get('spoilers', 0.0) >= self.G['spoiler_anteil']), None)
+            dt = None if sp is None else sp['t'] - A.t_td
+            self.zeile(n, 'spoiler', f"Spoiler ≥ {100 * self.G['spoiler_anteil']:g} % nach dem Aufsetzen", 'nie' if dt is None else dt, 's' if dt is not None else '',
+                       f"≤ {self.G['spoiler_s']:g} s", 'ok' if dt is not None and dt <= self.G['spoiler_s'] else 'abw')
+        else:
+            self.zeile(n, 'spoiler', 'Spoiler: Typ ohne Bremsklappen (hasSpeedbrake = false), nicht bewertet', '–')
+        if f:
+            nick = glatt(A.T[f[0]:f[1]], A.NICK[f[0]:f[1]], 0.5)
+            w = richtungswechsel(nick, 1.0)
+            self.zeile(n, 'nick', 'Nickwinkel im Ausrollen: Richtungswechsel über 1°', float(w), '', '≤ 1 (gedämpft)', 'ok' if w <= 1 else 'abw')
+
+    def e18(self):
+        A, n = self.A, 18
+        if A.plan is None or A.td_i is None:
+            return self.nm(n, 'stillstand', 'Stillstand', 'Bahnplan fehlt oder kein Aufsetzen aufgezeichnet')
+        if A.stop_i is None:
+            return self.zeile(n, 'stillstand', 'Stillstand (GS unter 2 kt) innerhalb der Aufzeichnung', 'nicht erreicht', '', 'ja', 'abw')
+        s_stop = A.S[A.stop_i]
+        L = A.bahn.laenge
+        grenze = self.G['stillstand_anteil'] * L
+        self.zeile(n, 'stillstand', 'Stillstand hinter P4', s_stop, 'm', f'≤ {grenze:.0f} m ({100 * self.G["stillstand_anteil"]:g} % der Bahnlänge {L:.0f} m), vor P5',
+                   'ok' if 0 <= s_stop <= grenze else 'abw', f'{100 * s_stop / L:.1f} % der Bahnlänge')
+        quer = abs(A.Q[A.stop_i])
+        self.zeile(n, 'in_bahn', 'Stillstand innerhalb der Bahn (Querablage)', quer, 'm', f'≤ {A.bahn.breite / 2:g} m', 'ok' if quer <= A.bahn.breite / 2 else 'abw')
+
+    def e19(self):
+        A, n = self.A, 19
+        lichter = A.plan['lichter'] if A.plan else []
+        if not lichter:
+            return self.nm(n, 'lichter', 'Lichter', 'keine [Lichter]-Zeilen im app-debug.log')
+        start = lichter[0][1]
+        aus = [k for k, v in start.items() if not v]
+        self.zeile(n, 'start', 'Lichter zu Beginn der Auto-Landung (Position, Beacon, Strobe, Landelicht, Instrumente)', 'alle an' if not aus else 'aus: ' + ', '.join(aus), '',
+                   'alle an', 'ok' if not aus else 'abw')
+        ref = A.plan.get('t_aufsetzen') or A.plan.get('t_ende')
+        nach = [z for z in lichter if ref is None or z[0] >= ref - datetime.timedelta(seconds=2)]
+        if not nach:
+            return self.nm(n, 'ende', 'Landelicht und Strobe nach der Landung', 'keine [Lichter]-Zeile nach dem Aufsetzen im app-debug.log')
+        ende = nach[-1][1]
+        an = [k for k in ('Landelicht', 'Strobe') if ende[k]]
+        self.zeile(n, 'ende', 'Landelicht und Strobe nach der Landung', 'beide aus' if not an else 'noch an: ' + ', '.join(an), '', 'beide aus', 'ok' if not an else 'abw')
+
+    def alle(self):
+        for n in sorted(self.TITEL):
+            getattr(self, f'e{n}')()
+        self.abschluss('Landung')
+
+
+def landung_info(b, name, A, ph):
+    """Weitere Messwerte (nur Information, ohne Bewertung): Aufsetzen, Ausrollen, Klappenverlauf."""
+    s = A.s
     for g in (1000, 500, 200, 100, 50, 20):
         r = next((x for x in s if x['onGround'] == 0 and x['agl'] <= g and x['vs'] < 0 and x['t'] > ph['t0'] + 30), None)
         if r:
@@ -776,82 +1658,157 @@ def landung_kennzahlen(b, name, rows, ph, bahn=None):
             b.add(name, f'agl{g}_vs', f'VS bei {g} ft AGL', r['vs'], 'ft/min')
             if g in (500, 200, 50):
                 b.add(name, f'agl{g}_bank', f'Querneigung bei {g} ft AGL', abs(r['bank']), '°')
-    td_i = None
-    airborne = False
-    for i, r in enumerate(s):
-        if airborne and r['onGround'] == 1 and r['t'] > ph['t0'] + 5:
-            td_i = i
-            break
-        airborne |= r['onGround'] == 0 and r['agl'] > 20
-    b.add(name, 'aufgesetzt', 'Aufgesetzt', 1 if td_i is not None else 0, '', 'ja', td_i is not None)
-    if td_i is None:
-        return
-    td = s[td_i]
-    if bahn:
-        p4, laenge, breite, kurs = bahn
-        laengs, quer = bahn_position(td, p4, kurs)
-        innerhalb = 0 <= laengs <= laenge and abs(quer) <= breite / 2
-        b.add(name, 'aufsetzen_p4_m', 'Aufsetzposition relativ zu P4 (vorwärts positiv)', laengs, 'm', '30–70 m', 30 <= laengs <= 70)
-        b.add(name, 'aufsetzen_p4_fehler_m', 'Abstand zum Soll-Aufsetzpunkt längs der Bahn', abs(laengs - 50), 'm')
-        b.add(name, 'aufsetzen_quer_m', 'Seitliche Abweichung beim Aufsetzen', abs(quer), 'm')
-        b.add(name, 'aufsetzen_auf_bahn', 'Erster Bodenkontakt innerhalb der gewählten Bahn', int(innerhalb), '', 'ja', innerhalb)
-    else:
-        b.add(name, 'aufsetzen_p4_m', 'Aufsetzposition relativ zu P4', 'nicht messbar: Bahnplan fehlt', '', '30–70 m', False)
-    vor = [r for r in s[max(0, td_i - 40):td_i]] or [td]
-    sink = min(r['vs'] for r in vor)
-    b.add(name, 'aufsetzen_t', 'Aufsetzzeit nach Start der Phase', td['t'] - ph['t0'], 's')
-    b.add(name, 'aufsetzen_ias', 'IAS beim Aufsetzen', td['ias'], 'kt')
-    b.add(name, 'aufsetzen_gs', 'GS beim Aufsetzen', td['gs'], 'kt')
-    b.add(name, 'aufsetzen_vs', 'Sinkrate beim Aufsetzen', sink, 'ft/min', '≥ -300', sink >= -300)
-    b.add(name, 'aufsetzen_pitch', 'Nicklage beim Aufsetzen', td['pitch'], '°')
-    b.add(name, 'aufsetzen_bank', 'Querneigung beim Aufsetzen', abs(td['bank']), '°')
-    gmax = max(r['gforce'] for r in s[td_i:td_i + 40])
-    b.add(name, 'aufsetzen_g', 'Max. G beim Aufsetzen', gmax, 'g')
-    b.add(name, 'aufsetzen_pos_agl_flaps', 'Klappenstufe beim Aufsetzen', td['flaps'], '')
-    for key, label in (('gearCenter', 'Bugfahrwerk'), ('gearLeft', 'Hauptfahrwerk links'), ('gearRight', 'Hauptfahrwerk rechts'), ('spoilers', 'Bremsklappen')):
-        if key in td:
-            b.add(name, f'aufsetzen_{key}', f'{label} beim Aufsetzen', td[key] * 100, '%')
-    nach = s[td_i:]
-    stop = next((r for r in nach if r['gs'] < 2 and r['onGround'] == 1), None)
-    spruenge = []
-    luftbeginn = None
-    gipfel = 0.0
-    for r in nach:
-        if r['onGround'] == 0:
-            if luftbeginn is None:
-                luftbeginn = r['t']
-            gipfel = max(gipfel, r['agl'])
-        else:
-            if luftbeginn is not None and gipfel > 3:
-                spruenge.append((gipfel, r['t'] - luftbeginn, r['t'] - td['t']))
-            luftbeginn, gipfel = None, 0.0
-        if r is stop:
-            break
-    luft_offen = luftbeginn is not None and gipfel > 3
-    sprung = len(spruenge) + int(luft_offen)
-    b.add(name, 'prellen', 'Prellen (Wiederabheben nach Aufsetzen)', float(sprung), '×', '0', sprung == 0)
-    b.add(name, 'prellen_agl_max', 'Größte Höhe beim Wiederabheben', max([gipfel if luft_offen else 0.0] + [x[0] for x in spruenge]), 'ft AGL')
-    if spruenge:
-        b.add(name, 'prellen_luftzeit_max', 'Längste gemessene Luftphase bis zum erneuten Aufsetzen', max(x[1] for x in spruenge), 's')
-        b.add(name, 'prellen_zweitkontakt', 'Zweiter Bodenkontakt nach dem ersten Aufsetzen', spruenge[0][2], 's')
-    b.add(name, 'stillstand', 'Stillstand erreicht', 1 if stop else 0, '', 'ja', stop is not None)
-    if stop:
-        b.add(name, 'ausrollen_t', 'Ausrollzeit', stop['t'] - td['t'], 's')
-        b.add(name, 'ausrollen_strecke', 'Ausrollstrecke', dist_m(td, stop), 'm')
-    b.add(name, 'brems_max', 'Max. Bremse (links)', max(r['brkL'] for r in nach), '%')
-    b.add(name, 'rud_max', 'Max. Seitenruder (Betrag) im Ausrollen', max(abs(r['rud']) for r in nach), '%')
+    b.add(name, 'aufgesetzt', 'Aufgesetzt', 1 if A.td_i is not None else 0, '', 'ja', A.td_i is not None)
+    if A.td_i is not None:
+        td, last = s[A.td_i], s[max(A.td_i - 1, 0)]
+        if A.bahn:
+            b.add(name, 'aufsetzen_p4_m', 'Aufsetzposition relativ zu P4 (vorwärts positiv)', A.S[A.td_i], 'm')
+            b.add(name, 'aufsetzen_quer_m', 'Seitliche Abweichung beim Aufsetzen', abs(A.Q[A.td_i]), 'm')
+        b.add(name, 'aufsetzen_t', 'Aufsetzzeit nach Start der Phase', td['t'] - ph['t0'], 's')
+        b.add(name, 'aufsetzen_ias', 'IAS beim Aufsetzen (letzter Luftframe)', last['ias'], 'kt')
+        b.add(name, 'aufsetzen_gs', 'GS beim Aufsetzen', td['gs'], 'kt')
+        b.add(name, 'aufsetzen_vs', 'Sinkrate beim Aufsetzen (letzter Luftframe)', last['vs'], 'ft/min')
+        b.add(name, 'aufsetzen_pitch', 'Nicklage Nase hoch beim Aufsetzen (letzter Luftframe)', -last['pitch'], '°')
+        b.add(name, 'aufsetzen_bank', 'Querneigung beim Aufsetzen (letzter Luftframe)', abs(last['bank']), '°')
+        b.add(name, 'aufsetzen_g', 'Max. G in den ersten 2 s nach dem Aufsetzen', max(A.G[i] for i in range(A.td_i, A.i_bei(A.t_td + 2.0) + 1)), 'g')
+        b.add(name, 'aufsetzen_pos_agl_flaps', 'Klappenstufe beim Aufsetzen', td['flaps'], '')
+        for key, label in (('gearCenter', 'Bugfahrwerk'), ('gearLeft', 'Hauptfahrwerk links'), ('gearRight', 'Hauptfahrwerk rechts'), ('spoilers', 'Bremsklappen')):
+            if key in td:
+                b.add(name, f'aufsetzen_{key}', f'{label} beim Aufsetzen', td[key] * 100, '%')
+        nach = s[A.td_i:]
+        if A.stop_i is not None:
+            b.add(name, 'ausrollen_t', 'Ausrollzeit', A.t_stop - A.t_td, 's')
+            b.add(name, 'ausrollen_strecke', 'Ausrollstrecke', dist_m(td, s[A.stop_i]), 'm')
+        b.add(name, 'brems_max', 'Max. Bremse (links)', max(r['brkL'] for r in nach), '%')
+        b.add(name, 'rud_max', 'Max. Seitenruder (Betrag) im Ausrollen', max(abs(r['rud']) for r in nach), '%')
     kl = []
-    last = None
+    letzte = None
     for r in s:
-        if last is None or abs(r['flaps'] - last) > 0.5:
+        if letzte is None or abs(r['flaps'] - letzte) > 0.5:
             kl.append(f"{r['t'] - ph['t0']:.0f}s:{r['flaps']:.0f}")
-            if last is not None and r['t'] < td['t']:
-                fenster = [x for x in seg(s, r['t'] - 1, min(r['t'] + 5, td['t'])) if x['onGround'] == 0]
-                if fenster:
-                    k = len(kl)
-                    b.add(name, f'klappen_{k}_vs_max', f'Klappenwechsel {last:g}→{r["flaps"]:g}: höchste VS (−1/+5 s)', max(x['vs'] for x in fenster), 'ft/min')
-            last = r['flaps']
+            letzte = r['flaps']
     b.add(name, 'klappen_verlauf', 'Klappenverlauf (Zeit seit Phasenstart : Stellung)', ' → '.join(kl))
+    if A.hinweise:
+        b.add(name, 'hinweise', 'Hinweise zur Auswertung', '; '.join(A.hinweise))
+
+
+def landung_kennzahlen(b, name, rows, ph, plan, meta):
+    """Teil E: Auto-Landung nach den Abnahmekriterien E1-E19 (Klein/Groß je Kriterium) plus Messwerte zur Information."""
+    s = seg(rows, ph['t0'], ph['t1'])
+    if len(s) < 10:
+        return
+    titel = str(meta.get('flugzeug') or s[0].get('title') or '')
+    tw = typ_landung(titel)
+    gross = ist_gross(titel, meta, ph, tw)
+    G = landegrenzen(gross, tw)
+    A = Anflug(s, plan, tw, gross)
+    b.add(name, 'dauer', 'Dauer der Phase', ph['t1'] - ph['t0'], 's')
+    b.add(name, 'klasse', 'Typklasse nach Testvorschrift (Grenzen Klein/Groß)', 'Groß' if gross else 'Klein')
+    if not tw['bekannt']:
+        b.add(name, 'typ', 'Flugzeugtyp nicht in aircraft-speeds.json', 'Standardwerte (VNO/VNE, Klappen, VS1 unbekannt)')
+    if plan:
+        b.add(name, 'bahn', 'Bahn laut Bahnplan', f"{plan.get('icao')} {plan.get('gewaehlt')}, Länge {plan.get('laenge')} m, Breite {plan.get('breite')} m, Kurs {plan.get('kurs')}°")
+    LandeBewertung(b, name, A, G, ph, meta, tw).alle()
+    landung_info(b, name, A, ph)
+
+
+def durchstarten_kennzahlen(b, name, rows, ph, plan, meta):
+    """Teil F: Durchstarten nach den Abnahmekriterien F1-F4 (Phasentyp 'durchstarten', Auslösung aus der Zeile "Durchstarten" im app-debug.log)."""
+    s = seg(rows, ph['t0'], ph['t1'])
+    if len(s) < 10:
+        return
+    titel = str(meta.get('flugzeug') or s[0].get('title') or '')
+    tw = typ_landung(titel)
+    gross = ist_gross(titel, meta, ph, tw)
+    idx = 1 if gross else 0
+    G = {k: v[idx] for k, v in F_GRENZEN.items()}
+    T = [r['t'] for r in s]
+    K = Kriterien(b, name, 'F', {1: 'Auslösung vor dem Aufsetzen, danach kein Bodenkontakt', 2: 'Schub, Steigrate', 3: 'Kurs, IAS, Klappen/Fahrwerk',
+                                 4: 'Zielhöhe, Überschwingen, Halten'})
+    b.add(name, 'dauer', 'Dauer der Phase', ph['t1'] - ph['t0'], 's')
+    b.add(name, 'klasse', 'Typklasse nach Testvorschrift (Grenzen Klein/Groß)', 'Groß' if gross else 'Klein')
+    # Auslösung: erste Zeile "Durchstarten an P3/P4" (sonst erste Durchstart-Zeile) auf die Telemetriezeit abgebildet
+    zeilen = (plan or {}).get('durchstarten') or []
+    zeile = next((z for z in zeilen if re.match(r'Durchstarten an P[34]', z[1])), zeilen[0] if zeilen else None)
+    t_ds = log_zu_t(s, zeile[0]) if zeile else None
+    bahnhoehe = plan['punkte']['P5'][2] if plan else None
+    kurs = plan.get('kurs') if plan else None
+    if plan is None:
+        K.nm(1, 'ausloesung', 'Durchstarten ausgelöst', 'Bahnplan (app-debug.log) fehlt')
+    elif zeile is None:
+        K.zeile(1, 'ausloesung', 'Durchstarten ausgelöst', 'nein (keine Zeile "Durchstarten" im app-debug.log)', '', 'vor dem Aufsetzen', 'abw')
+    elif t_ds is None:
+        K.nm(1, 'ausloesung', 'Durchstarten ausgelöst', 'Uhrzeit der Auslösung nicht auf die Telemetrie abbildbar (utcMs fehlt oder außerhalb des Laufs)')
+    else:
+        luft = False
+        t_boden = None
+        for r in s:
+            luft = luft or (r['onGround'] == 0 and r['agl'] > 20)
+            if luft and r['onGround'] == 1:
+                t_boden = r['t']
+                break
+        K.zeile(1, 'ausloesung', f'Durchstarten ausgelöst bei t = {t_ds:.1f} s ({zeile[1][:60]})', 'vor dem Aufsetzen' if t_boden is None or t_ds < t_boden else 'nach dem Aufsetzen',
+                '', 'vor dem Aufsetzen', 'ok' if t_boden is None or t_ds < t_boden else 'abw')
+        nach = [r for r in s if r['t'] >= t_ds and r['onGround'] == 1]
+        K.zeile(1, 'kein_boden', 'Bodenkontakt nach der Auslösung', float(len(nach)), 'Zeilen', '0', 'ok' if not nach else 'abw')
+    vs1s = glatt(T, [r['vs'] for r in s], 1.0)
+    ziel = bahnhoehe + G['ziel_ueber_bahn'] if bahnhoehe is not None else None
+    t_ziel = None
+    if t_ds is not None:
+        if ziel is not None:
+            t_ziel = next((r['t'] for r in s if r['t'] >= t_ds and r['alt'] >= ziel - G['halten']), None)
+        ende = t_ziel if t_ziel is not None else T[-1]
+        # F2: Schub und Steigrate
+        thr = next((r['t'] - t_ds for r in s if r['t'] >= t_ds and r['thr'] >= tw['start_schub']), None)
+        K.zeile(2, 'schub', f"Zeit bis Startleistung (Hebel ≥ {tw['start_schub']:g} %)", 'nie' if thr is None else thr, 's' if thr is not None else '', f"≤ {G['schub_s']:g} s",
+                'ok' if thr is not None and thr <= G['schub_s'] else 'abw')
+        i_pos = next((i for i, r in enumerate(s) if r['t'] >= t_ds and vs1s[i] > 0), None)
+        dt = None if i_pos is None else T[i_pos] - t_ds
+        K.zeile(2, 'steigen', 'Zeit bis positive Steigrate', 'nie' if dt is None else dt, 's' if dt is not None else '', f"≤ {G['steigen_s']:g} s",
+                'ok' if dt is not None and dt <= G['steigen_s'] else 'abw')
+        if i_pos is not None:
+            f = [i for i in range(i_pos, len(s)) if T[i] <= ende]
+            mn = min((vs1s[i] for i in f), default=0.0)
+            K.zeile(2, 'nie_sinken', 'Kleinste Steigrate nach dem ersten Steigen bis zur Zielhöhe (1 s geglättet)', mn, 'ft/min', '≥ 0 ft/min', 'ok' if mn >= 0 else 'abw')
+        # F3: Kurs, IAS, Klappen und Fahrwerk
+        fi = [i for i in range(len(s)) if t_ds <= T[i] <= ende]
+        if kurs is None or len(fi) < 3:
+            K.nm(3, 'kurs', 'Kursabweichung zum Bahnkurs im Steigflug', 'Bahnkurs oder Steigflug nicht aufgezeichnet')
+        else:
+            abw = [angdiff(s[i]['hdgTrue'], kurs) for i in fi]
+            K.genauigkeit(3, 'kurs', 'Kursabweichung zum Bahnkurs im Steigflug (Maximum)', [T[i] for i in fi], (0, len(fi)), abw, G['kurs'], '°')
+        if tw['vs1'] > 0 and fi:
+            mn = min(s[i]['ias'] for i in fi)
+            K.zeile(3, 'ias_min', 'IAS-Minimum im Steigflug', mn, 'kt', f"≥ {1.2 * tw['vs1']:.1f} kt (1,2 × VS1)", 'ok' if mn >= 1.2 * tw['vs1'] else 'abw')
+        else:
+            K.nm(3, 'ias_min', 'IAS-Minimum im Steigflug gegenüber 1,2 × VS1', 'VS1 des Typs unbekannt')
+        if fi and tw['bekannt']:
+            zu_schnell = [i for i in fi if tw['flap1'] > 0 and s[i]['flaps'] > 0 and s[i]['ias'] > flaps_grenze(tw, int(s[i]['flaps'])) + 0.5]
+            K.zeile(3, 'flaps', 'Zeilen mit IAS über der Klappengrenze (VFE)', float(len(zu_schnell)), '', '0', 'ok' if not zu_schnell else 'abw')
+            if s[0].get('gearCenter') is not None and (tw['gear_ein'] > 0 or tw['gear_aus'] > 0):
+                lim = max(tw['gear_ein'], tw['gear_aus'])
+                zu_schnell = [i for i in fi if 0.02 < max(s[i]['gearCenter'], s[i]['gearLeft'], s[i]['gearRight']) < 0.98 and s[i]['ias'] > lim + 0.5]
+                K.zeile(3, 'fahrwerk', 'Zeilen mit IAS über der Fahrwerksgrenze (VLO) bei bewegtem Fahrwerk', float(len(zu_schnell)), '', '0', 'ok' if not zu_schnell else 'abw')
+        else:
+            K.nm(3, 'flaps', 'Klappen/Fahrwerk innerhalb VFE/VLO', 'Typ nicht in aircraft-speeds.json')
+        # F4: Zielhöhe, Überschwingen, Halten
+        if ziel is None:
+            K.nm(4, 'ziel', 'Zielhöhe über Bahn', 'Bahnhöhe (Planpunkt P5) fehlt')
+        else:
+            K.zeile(4, 'ziel', f'Zielhöhe {ziel:.0f} ft MSL ({G["ziel_ueber_bahn"]:g} ft über Bahn) erreicht (±{G["halten"]:g} ft)', 'nie' if t_ziel is None else t_ziel - t_ds,
+                    's' if t_ziel is not None else '', 'erreicht', 'ok' if t_ziel is not None else 'abw')
+            if t_ziel is not None:
+                ue = max(r['alt'] for r in s if r['t'] >= t_ziel) - ziel
+                K.zeile(4, 'ueberschwingen', 'Überschwingen über der Zielhöhe', max(0.0, ue), 'ft', f"≤ {G['ueberschwingen']:g} ft", 'ok' if ue <= G['ueberschwingen'] else 'abw')
+                halte = [r for r in s if r['t'] >= max(t_ziel, ph['t1'] - ph.get('halte_s', 30))]
+                if len(halte) >= 3:
+                    ha = max(abs(r['alt'] - ziel) for r in halte)
+                    K.zeile(4, 'halten', f"Höhe im Halten (letzte {ph.get('halte_s', 30):g} s) gegenüber der Zielhöhe, größte Abweichung", ha, 'ft', f"≤ {G['halten']:g} ft",
+                            'ok' if ha <= G['halten'] else 'abw')
+    else:
+        for n, schl, text in ((2, 'schub', 'Schub und Steigrate'), (3, 'kurs', 'Kurs, IAS, Klappen/Fahrwerk'), (4, 'ziel', 'Zielhöhe')):
+            K.nm(n, schl, text, 'Auslösezeit unbekannt')
+    K.abschluss('Durchstarten')
 
 
 def diagramm(rows, phasen, pfad, kopf=''):
@@ -915,12 +1872,18 @@ def schreibe_md(pfad, meta, b, phasen):
         t0, t1 = ph.get('t0'), ph.get('t1')
         L.append(f"| {i} | {ph['name']} | {t0:.1f} | {'' if t1 is None else f'{t1:.1f}'} | {'' if t1 is None else f'{t1 - t0:.1f}'} | {ph.get('ergebnis', '')} |")
     L.append('')
-    abw = [z for z in b.zeilen if z[5] == 'ABWEICHUNG']
-    ok = [z for z in b.zeilen if z[5] == 'OK']
-    L.append(f'## Gesamtergebnis: {len(ok)} Richtwerte erfüllt, {len(abw)} Abweichungen')
+    # Die Sammelzeilen je Kriterium (E<N>/F<N> gesamt) zählen nicht doppelt; das Gesamturteil des Teils (e_gesamt/f_gesamt) zählt.
+    gezaehlt = [z for z in b.zeilen if not re.fullmatch(r'[ef]\d+_gesamt', z[6])]
+    abw = [z for z in gezaehlt if z[5].startswith('ABWEICHUNG')]
+    ok = [z for z in gezaehlt if z[5].startswith('OK')]
+    nicht_messbar = [z for z in gezaehlt if z[5] == 'NICHT MESSBAR']
+    L.append(f'## Gesamtergebnis: {len(ok)} Richtwerte erfüllt, {len(abw)} Abweichungen' +
+             (f', {len(nicht_messbar)} nicht messbar' if nicht_messbar else ''))
     L.append('')
     for z in abw:
         L.append(f'- **{z[0]}**: {z[1]} = {z[2]} {z[3]} (Richtwert {z[4]})')
+    for z in nicht_messbar:
+        L.append(f'- **{z[0]}**: {z[1]}: {z[2]}')
     b_typen = [p['typ'] for p in phasen if p['typ'] in B_PHASEN]
     if b_typen:
         # Abnahmeflug B: Segmente (Klein 3, Groß 4), Engkurve, zwei IAS-Sprünge, Zielwechsel; Autostart und Landung gehören nicht dazu.
@@ -932,6 +1895,8 @@ def schreibe_md(pfad, meta, b, phasen):
     L.append('')
     if abw or not voll or meta.get('status') != 'ok':
         L.append('**Es ist noch was zu verbessern.**')
+    elif nicht_messbar:
+        L.append('**Keine Abweichung, aber nicht alles messbar** (siehe oben): Abnahme erst nach vollständiger Messung.')
     else:
         L.append('**Es ist nichts zu verbessern** nach den aufgezeichneten Richtwerten.')
     L.append('')
@@ -978,7 +1943,9 @@ def main():
                 w.writerows(sl)
         try:
             if ph['typ'] == 'landung':
-                landung_kennzahlen(b, anzeigename(ph), rows, ph, lade_bahn(ordner, ph.get('icao')))
+                landung_kennzahlen(b, anzeigename(ph), rows, ph, lade_landeplan(ordner), meta)
+            elif ph['typ'] == 'durchstarten':
+                durchstarten_kennzahlen(b, anzeigename(ph), rows, ph, lade_landeplan(ordner), meta)
             elif ph['typ'] == 'vorversatz':
                 b.add(anzeigename(ph), 'beobachtung_s', 'Beobachtungsdauer', round(ph['t1'] - ph['t0'], 2), 's')
             elif ph['typ'] in B_PHASEN:

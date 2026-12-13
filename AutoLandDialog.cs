@@ -43,6 +43,12 @@ public partial class AutoflyMain
     private sealed record AutoLandChoice(AutoLandFacility Facility, AutoLandAirport Airport);
 
     private readonly Dictionary<ToolStripItem, bool> autoLandPreviousEnabled = [];
+
+    // Schrittweise Umsetzung (Nutzerwunsch 2026-12-12): true = nur Flughafenwahl, Planung und Markierung des Anflugs (Eindrehen auf PA, P1-P5)
+    // in der Karte. Es gibt keine Flugführung: A/THR, AP, Lichter und Sollwerte bleiben unverändert, das Flugzeug fliegt mit dem eigenen Autopiloten weiter.
+    // Ein erneuter Klick auf die Schaltfläche beendet die Anzeige und erlaubt eine neue Auswahl. false = vollständige Auto-Landung wie bisher.
+    // Nutzerauftrag 2026-12-12 (17:02): Stufen 1-3 der Testvorschrift E) freigegeben (Eindrehen bis PA, Landeanflug PA-P4, Aufsetzen und Ausrollen bis Stillstand).
+    private static readonly bool AutoLandMarkOnly = false;
     private readonly Dictionary<uint, AutoLandFacility> autoLandFacilities = [];
     private readonly Dictionary<string, AutoLandFacility> autoLandAirportList = [];
     private readonly HashSet<uint> autoLandListPackets = [];
@@ -155,9 +161,12 @@ public partial class AutoflyMain
             TsbAutoElevation.Checked = false;
             TsbAutoElevation.BackColor = Color.LightGray;
             autoLandState = AutoLand.Update(autoLandState, new(AutoLandAction.Begin));
-            autopilot?.AutoThrottleOnOff(false);
-            _isAutoThrottleActive = false;
-            tsbAutoThrottle.BackColor = Color.LightGray;
+            if (!AutoLandMarkOnly)
+            {
+                autopilot?.AutoThrottleOnOff(false);
+                _isAutoThrottleActive = false;
+                tsbAutoThrottle.BackColor = Color.LightGray;
+            }
             session = autoLandState.Session;
             autoLandCancellation = new();
             CancellationToken token = autoLandCancellation.Token;
@@ -173,8 +182,11 @@ public partial class AutoflyMain
                 LogAutoLandStatus(AutoLandText("Unavailable"));
                 return;
             }
-            autopilot?.DisablePlaneAutopilot();
-            AircraftLights.TakeoffOrLanding(connection);
+            if (!AutoLandMarkOnly)
+            {
+                autopilot?.DisablePlaneAutopilot();
+                AircraftLights.TakeoffOrLanding(connection);
+            }
             AttachAutoLandFacilities(connection);
             RegisterAutoLandDefinition(connection);
             StartAutoLandFlightTelemetry(connection);
@@ -199,6 +211,8 @@ public partial class AutoflyMain
                 return;
             }
             LogAutoLandPlan(plan);
+            if (plan.SelectionNote is { } selectionNote)
+                LogAutoLandStatus("Landerichtung: " + selectionNote);
             if (webView2.CoreWebView2 is not { } core)
             {
                 LogAutoLandStatus(AutoLandText("MapUnavailable"));
@@ -211,17 +225,13 @@ public partial class AutoflyMain
                 Debug.WriteLine($"[Debug] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - [AutoLand] Anflugmarkierung: Position oder wahrer Kurs fehlt.");
                 return;
             }
-            double entryRadiusMeters = AutoLandEntryPath.DefaultRadiusMeters;
-            if (AircraftProfile.Active.LandingSpeedBasedEntryRadius)
-            {
-                if (!TryGetWaypointTelemetry(Flight_Data.AIRSPEED_TRUE.Value, out double tas) || tas <= 0 ||
-                    !TryGetWaypointTelemetry(Flight_Data.GROUND_VELOCITY.Value, out double gs) || gs <= 0)
-                    throw new InvalidOperationException("Einflugradius: frische TAS oder Geschwindigkeit über Grund fehlt.");
-                entryRadiusMeters = AutoLandEntryPath.CalculateRadiusMeters(tas, gs);
-                LogAutoLandStatus(FormattableString.Invariant($"Einflugradius: TAS={tas:F1}kt; GS={gs:F1}kt; Radius={entryRadiusMeters:F0}m"));
-            }
+            if (!TryGetWaypointTelemetry(Flight_Model.DESIGN_SPEED_VC.Value, out double designCruise))
+                throw new InvalidOperationException("Einflugradius: DESIGN SPEED VC fehlt.");
+            double entryRadiusMeters = AutoLandPlanningEntryRadiusMeters(designCruise, plan.Points.Single(point => point.Label == "PA").AltitudeFeet);
+            LogAutoLandStatus(FormattableString.Invariant($"Einflugradius: Planungs-Querneigung={AutoLandEntryBankDegrees():F0}°; Radius={entryRadiusMeters:F0}m"));
             AutoLandEntryPlan entry = AutoLandEntryPath.Create(new(new(latitude, longitude), trueHeading,
-                plan.Points.Single(point => point.Label == "PA").Position, plan.CourseTrueDegrees, entryRadiusMeters));
+                plan.Points.Single(point => point.Label == "PA").Position, plan.CourseTrueDegrees, entryRadiusMeters,
+                plan.MinimumEntryLengthMeters));
             string arrows = JsonSerializer.Serialize(entry.Arrows.Select(arrow => new
             {
                 lat = arrow.Position.LatitudeDegrees,
@@ -247,6 +257,12 @@ public partial class AutoflyMain
             DetachAutoLandFacilities();
             LogAutoLandStatus(string.Format(CultureInfo.CurrentCulture, AutoLandText("Marked"),
                 plan.Airport.Icao, plan.SelectedDirection));
+            LogAutoLandEntry(entry, entryRadiusMeters, new(latitude, longitude), trueHeading, plan);
+            if (AutoLandMarkOnly)
+            {
+                LogAutoLandStatus("Nur Planung und Markierung: keine Flugführung, das Flugzeug fliegt mit dem eigenen Autopiloten weiter. Zum Beenden oder für eine neue Auswahl die Schaltfläche erneut klicken.");
+                return;
+            }
             StartAutoLandAlignment(entry, session);
         }
         catch (OperationCanceledException) when (!AutoLandSessionActive(session))
@@ -293,8 +309,8 @@ public partial class AutoflyMain
             LogAutoLandStatus("V-Speeds: Flugzeugtyp nicht in der Tabelle, keine Geschwindigkeitsgrenzen.");
             return;
         }
-        double gate = autoLandClimbSpeedKnots + 20;
-        string gearOut = speeds.GearExtendMaxKnots > 0 && autoLandClimbSpeedKnots + 20 > speeds.GearExtendLimitKnots
+        double gate = AutoLandDescentCurve.ApproachSpeedKnots(autoLandClimbSpeedKnots);
+        string gearOut = speeds.GearExtendMaxKnots > 0 && gate > speeds.GearExtendLimitKnots
             ? "; Fahrwerk über VLO" : string.Empty;
         string flaps = string.Join(", ", Enumerable.Range(1, 3).Select(stage =>
             FormattableString.Invariant($"Stufe {stage}: VFE-10% {profile.LandingFlapLimitKnots(stage):F0} kt")));
@@ -336,7 +352,7 @@ public partial class AutoflyMain
             return false;
         input = new(entry, new(latitude, longitude), telemetry.HeadingTrueDegrees,
             telemetry.GroundTrackTrueDegrees, speed, stall, cruise,
-            autoLandAltitudeMslFeet - plan.Runway.AltitudeMeters / 0.3048, telemetry.SampleUtc);
+            autoLandAltitudeMslFeet - plan.Runway.AltitudeMeters / 0.3048, telemetry.SampleUtc, plan.ApproachHeightFeet);
         return true;
     }
 
@@ -363,13 +379,15 @@ public partial class AutoflyMain
         autoLandApproachSpeedKnots = AircraftProfile.Active.LimitSpeedTarget(
             AircraftProfile.Active.LandingAlignmentSpeedKnots > 0
                 ? AircraftProfile.Active.LandingAlignmentSpeedKnots : sample.CruiseSpeedKnots);
-        if (AircraftProfile.Active.LandingFinalSpeedKnots > 0)
+        if (AircraftProfile.Active.LandingTypedFinalSpeedKnots > 0)
+            autoLandClimbSpeedKnots = AircraftProfile.Active.LandingTypedFinalSpeedKnots;
+        else if (AircraftProfile.Active.LandingFinalSpeedKnots > 0)
             autoLandClimbSpeedKnots = AircraftProfile.Active.LandingFinalSpeedKnots;
         else
             TryGetAutoLandModelClimbSpeed(out autoLandClimbSpeedKnots);
         LogAutoLandSpeedTable();
         _targetAltitude = (int)Math.Round(autoLandFlightSample!.IndicatedAltitudeFeet +
-            AutoLandAlignment.TargetAltitudeFeet - sample.AltitudeFeet);
+            sample.TargetAltitudeFeet - sample.AltitudeFeet);
         _targetHeading = RoundTargetHeading(autoLandFlightSample!.HeadingMagneticDegrees);
         _targetSpeed = RoundTargetSpeed(autoLandApproachSpeedKnots);
         autopilot.localTargetAltDeg = _targetAltitude;
@@ -391,7 +409,7 @@ public partial class AutoflyMain
         tstbHeading.Text = _targetHeading.ToString(CultureInfo.InvariantCulture);
         tstbSpeed.Text = _targetSpeed.ToString(CultureInfo.InvariantCulture);
         autoLandState = AutoLand.Update(autoLandState, new(AutoLandAction.Align, session));
-        LogAutoLandStatus(FormattableString.Invariant($"Ausrichten: IAS={sample.IndicatedAirspeedKnots:F2}kt; AutoThrottle AN; ALT-Soll={_targetAltitude}ft indicated, 1500ft über Bahn; Kurve={entry.Kind}; Länge={entry.LengthMeters:F1}m"));
+        LogAutoLandStatus(FormattableString.Invariant($"Ausrichten: IAS={sample.IndicatedAirspeedKnots:F2}kt; AutoThrottle AN; ALT-Soll={_targetAltitude}ft indicated, {sample.TargetAltitudeFeet:F0}ft über Bahn; Kurve={entry.Kind}; Länge={entry.LengthMeters:F1}m; davon Gerade vor PA={entry.FinalStraightMeters:F0}m"));
     }
 
     private void ApplyAutoLandAlignment()
@@ -406,7 +424,7 @@ public partial class AutoflyMain
         }
         // Die Dialogpause kann vorübergehend alte Messwerte hinterlassen.
         // Die markierte Sitzung behält ihren Pfad und startet erst mit frischen Daten.
-        if (autoLandState.Phase == AutoLandPhase.Marking && autoLandEntry is { } pendingEntry)
+        if (!AutoLandMarkOnly && autoLandState.Phase == AutoLandPhase.Marking && autoLandEntry is { } pendingEntry)
             StartAutoLandAlignment(pendingEntry, autoLandState.Session);
         if (autoLandState.Phase != AutoLandPhase.Aligning || autoLandAlignment.PaReached ||
             autopilot == null || autoLandEntry == null)
@@ -428,7 +446,7 @@ public partial class AutoflyMain
         }
         AutoLandAlignmentState previousAlignment = autoLandAlignment;
         SetAutoLandAltitudeTarget((int)Math.Round(autoLandFlightSample!.IndicatedAltitudeFeet +
-            AutoLandAlignment.TargetAltitudeFeet - sample.AltitudeFeet));
+            sample.TargetAltitudeFeet - sample.AltitudeFeet));
         AutoLandAlignmentOutput output = AutoLandAlignment.Update(autoLandAlignment, sample);
         autoLandAlignment = output.State;
         if (output.State.PaReached)
@@ -665,8 +683,10 @@ public partial class AutoflyMain
             autoLandSpeedbrakeCommand = 0;
         }
 
-        if (highApproach is { } decision)
-            LogAutoLandStatus(FormattableString.Invariant($"Durchstarten an P3: {decision.HeightErrorFeet:+0;-0;0} ft über Soll; prognostizierte Schwellenhöhe {decision.ProjectedThresholdHeightFeet:F0} ft über Bahn; Ziel 2000 ft über Bahn."));
+        if (highApproach is { LateTouchdown: true })
+            LogAutoLandStatus(FormattableString.Invariant($"Durchstarten: nicht aufgesetzt bis {AutoLandGoAround.LateTouchdownRunwayFraction:P0} der Bahnlänge hinter P4, Landung und Abbremsen bis Bahnende nicht mehr möglich; Ziel {AircraftProfile.Active.LandingGoAroundHeightFeet:F0} ft über Bahn."));
+        else if (highApproach is { } decision)
+            LogAutoLandStatus(FormattableString.Invariant($"Durchstarten an P3: {decision.HeightErrorFeet:+0;-0;0} ft über Soll; prognostizierte Schwellenhöhe {decision.ProjectedThresholdHeightFeet:F0} ft über Bahn; Ziel {AircraftProfile.Active.LandingGoAroundHeightFeet:F0} ft über Bahn."));
         else
             LogAutoLandStatus(FormattableString.Invariant($"Durchstarten an P4: Fahrwerk nicht vollständig ausgefahren (Bug/L/R={frame.GearCenter:P0}/{frame.GearLeft:P0}/{frame.GearRight:P0}); Ziel 3000 m über Grund in Bahnrichtung."));
         if (autopilot is not { IsReady: true } controller ||
@@ -683,7 +703,7 @@ public partial class AutoflyMain
         _targetHeading = RoundTargetHeading(plan.CourseTrueDegrees - (frame.HeadingTrue - frame.HeadingMagnetic));
         controller.LocalTargetHdgDeg = _targetHeading;
         ShowAutoLandTargets(null, _targetHeading);
-        _targetSpeed = RoundTargetSpeed(autoLandGearGoAround ? autoLandApproachSpeedKnots : AutoLandGoAround.SpeedTargetKnots);
+        _targetSpeed = RoundTargetSpeed(autoLandGearGoAround ? autoLandApproachSpeedKnots : AutoLandGoAroundSpeedKnots());
         controller.LocalTargetSpeedKnots = _targetSpeed;
         tstbSpeed.Text = _targetSpeed.ToString(CultureInfo.InvariantCulture);
         // Vollschub bei nicht ausgefahrenem Fahrwerk schreibt AutoLand selbst; A/THR übernimmt danach.
@@ -714,7 +734,7 @@ public partial class AutoflyMain
             return;
         bool continuous = time - autoLandGoAroundLastSeconds is > 0 and <= 2;
         double height = autoLandGearGoAround ? frame.AltitudeAboveGroundFeet : frame.AltitudeMsl - plan.Runway.AltitudeMeters / 0.3048;
-        double targetHeight = autoLandGearGoAround ? AutoLandGoAround.GearNotDownTargetHeightFeet : AutoLandGoAround.TargetHeightFeet;
+        double targetHeight = autoLandGearGoAround ? AutoLandGoAround.GearNotDownTargetHeightFeet : AircraftProfile.Active.LandingGoAroundHeightFeet;
         if (autoLandGoAroundFullPower)
             SendAutoLandGoAroundFullPower(connection, frame);
         if (autoLandGearGoAround && frame.OnGround == 0 && double.IsFinite(height) &&
@@ -735,7 +755,7 @@ public partial class AutoflyMain
         if (updated.Captured && !previous.Captured)
             LogAutoLandStatus(autoLandGearGoAround
                 ? "Durchstarten: Zielhöhe 3000 m über Grund stabil erreicht; ALT und HDG bleiben aktiv bis zur Übernahme."
-                : "Durchstarten: Zielhöhe 2000 ft über Bahn stabil erreicht; ALT und HDG bleiben aktiv bis zur Übernahme.");
+                : FormattableString.Invariant($"Durchstarten: Zielhöhe {AircraftProfile.Active.LandingGoAroundHeightFeet:F0} ft über Bahn stabil erreicht; ALT und HDG bleiben aktiv bis zur Übernahme."));
 
         if (autoLandGearGoAround)
             return;
@@ -744,7 +764,7 @@ public partial class AutoflyMain
         autoLandGoAroundClimbSince = airborne && frame.VerticalSpeedFeetPerSecond is >= 2.5 and < double.PositiveInfinity
             ? (continuous ? autoLandGoAroundClimbSince : null) ?? time : null;
         bool climbing = autoLandGoAroundClimbSince is double since && time - since >= 2;
-        bool holding = updated.Captured && Math.Abs(height - AutoLandGoAround.TargetHeightFeet) <= AutoLandGoAround.HeightToleranceFeet &&
+        bool holding = updated.Captured && Math.Abs(height - AircraftProfile.Active.LandingGoAroundHeightFeet) <= AutoLandGoAround.HeightToleranceFeet &&
             Math.Abs(frame.VerticalSpeedFeetPerSecond) <= 2.5;
         AircraftProfile profile = AircraftProfile.Active;
         double ias = frame.IndicatedAirspeed;
@@ -769,7 +789,7 @@ public partial class AutoflyMain
                 ? (frame.LeadingFlapsLeft, frame.LeadingFlapsRight, frame.TrailingFlapsLeft, frame.TrailingFlapsRight) : null;
         AutoLandGoAroundFlapState previousFlaps = autoLandGoAroundFlaps;
         var flapOutput = AutoLandGoAround.UpdateFlapRetraction(previousFlaps, time, continuous,
-            active && gearUp == true && validIas && ias >= AutoLandGoAround.SpeedTargetKnots - 2,
+            active && gearUp == true && validIas && ias >= AutoLandGoAroundSpeedKnots() - 2,
             flapStage, flapsUp, surfacesStill);
         autoLandGoAroundFlaps = flapOutput.State;
         if (flapOutput.CommandStage is int nextStage)
@@ -831,6 +851,17 @@ public partial class AutoflyMain
         }
     }
 
+    // Fahrtziel des Durchstartens (Testvorschrift F): Profilwert, sonst approachSpeedKnots des Typs, sonst höchstens 130 kt bzw. Endanflug + 20 kt.
+    private double AutoLandGoAroundSpeedKnots()
+    {
+        AircraftProfile profile = AircraftProfile.Active;
+        if (profile.LandingGoAroundSpeedKnots > 0)
+            return profile.LandingGoAroundSpeedKnots;
+        if (profile.LandingApproachSpeedKnots > 0)
+            return profile.LandingApproachSpeedKnots;
+        return Math.Min(AutoLandGoAround.SpeedTargetKnots, AutoLandDescentCurve.ApproachSpeedKnots(autoLandClimbSpeedKnots));
+    }
+
     private bool TryGetAutoLandGoAroundAltitude(AutoLandPlan plan, AutoLandFlightData frame, out int targetAltitude)
     {
         targetAltitude = 0;
@@ -838,7 +869,7 @@ public partial class AutoflyMain
             return false;
         double indicatedTarget = autoLandGearGoAround
             ? frame.IndicatedAltitude + (AutoLandGoAround.GearNotDownTargetHeightFeet - frame.AltitudeAboveGroundFeet)
-            : plan.Runway.AltitudeMeters / 0.3048 + AutoLandGoAround.TargetHeightFeet + (frame.IndicatedAltitude - frame.AltitudeMsl);
+            : plan.Runway.AltitudeMeters / 0.3048 + AircraftProfile.Active.LandingGoAroundHeightFeet + (frame.IndicatedAltitude - frame.AltitudeMsl);
         if (!(indicatedTarget is >= int.MinValue and <= int.MaxValue))
             return false;
         targetAltitude = (int)Math.Round(indicatedTarget);
@@ -869,7 +900,7 @@ public partial class AutoflyMain
             if (midpointSchedule)
                 targetSpeed = directTargetSpeed ?? AircraftProfile.Active.LandingMidpointConfigurationKnots;
             else if (along >= -plan.Points[1].DistanceBeforeThresholdMeters)
-                targetSpeed = autoLandClimbSpeedKnots + 20;
+                targetSpeed = AutoLandDescentCurve.ApproachSpeedKnots(autoLandClimbSpeedKnots);
             valid = along < (midpointSchedule
                 ? -plan.Points[3].DistanceBeforeThresholdMeters
                 : -plan.Points[2].DistanceBeforeThresholdMeters);
@@ -1265,7 +1296,7 @@ public partial class AutoflyMain
         double desiredRate = state.PreviousDesiredPitchRate.GetValueOrDefault();
         // Nur Diagnose: dieselben unveränderten Formeln wie im AutoLandLandingController,
         // damit die protokollierten Anteile zum aktuellen Frame passen, ohne die Regelung zu beeinflussen.
-        double referenceSpeed = Math.Max(autoLandClimbSpeedKnots + 20, 1);
+        double referenceSpeed = Math.Max(AutoLandDescentCurve.ApproachSpeedKnots(autoLandClimbSpeedKnots), 1);
         double gain = Math.Clamp(0.04 * 0.75 * Math.Clamp(Math.Pow(referenceSpeed / Math.Max(frame.IndicatedAirspeed, 1), 2), 0.6, 1.6),
             AircraftProfile.Active.LandingPitchGainMinimum, AircraftProfile.Active.LandingPitchGainMaximum);
         double proportional = gain * pitchError;
@@ -1557,8 +1588,14 @@ public partial class AutoflyMain
                     RefreshAutoLandChoices();
                     return;
                 }
+                AutoLandEntryGradients(cruise, out double descentGradient, out double climbGradient);
                 AutoLandPlan plan = AutoLand.CreatePlan(new(eligible,
-                    new(latitude, longitude), climb, cruise, floats == 1.0));
+                    new(latitude, longitude), climb, cruise, floats == 1.0,
+                    TryGetWaypointTelemetry(Flight_Data.PLANE_HEADING_DEGREES_TRUE.Value, out double headingTrue) ? headingTrue : double.NaN,
+                    AutoLandPlanningEntryRadiusMeters(cruise, eligible.Runways.Average(runway => runway.AltitudeMeters) / 0.3048 +
+                        AircraftProfile.Active.LandingApproachHeightFeet), AircraftProfile.Active.LandingApproachHeightFeet,
+                    TryGetWaypointTelemetry(Flight_Data.PLANE_ALTITUDE.Value, out double altitudeMsl) ? altitudeMsl : double.NaN,
+                    descentGradient, climbGradient));
                 selection.TrySetResult(plan);
                 dialog.Close();
             }
@@ -1963,6 +2000,48 @@ public partial class AutoflyMain
         StopAutoLand();
         tsbAutoland.Click -= TsbAutoland_ClickAsync;
         Disposed -= AutoLandDisposed;
+    }
+
+    // Eindrehradius für die Planung (Testvorschrift E): Planungs-Querneigung 16° (Profilwert LandingEntryBankDegrees, sonst Standard).
+    private static double AutoLandEntryBankDegrees() =>
+        AircraftProfile.Active.LandingEntryBankDegrees > 0 ? AircraftProfile.Active.LandingEntryBankDegrees : AutoLandEntryPath.PlanningBankDegrees;
+
+    // Sinkgefälle der Einflugkurve bis PA: für alle Flugzeuge 3° (Nutzerentscheid 2026-12-12 17:34); sonst wäre der Weg bei Großflugzeugen mit kleiner
+    // Soll-Vz sehr lang. Steiggefälle (ft je m): Soll-Vz Steigen des Typs (aircraft-speeds.json, Abschnitt autopilot; ohne Angabe 400 ft/min Klein bzw.
+    // 1000 ft/min Groß) bei der Ausrichtgeschwindigkeit, mit 25 % Reserve. Die Route bestimmt die Höhe nicht, sie muss nur lang genug sein.
+    private const double AutoLandEntryDescentDegrees = 3.0;
+
+    private static void AutoLandEntryGradients(double cruiseKnots, out double descentFeetPerMeter, out double climbFeetPerMeter)
+    {
+        AircraftProfile profile = AircraftProfile.Active;
+        bool large = profile.LandingApproachHeightFeet > AutoLandAlignment.TargetAltitudeFeet;
+        AutopilotTypeValues? typed = profile.Speeds?.Autopilot;
+        double climb = typed?.ClimbVerticalSpeedFpm ?? (large ? 1000.0 : 400.0);
+        double speed = profile.LimitSpeedTarget(profile.LandingAlignmentSpeedKnots > 0 ? profile.LandingAlignmentSpeedKnots : cruiseKnots);
+        double metersPerMinute = Math.Max(speed, 40.0) * 1852.0 / 60.0;
+        descentFeetPerMeter = Math.Tan(AutoLandEntryDescentDegrees * Math.PI / 180.0) / 0.3048;
+        climbFeetPerMeter = 0.75 * climb / metersPerMinute;
+    }
+
+    // Eindrehradius der Planung (Testvorschrift E): Ausrichtgeschwindigkeit des Typs als TAS auf PA-Höhe (mit dem Windzuschlag GS/TAS des Fluges), 16° Querneigung,
+    // mindestens 20 % über dem Mindestradius bei der größten Autopilot-Querneigung und mindestens 1 NM.
+    private static double AutoLandPlanningEntryRadiusMeters(double cruiseKnots, double planningAltitudeFeet)
+    {
+        AircraftProfile profile = AircraftProfile.Active;
+        double indicated = profile.LimitSpeedTarget(profile.LandingAlignmentSpeedKnots > 0 ? profile.LandingAlignmentSpeedKnots : cruiseKnots);
+        double tas = AutoLandEntryPath.TrueAirspeedKnots(indicated, planningAltitudeFeet);
+        double windFactor = TryGetWaypointTelemetry(Flight_Data.AIRSPEED_TRUE.Value, out double currentTas) && currentTas > 0 &&
+            TryGetWaypointTelemetry(Flight_Data.GROUND_VELOCITY.Value, out double currentGs) && currentGs > 0
+            ? Math.Clamp(currentGs / currentTas, 1.0, 1.3) : 1.0;
+        double maximumBank = Math.Min(30.0, profile.Speeds?.Autopilot?.MaxBankDegrees ?? (profile.LandingApproachHeightFeet >= 3000.0 ? 25.0 : 28.0));
+        return AutoLandEntryPath.CalculatePlanningRadiusMeters(tas, tas * windFactor, AutoLandEntryBankDegrees(), maximumBank);
+    }
+
+    private static void LogAutoLandEntry(AutoLandEntryPlan entry, double radiusMeters, AutoLandPosition aircraft, double headingTrue, AutoLandPlan plan)
+    {
+        AutoLandPoint pa = plan.Points.Single(point => point.Label == "PA");
+        LogAutoLandStatus(FormattableString.Invariant(
+            $"Eindrehen: Flugzeug lat={aircraft.LatitudeDegrees:F5}, lon={aircraft.LongitudeDegrees:F5}, Kurs wahr={headingTrue:F0}°; Abstand zu PA={AutoLand.DistanceMeters(aircraft, pa.Position):F0} m; Anflugkurs wahr={plan.CourseTrueDegrees:F1}°; Art={entry.Kind}; Radius={radiusMeters:F0} m; Gerade vor der Kurve={entry.StraightBeforeTurnMeters:F0} m; Weglaenge bis PA={entry.LengthMeters:F0} m (davon Gerade vor PA {entry.FinalStraightMeters:F0} m, Mindestweg {plan.MinimumEntryLengthMeters:F0} m für den Höhenausgleich zur Anflughöhe {plan.ApproachHeightFeet:F0} ft über Bahn); Pfeile={entry.Arrows.Count}"));
     }
 
     private static void LogAutoLandPlan(AutoLandPlan plan)

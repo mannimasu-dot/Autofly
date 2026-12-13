@@ -2,7 +2,9 @@
 
 Aufruf: python Flugtest\\Testablauf.py <Protokollordner> [Ausgabeordner]   (Standard-Ausgabe: Ordner SVG im Projektverzeichnis)
 Liest flugdaten.csv und phasen.json (schreibt nichts in vorhandene Protokolldateien) und stapelt je Teil des Tests
-(A Autostart, B Autopilot-Manöver, C Auto-Landung) Diagramme mit gemeinsamer Zeitachse, Sollwerten und Prüfmaß-Grenzen.
+(A Autostart, B Autopilot-Manöver, C Wegpunktfolge, D Auto-Höhe, E Auto-Landung, F Durchstarten) Diagramme mit gemeinsamer Zeitachse, Sollwerten
+und Prüfmaß-Grenzen. Teil E enthält zusätzlich Diagramme über dem Abstand zu P4 (Höhe mit Soll-Sinkkurve, Querablage, Höhenabweichung), sofern
+im Laufordner ein app-debug.log mit dem Bahnplan liegt.
 """
 import bisect
 import datetime
@@ -340,7 +342,98 @@ def teil_manoever(phasen, rows):
     return p
 
 
-def teil_landung(ph, rows):
+def begrenzen(punkte, lo, hi):
+    """Werte auf [lo, hi] begrenzen, damit die Linie nicht über den Rahmen des Diagramms hinausläuft."""
+    return [(x, max(lo, min(hi, v))) for x, v in punkte]
+
+
+def marken_gruppiert(marken, x0, x1, anteil=0.06):
+    """Dicht beieinanderliegende Marken (z. B. P4, Abfangen, Aufsetzen) bekommen eine gemeinsame Beschriftung; die Linien bleiben einzeln."""
+    out, gruppe = [], []
+
+    def schliessen(g):
+        return [(g[0][0], ' / '.join(n for _, n in g))] + [(x, '') for x, _ in g[1:]] if g else []
+
+    for x, n in sorted(marken):
+        if gruppe and x - gruppe[0][0] > anteil * (x1 - x0):
+            out += schliessen(gruppe)
+            gruppe = []
+        gruppe.append((x, n))
+    return out + schliessen(gruppe)
+
+
+def bahn_panels(ph, rows, ordner, titel):
+    """Diagramme von Teil E über dem Abstand s zu P4 (m): Höhe MSL mit Soll-Sinkkurve, Querablage (Grenzen E3/E5) und Höhenabweichung zur
+    Sollkurve (Grenzen E4). Leer, wenn im Laufordner kein app-debug.log mit Planpunkten liegt oder PA nicht überflogen wurde."""
+    plan = Bericht.lade_landeplan(ordner) if ordner else None
+    s = Bericht.seg(rows, ph['t0'], ph['t1'])
+    if not plan or len(s) < 10:
+        return []
+    tw = Bericht.typ_landung(titel)
+    gross = Bericht.ist_gross(titel, {}, ph, tw)
+    G = Bericht.landegrenzen(gross, tw)
+    A = Bericht.Anflug(s, plan, tw, gross)
+    t_pa, t_p1, t_p3 = A.ts.get('PA'), A.ts.get('P1'), A.ts.get('P3')
+    if A.kurve is None or t_pa is None or t_p1 is None or t_p3 is None:
+        return []
+    ende = A.stop_i if A.stop_i is not None else len(s) - 1
+    i0 = A.i_bei(t_pa - 3.0)
+    s_td = A.S[A.td_i] if A.td_i is not None else None
+    marken = [(A.s_pkt[k], k) for k in ('PA', 'P1', 'P2', 'P3', 'P4') if k in A.s_pkt]
+    marken.append((A.kurve.abfangen, 'Abfangen'))
+    if s_td is not None:
+        marken.append((s_td, 'Aufsetzen'))
+    x_min, x_max = min(A.S[i0:ende + 1]), max(A.S[i0:ende + 1])
+
+    def achse(x0, x1):
+        """Achsenende mit 12 % Platz rechts für die Beschriftung der Marken; Marken innerhalb der Achse, gruppiert."""
+        x_plot = x1 + 0.12 * (x1 - x0)
+        return x_plot, marken_gruppiert([m for m in marken if x0 <= m[0] <= x1], x0, x_plot)
+
+    gitter = [x_min + (x_max - x_min) * k / 600.0 for k in range(601)]
+    soll = [(x, A.rw + A.kurve.hoehe(x)[0]) for x in gitter]
+    ist_h = [(A.S[i], A.ALT[i]) for i in range(i0, ende + 1)]
+    x_plot, mk = achse(x_min, x_max)
+    p = [Panel('Höhe MSL über dem Abstand zu P4 mit Soll-Sinkkurve (AutoLandDescentCurve)', 'ft (Abstand in m)', x_min, x_plot,
+               [('Ist-Höhe MSL', ist_h, 'blau', False), ('Soll-Sinkkurve', soll, 'gruen', True)], hlinien=[(A.rw, f'Bahnhöhe {A.rw:.0f} ft', 'grau')],
+               marken=mk, hoehe=230, xtitel='Abstand zu P4 (m)')]
+    # Querablage: Grenzen E3 (PA bis P1), E5 (ab P1) und E5 (ab P3) als Stufenlinie, Anzeige auf das 1,5-fache der E3-Grenze begrenzt
+    s_pa, s_p1, s_p3 = A.s_pkt['PA'], A.s_pkt['P1'], A.s_pkt['P3']
+    s_ende = s_td if s_td is not None else x_max
+    a, b, c = G['quer_pa'], G['quer_p1'], G['quer_p3']
+    pos = [(s_pa, a), (s_p1, a), (s_p1, b), (s_p3, b), (s_p3, c), (s_ende, c)]
+    neg = [(x, -v) for x, v in pos]
+    q_ist = [(A.S[i], A.Q[i]) for i in range(i0, ende + 1)]
+    lim = 1.5 * a
+    p.append(Panel(f'Querablage zur Planlinie, rechts positiv (Grenzen E3 {a:g} m, E5 {b:g} m ab P1 und {c:g} m ab P3; Anzeige auf ±{lim:g} m begrenzt)', 'm', x_min, x_plot,
+                   [('Querablage', begrenzen(q_ist, -lim, lim), 'blau', False), ('Grenze E3/E5', pos, 'rot', True), ('Grenze', neg, 'rot', True)],
+                   ylim=(-lim, lim), marken=mk, hoehe=190, xtitel='Abstand zu P4 (m)'))
+    # Ausschnitt ab P1, damit die E5-Grenzen (Klein 30 m / 10 m) lesbar sind
+    j0 = A.i_bei(t_p1)
+    x1 = A.S[j0]
+    lim2 = 1.8 * b
+    pos2 = [(s_p1, b), (s_p3, b), (s_p3, c), (s_ende, c)]
+    x_plot2, mk2 = achse(x1, x_max)
+    p.append(Panel(f'Querablage ab P1, Ausschnitt (Grenzen E5 {b:g} m ab P1, {c:g} m ab P3; Anzeige auf ±{lim2:g} m begrenzt)', 'm', x1, x_plot2,
+                   [('Querablage', begrenzen([(A.S[i], A.Q[i]) for i in range(j0, ende + 1)], -lim2, lim2), 'blau', False),
+                    ('Grenze E5', pos2, 'rot', True), ('Grenze', [(x, -v) for x, v in pos2], 'rot', True)],
+                   ylim=(-lim2, lim2), marken=mk2, hoehe=170, xtitel='Abstand zu P4 (m)'))
+    # Höhenabweichung zur Sollkurve von P1 bis Abfangbeginn (Grenzen E4)
+    h1, h2 = G['hoehe_p1p3'], G['hoehe_p3abf']
+    s_abf = A.kurve.abfangen
+    j1 = A.i_bei(A.t_abf if A.t_abf is not None else A.t_luft_ende)
+    dh = [(A.S[i], A.ALT[i] - A.SOLL_ALT[i]) for i in range(j0, j1 + 1)]
+    pos3 = [(s_p1, h1), (s_p3, h1), (s_p3, h2), (s_abf, h2)]
+    lim3 = 1.8 * h1
+    x_plot3, mk3 = achse(x1, max(s_abf, x1 + 1.0))
+    p.append(Panel(f'Höhenabweichung zur Sollkurve, Ist minus Soll (Grenzen E4 {h1:g} ft P1 bis P3, {h2:g} ft P3 bis Abfangbeginn; Anzeige auf ±{lim3:g} ft begrenzt)', 'ft',
+                   x1, x_plot3,
+                   [('Höhenabweichung', begrenzen(dh, -lim3, lim3), 'blau', False), ('Grenze E4', pos3, 'rot', True), ('Grenze', [(x, -v) for x, v in pos3], 'rot', True)],
+                   ylim=(-lim3, lim3), marken=mk3, hoehe=170, xtitel='Abstand zu P4 (m)'))
+    return p
+
+
+def teil_landung(ph, rows, ordner=None, titel=''):
     s = Bericht.seg(rows, ph['t0'], ph['t1'])
     if not s:
         return []
@@ -354,15 +447,41 @@ def teil_landung(ph, rows):
             aufsetz = r
             break
     marken = [(aufsetz['t'], 'Aufsetzen')] if aufsetz else []
-    p = [Panel('Höhe über Grund', 'ft', t0, t1, [('Höhe über Grund', reihe(s, 'agl'), 'blau', False)], marken=marken),
-         Panel('Sinkrate', 'ft/min', t0, t1, [('Steigrate (1 s geglättet)', reihe(s, 'vs', glaettung=1.0), 'orange', False)], marken=marken),
-         Panel('Fluggeschwindigkeit', 'kt IAS', t0, t1, [('IAS', reihe(s, 'ias'), 'rot', False)], marken=marken),
-         Panel('Nicklage (Nase hoch positiv)', '°', t0, t1, [('Nicklage', reihe(s, 'pitch', -1.0, 0.5), 'blau', False)], marken=marken),
-         Panel('Schubhebel', '%', t0, t1, [('Schub', reihe(s, 'thr'), 'gruen', False)], ylim=(0, 105), marken=marken),
-         Panel('Klappen', 'Stufe', t0, t1, [('Klappenstufe', reihe(s, 'flaps'), 'orange', False)] +
-               ([('Fahrwerk (Bug)', reihe(s, 'gearCenter'), 'blau', False)] if 'gearCenter' in s[0] else []), marken=marken),
-         Panel('Vertikalbeschleunigung', 'g', t0, t1, [('g-Kraft', reihe(s, 'gforce'), 'lila', False)], marken=marken)]
+    p = bahn_panels(ph, rows, ordner, titel or str(s[0].get('title') or ''))
+    p += [Panel('Höhe über Grund', 'ft', t0, t1, [('Höhe über Grund', reihe(s, 'agl'), 'blau', False)], marken=marken),
+          Panel('Sinkrate', 'ft/min', t0, t1, [('Steigrate (1 s geglättet)', reihe(s, 'vs', glaettung=1.0), 'orange', False)], marken=marken),
+          Panel('Fluggeschwindigkeit', 'kt IAS', t0, t1, [('IAS', reihe(s, 'ias'), 'rot', False)], marken=marken),
+          Panel('Nicklage (Nase hoch positiv)', '°', t0, t1, [('Nicklage', reihe(s, 'pitch', -1.0, 0.5), 'blau', False)], marken=marken),
+          Panel('Schubhebel', '%', t0, t1, [('Schub', reihe(s, 'thr'), 'gruen', False)], ylim=(0, 105), marken=marken),
+          Panel('Klappen', 'Stufe', t0, t1, [('Klappenstufe', reihe(s, 'flaps'), 'orange', False)] +
+                ([('Fahrwerk (Bug)', reihe(s, 'gearCenter'), 'blau', False)] if 'gearCenter' in s[0] else []), marken=marken),
+          Panel('Vertikalbeschleunigung', 'g', t0, t1, [('g-Kraft', reihe(s, 'gforce'), 'lila', False)], marken=marken)]
     return p
+
+
+def teil_durchstarten(ph, rows, ordner, titel=''):
+    """Teil F (Phasentyp 'durchstarten'): Höhe MSL mit Zielhöhe, Steigrate und Schub über der Zeit; Auslösung aus dem app-debug.log."""
+    s = Bericht.seg(rows, ph['t0'], ph['t1'])
+    if len(s) < 10:
+        return []
+    t0, t1 = s[0]['t'], s[-1]['t']
+    plan = Bericht.lade_landeplan(ordner) if ordner else None
+    titel = titel or str(s[0].get('title') or '')
+    tw = Bericht.typ_landung(titel)
+    gross = Bericht.ist_gross(titel, {}, ph, tw)
+    marken, hlinien = [], []
+    if plan:
+        zeilen = plan['durchstarten']
+        z = next((x for x in zeilen if re.match(r'Durchstarten an P[34]', x[1])), zeilen[0] if zeilen else None)
+        t_ds = Bericht.log_zu_t(s, z[0]) if z else None
+        if t_ds is not None:
+            marken.append((t_ds, 'Auslösung'))
+        ziel = plan['punkte']['P5'][2] + Bericht.F_GRENZEN['ziel_ueber_bahn'][1 if gross else 0]
+        hlinien.append((ziel, f'Zielhöhe {ziel:.0f} ft MSL', 'gruen'))
+    return [Panel('Durchstarten: Höhe MSL', 'ft', t0, t1, [('Höhe MSL', reihe(s, 'alt'), 'blau', False)], hlinien=hlinien, marken=marken),
+            Panel('Durchstarten: Steigrate', 'ft/min', t0, t1, [('Steigrate (1 s geglättet)', reihe(s, 'vs', glaettung=1.0), 'orange', False)],
+                  hlinien=[(0, '0 ft/min', 'grau')], marken=marken),
+            Panel('Durchstarten: Schubhebel', '%', t0, t1, [('Schub', reihe(s, 'thr'), 'gruen', False)], ylim=(0, 105), marken=marken)]
 
 
 def lade_soll_hoehe(ordner, rows):
@@ -482,8 +601,8 @@ def main():
     # Weitere Parameter der Form "D=<Laufordner>" zeichnen diesen Teil aus einem anderen Lauf (Gesamtblatt aus mehreren Flügen);
     # der Teil trägt dann den Laufnamen in der Überschrift, der Dateiname bleibt der des ersten Laufs.
     weitere = sys.argv[3:]
-    fremd = {a[0].upper(): a[2:] for a in weitere if len(a) > 2 and a[1] == '=' and a[0].upper() in 'ABCDE'}
-    nur_parameter = [a for a in weitere if not (len(a) > 2 and a[1] == '=' and a[0].upper() in 'ABCDE')]
+    fremd = {a[0].upper(): a[2:] for a in weitere if len(a) > 2 and a[1] == '=' and a[0].upper() in 'ABCDEF'}
+    nur_parameter = [a for a in weitere if not (len(a) > 2 and a[1] == '=' and a[0].upper() in 'ABCDEF')]
     nur = nur_parameter[0].upper() if nur_parameter else ''
 
     def quelle(buchstabe):
@@ -511,7 +630,11 @@ def main():
     q_rows, q_phasen, q_ordner, q_hinweis = quelle('E')
     landung = next((p for p in q_phasen if p['typ'] == 'landung'), None)
     if landung and (not nur or 'E' in nur or 'E' in fremd):
-        blatt.teil('E) Auto-Landung' + q_hinweis, teil_landung(landung, q_rows))
+        blatt.teil('E) Auto-Landung' + q_hinweis, teil_landung(landung, q_rows, q_ordner, str(q_rows[0].get('title') or titel) if q_rows else titel))
+    q_rows, q_phasen, q_ordner, q_hinweis = quelle('F')
+    durchstarten = next((p for p in q_phasen if p['typ'] == 'durchstarten'), None)
+    if durchstarten and (not nur or 'F' in nur or 'F' in fremd):
+        blatt.teil('F) Durchstarten' + q_hinweis, teil_durchstarten(durchstarten, q_rows, q_ordner, str(q_rows[0].get('title') or titel) if q_rows else titel))
     ausgabe = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'SVG')
     os.makedirs(ausgabe, exist_ok=True)
     # Der Laufordner (Zeitstempel und Zusatz) steht im Namen: ein neues Blatt überschreibt nie ein früheres.

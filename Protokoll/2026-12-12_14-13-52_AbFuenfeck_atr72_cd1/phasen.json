@@ -1,0 +1,158 @@
+{
+    "stamp":  "2026-12-12_14-13-52",
+    "ab":  "Fuenfeck",
+    "referenz":  "C:\\Users\\manfr\\AppData\\Local\\Temp\\ref_atr72",
+    "status":  "ok",
+    "flugzeug":  "ATR 72-600 Highline 01",
+    "commit":  "bd22d19",
+    "geaendert":  217,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  600,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  2000,
+                      "SideMeters":  8000,
+                      "ClickAutoThrottle":  false,
+                      "StartAltitudeFeet":  3000,
+                      "Grossflugzeug":  true,
+                      "OhneGelaende":  false,
+                      "OhneFuenfeck":  false,
+                      "TerrainStartAltFeet":  2234,
+                      "TerrainLat":  51.81,
+                      "TerrainLon":  10.237,
+                      "FirstPointMeters":  8000,
+                      "RouteTimeoutSeconds":  1200,
+                      "ManoeuvreHoldSeconds":  20
+                  },
+    "phasen":  [
+                   {
+                       "typ":  "fuenfeck",
+                       "name":  "Wegpunktfolge",
+                       "t0":  235.08,
+                       "t1":  573.97,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  53.022198,
+                                    "lon":  8.569932,
+                                    "alt":  3001.349,
+                                    "agl":  2928.758,
+                                    "hdgTrue":  267.5787,
+                                    "hdgMag":  263.9696,
+                                    "ias":  209.1904,
+                                    "thr":  38.82446,
+                                    "trim":  0.5315485,
+                                    "flaps":  0
+                                },
+                       "athr":  false,
+                       "gross":  true,
+                       "zeitlimit_s":  1200,
+                       "ias_soll":  210,
+                       "erster_punkt_m":  8000,
+                       "kante_m":  8000,
+                       "kurs_start_true":  267.5787,
+                       "waypoints":  [
+                                         {
+                                             "lat":  53.019162,
+                                             "lon":  8.450564,
+                                             "alt":  4727.952755905511,
+                                             "turn_deg":  45,
+                                             "kurs_ein":  267.58,
+                                             "heightAboveGroundFeet":  4600,
+                                             "groundElevationFeet":  127.95275590551181
+                                         },
+                                         {
+                                             "lat":  53.067786,
+                                             "lon":  8.362595,
+                                             "alt":  4045.9317585301837,
+                                             "turn_deg":  -60,
+                                             "kurs_ein":  312.58,
+                                             "heightAboveGroundFeet":  4000,
+                                             "groundElevationFeet":  45.93175853018372
+                                         },
+                                         {
+                                             "lat":  53.04627,
+                                             "lon":  8.248479,
+                                             "alt":  4626.246719160105,
+                                             "turn_deg":  70,
+                                             "kurs_ein":  252.58,
+                                             "heightAboveGroundFeet":  4600,
+                                             "groundElevationFeet":  26.246719160104984
+                                         },
+                                         {
+                                             "lat":  53.103344,
+                                             "lon":  8.175837,
+                                             "alt":  5319.685039370079,
+                                             "turn_deg":  -40,
+                                             "kurs_ein":  322.58,
+                                             "heightAboveGroundFeet":  5300,
+                                             "groundElevationFeet":  19.68503937007874
+                                         },
+                                         {
+                                             "lat":  53.118995,
+                                             "lon":  8.05901,
+                                             "alt":  6029.527559055118,
+                                             "turn_deg":  null,
+                                             "kurs_ein":  282.58,
+                                             "heightAboveGroundFeet":  6000,
+                                             "groundElevationFeet":  29.527559055118108
+                                         }
+                                     ],
+                       "start_pos":  {
+                                         "lat":  53.022198,
+                                         "lon":  8.569932
+                                     },
+                       "passiert":  [
+                                        {
+                                            "wp":  1,
+                                            "t":  310.1,
+                                            "min_m":  395
+                                        },
+                                        {
+                                            "wp":  2,
+                                            "t":  376.21,
+                                            "min_m":  380
+                                        },
+                                        {
+                                            "wp":  3,
+                                            "t":  442.85,
+                                            "min_m":  575
+                                        },
+                                        {
+                                            "wp":  4,
+                                            "t":  506.9,
+                                            "min_m":  356
+                                        },
+                                        {
+                                            "wp":  5,
+                                            "t":  570.93,
+                                            "min_m":  14
+                                        }
+                                    ],
+                       "route_completed":  true
+                   },
+                   {
+                       "typ":  "gelaende",
+                       "name":  "Auto-Hoehe Bad Grund (600 s ab Versatz)",
+                       "t0":  581.16,
+                       "t1":  1181.62,
+                       "ergebnis":  "ok",
+                       "snap":  {
+                                    "lat":  51.809976,
+                                    "lon":  10.237661,
+                                    "alt":  2270.717,
+                                    "agl":  998.428,
+                                    "hdgTrue":  93.43132,
+                                    "hdgMag":  89.40246,
+                                    "ias":  180.3906,
+                                    "thr":  38.39111,
+                                    "trim":  0.336839,
+                                    "flaps":  0
+                                },
+                       "sim_start":  63919463683.019,
+                       "t_auto_hoehe":  588.02,
+                       "athr":  true,
+                       "dauer_sim_s":  600.463005065918
+                   }
+               ]
+}

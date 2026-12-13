@@ -1,0 +1,21 @@
+{
+    "stamp":  "2026-12-12_12-22-05",
+    "ab":  "Manoever",
+    "referenz":  "C:\\Users\\manfr\\AppData\\Local\\Temp\\ref_atr72",
+    "status":  "abgebrochen: Probe-Build fehlgeschlagen",
+    "flugzeug":  "",
+    "commit":  "bd22d19",
+    "geaendert":  220,
+    "parameter":  {
+                      "Trim":  3,
+                      "Flaps":  -1,
+                      "TerrainSeconds":  420,
+                      "TerrainHeading":  90,
+                      "MinRunwayMeters":  1000,
+                      "SideMeters":  4000,
+                      "ClickAutoThrottle":  false
+                  },
+    "phasen":  [
+
+               ]
+}
